@@ -113,6 +113,22 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               />
               <span className="sr-only"> {common.newTab}</span>
             </a>
+            {/* CodeRabbit sponsors PR reviews and asked for its sponsor logo and link on the site. */}
+            <a
+              href="https://coderabbit.link/horizon"
+              target="_blank"
+              rel="sponsored noopener"
+              className="block opacity-80 transition-opacity hover:opacity-100"
+            >
+              <Image
+                src="/media/coderabbit-dark.png"
+                alt="Code reviews by CodeRabbit"
+                width={2094}
+                height={313}
+                className="h-6 w-auto"
+              />
+              <span className="sr-only"> {common.newTab}</span>
+            </a>
           </div>
           {/* One line on every width, so the language links add no height (horizon-site#29). */}
           <div className="flex items-center gap-4">
