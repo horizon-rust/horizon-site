@@ -8,12 +8,27 @@ import snapshot from "@/data/contributors-snapshot.json";
 
 const REPO = "horizon-rust/horizon";
 
-const TEAM = [{ name: "Anthony S", role: "webDeveloper" as const, avatar: "/media/anthony-s.webp", url: "https://dezerx.com" }];
+type TeamMember = {
+  login: string;
+  name: string;
+  role?: "founder" | "webDeveloper";
+  avatar: string;
+  url: string;
+};
 
-const FEATURED = 6;
+const HORIZON_TEAM: TeamMember[] = [
+  { login: "ludovic111", name: "Ludovic Marie", role: "founder", avatar: "https://avatars.githubusercontent.com/u/136255825?v=4", url: "https://github.com/ludovic111" },
+  { login: "kacpherek", name: "Kacper", avatar: "https://avatars.githubusercontent.com/u/54669067?v=4", url: "https://github.com/kacpherek" },
+  { login: "Online5277", name: "Cosmic", avatar: "https://avatars.githubusercontent.com/u/84875247?v=4", url: "https://github.com/Online5277" },
+  { login: "levzzz5154", name: "levzzz", avatar: "https://avatars.githubusercontent.com/u/86072227?v=4", url: "https://github.com/levzzz5154" },
+  { login: "rdbtCVS", name: "rdbt", avatar: "https://avatars.githubusercontent.com/u/87152661?v=4", url: "https://github.com/rdbtCVS" },
+  { login: "dezer-x", name: "Anthony S", role: "webDeveloper", avatar: "/media/anthony-s.webp", url: "https://dezerx.com" },
+  { login: "NikitaMGrimm", name: "Nikita Grimm", avatar: "https://avatars.githubusercontent.com/u/65914808?v=4", url: "https://github.com/NikitaMGrimm" },
+];
+
+const FEATURED = 8;
 
 export type Contributor = { login: string; avatar: string; url: string; prs: number; reviews: number };
-type Card = { name: string; detail: string; avatar: string; url: string };
 
 // The last list read from GitHub, for when a later read fails.
 let lastGood: Contributor[] | null = null;
@@ -48,20 +63,11 @@ export async function Contributors({ locale }: { locale: Locale }) {
   const t = home.contributors;
   const fmt = (n: number) => n.toLocaleString(NUMBER_LOCALE[locale]);
   const workOf = (c: Contributor) => format(t.work, { prs: fmt(c.prs), reviews: fmt(c.reviews) });
-  const committerCard = (c: Contributor): Card => ({
-    name: c.login,
-    detail: workOf(c),
-    avatar: c.avatar,
-    url: c.url,
-  });
   const contributors = await getContributors();
-  const committers = FEATURED - TEAM.length;
-  const cards: Card[] = [
-    ...(contributors?.slice(0, 1).map(committerCard) ?? []),
-    ...TEAM.map((m) => ({ name: m.name, detail: t[m.role], avatar: m.avatar, url: m.url })),
-    ...(contributors?.slice(1, committers).map(committerCard) ?? []),
-  ];
-  const rest = contributors?.slice(committers) ?? [];
+  const knownLogins = new Set(contributors.map((c) => c.login.toLowerCase()));
+  const extraTeamCount = HORIZON_TEAM.filter((m) => !knownLogins.has(m.login.toLowerCase())).length;
+  const featured = contributors.slice(0, FEATURED);
+  const rest = contributors.slice(FEATURED);
 
   return (
     <section id="contributors" aria-labelledby="contributors-title" className="scroll-mt-14 pb-8">
@@ -73,9 +79,9 @@ export async function Contributors({ locale }: { locale: Locale }) {
               id="contributors-title"
               className="group mt-5 font-display text-[clamp(2rem,3.6vw,3rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-white"
             >
-              {contributors ? (
+              {contributors.length > 0 ? (
                 <span className="relative">
-                  {format(t.title, { n: contributors.length + TEAM.length })}
+                  {format(t.title, { n: contributors.length + extraTeamCount })}
                   <span
                     aria-hidden
                     className="pointer-events-none absolute bottom-[0.2em] left-full ml-3 hidden translate-y-1 items-center gap-1.5 font-sans text-lg font-medium tracking-normal whitespace-nowrap text-[#d97757] opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 sm:flex"
@@ -105,24 +111,54 @@ export async function Contributors({ locale }: { locale: Locale }) {
           </a>
         </div>
 
-        <ul className="reveal mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {cards.map((c) => (
-            <li key={c.name} className="flex">
-              <a
-                href={c.url}
-                target="_blank"
-                rel="noreferrer"
-                className="flex w-full items-center gap-4 rounded-xl bg-white/[0.04] p-4 transition-colors outline-none hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-[#a98fff]"
-              >
-                <Image src={c.avatar} alt="" width={48} height={48} className="size-12 shrink-0 rounded-full" />
-                <span className="min-w-0">
-                  <span className="block truncate text-[15px] font-medium text-white">{c.name}</span>
-                  <span className="block text-sm text-white/50">{c.detail}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div className="reveal mt-10">
+          <h3 className="text-xs font-medium tracking-[0.08em] text-white/45 uppercase">{t.teamTitle}</h3>
+          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+            {HORIZON_TEAM.map((m) => (
+              <li key={m.login} className="flex">
+                <a
+                  href={m.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex w-full flex-col items-center rounded-xl bg-white/[0.04] px-3 py-4 text-center transition-colors outline-none hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-[#a98fff]"
+                >
+                  <Image src={m.avatar} alt="" width={60} height={60} className="size-[60px] shrink-0 rounded-full object-cover" />
+                  <span className="mt-3 w-full truncate text-sm font-medium text-white">{m.name}</span>
+                  <span className="mt-0.5 text-xs text-white/45">{m.role ? t[m.role] : t.teamMember}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="reveal mt-8">
+          <h3 className="text-xs font-medium tracking-[0.08em] text-white/45 uppercase">{t.topTitle}</h3>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {featured.map((c) => (
+              <li key={c.login} className="flex">
+                <a
+                  href={c.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex w-full items-center gap-3.5 rounded-xl bg-white/[0.04] px-4 py-3.5 transition-colors outline-none hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-[#a98fff]"
+                >
+                  <Image src={c.avatar} alt="" width={56} height={56} className="size-14 shrink-0 rounded-full object-cover" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-[15px] font-medium text-white">{c.login}</span>
+                    <span className="mt-0.5 block text-[13px] leading-snug text-white/50 tabular-nums">
+                      <span className="block">
+                        <strong className="font-medium text-white/80">{fmt(c.prs)}</strong> {t.prsLabel}
+                      </span>
+                      <span className="block">
+                        <strong className="font-medium text-white/80">{fmt(c.reviews)}</strong> {t.reviewsLabel}
+                      </span>
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         {rest.length > 0 && (
           <ul className="reveal mt-6 flex flex-wrap gap-2">

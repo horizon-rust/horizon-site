@@ -28,9 +28,9 @@
   "footer": {
     "disclaimer": "No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft ni asociado con ellos.",
     "whoTitle": "Quién lo hace",
-    "who": "Horizon lo hace Ludovic Marie; puedes contactarle en <lu4ovic>lu4ovic.com</lu4ovic>. Este sitio lo desarrolla Anthony S, de <dezerx>DezerX</dezerx>, que es su responsable. Horizon no contiene código, recursos ni datos de Minecraft, y este sitio no ofrece archivos del juego: necesitas tu propia copia legal de Minecraft: Java Edition. Minecraft es una marca de Mojang Synergies AB. Los cosméticos de Horizon los vende Ludovic Marie a través de Paddle.com, el comerciante registrado.",
+    "who": "Horizon fue fundado por <lu4ovic>Ludovic Marie</lu4ovic> y está hecho por el Horizon Team y sus colaboradores, gobernado por el Horizon Council. Las donaciones y patrocinios se gestionan públicamente en <collective>Open Collective</collective> a través de nuestro fiscal host, <host>Open Source Collective</host>. Este sitio fue hecho principalmente por Anthony S, de <dezerx>DezerX</dezerx>. Horizon no contiene código, recursos ni datos de Minecraft, y este sitio no ofrece archivos del juego: necesitas tu propia copia legal de Minecraft: Java Edition. Minecraft es una marca de Mojang Synergies AB. Los cosméticos de Horizon los vende Ludovic Marie a través de Paddle.com, el comerciante registrado.",
     "licencesTitle": "Licencias",
-    "licences": "El trabajo original de Horizon está bajo la <mit>licencia MIT</mit>. Las fuentes son Geist, Geist Mono y Bricolage Grotesque, bajo la <ofl>SIL Open Font License</ofl>. Todos los recursos de este sitio figuran en LEGAL.md.",
+    "licences": "El trabajo original de Horizon está bajo la <lgpl>GNU LGPL, versión 3 o posterior</lgpl> (el código anterior al cambio sigue disponible bajo la <mit>licencia MIT</mit>). Las fuentes son Geist, Geist Mono y Bricolage Grotesque, bajo la <ofl>SIL Open Font License</ofl>. Todos los recursos de este sitio figuran en LEGAL.md.",
     "privacyTitle": "Privacidad",
     "privacy": "Este sitio no usa cookies, no tiene analíticas ni rastreadores y no carga nada de terceros salvo GitHub. Cuando abres una versión, el servidor guarda un hash irreversible de tu dirección IP para que esa versión cuente cada visitante una sola vez; la dirección en sí nunca se guarda. Para mostrar las últimas versiones, notas de parche, enlaces y colaboradores, tu navegador los pide a api.github.com y raw.githubusercontent.com, y las fotos de los colaboradores a avatars.githubusercontent.com; la <github>declaración de privacidad de GitHub</github> cubre esas peticiones. El launcher no envía nada salvo que lo permitas: <telemetry>qué puede enviar y cómo borrarlo</telemetry>.",
     "legal": {
@@ -86,7 +86,7 @@
         },
         "open": {
           "title": "Código abierto",
-          "body": "El código de Horizon es MIT. No contiene código, recursos ni datos de Minecraft; esos pertenecen a Mojang y Microsoft bajo el EULA de Minecraft."
+          "body": "El código de Horizon está bajo la GNU LGPL v3 o posterior. No contiene código, recursos ni datos de Minecraft; esos pertenecen a Mojang y Microsoft bajo el EULA de Minecraft."
         }
       }
     },
@@ -139,10 +139,16 @@
       "title": "Hecho por {n} personas.",
       "claude": "…y<claude/>Claude también",
       "titleFallback": "Hecho por sus colaboradores.",
-      "lead": "Todos los que tienen pull requests fusionados o revisiones en {repo} (incluido el fork de mods), primero los que más, y las personas detrás de este sitio.",
+      "lead": "El Horizon Team y todos los que tienen pull requests fusionados o revisiones en {repo} (incluido el fork de mods), primero los que más.",
       "all": "Todos los colaboradores en GitHub",
       "work": "{prs} pull requests · {reviews} revisiones",
-      "webDeveloper": "Desarrollador web"
+      "webDeveloper": "Sitio web",
+      "teamTitle": "Horizon Team",
+      "topTitle": "Principales colaboradores",
+      "founder": "Fundador",
+      "teamMember": "Horizon Team",
+      "prsLabel": "PRs",
+      "reviewsLabel": "revisiones"
     },
     "parity": {
       "harnesses": "pruebas diferenciales cuando empezamos: cada una pasa las mismas entradas por Horizon y por el cliente y el servidor vanilla, y compara lo que sale.",

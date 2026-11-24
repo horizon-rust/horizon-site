@@ -116,9 +116,8 @@ export default function PrivacyPage() {
         <Part title="The launcher, the game and Discord">
           <p>
             What the Horizon launcher and game can send, the &ldquo;I&apos;m playing&rdquo; ping, the mod registry&apos;s sign-in and Horizon&apos;s Discord
-            are run by the Horizon project, and Ludovic Marie is responsible for them. Read{" "}
-            <Out href="https://playhorizon.dev/privacy">Horizon&apos;s privacy page</Out> for what they keep, and write through{" "}
-            <Out href="https://lu4ovic.com/#contact">lu4ovic.com</Out> about it.
+            belong to the Horizon project. Read{" "}
+            <Out href="https://playhorizon.dev/privacy">Horizon&apos;s privacy page</Out> for what they keep, and contact the project at <Contact />.
           </p>
         </Part>
 
@@ -151,11 +150,11 @@ export default function PrivacyPage() {
 
         <Part title="Who is responsible, and your rights">
           <p>
-            This website is developed and run by Anthony S of <Out href="https://dezerx.com">DezerX</Out>, who is responsible for what it keeps. You can ask
-            what it holds about you, or have it deleted, through dezerx.com. Because only a hash of your address is kept, include the IP address you used,
+            This website was primarily made by Anthony S of <Out href="https://dezerx.com">DezerX</Out> for the Horizon project. You can ask
+            what it holds about you, or have it deleted, by writing to <Contact />. Because only a hash of your address is kept, include the IP address you used,
             so your entry can be found. You can also complain to the data protection authority where you live.
           </p>
-          <p className="text-sm text-white/45">Last updated on 4 November 2026.</p>
+          <p className="text-sm text-white/45">Last updated on 24 November 2026.</p>
         </Part>
       </article>
     </main>

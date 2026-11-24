@@ -1,5 +1,5 @@
 import { getDocs, type Doc } from "@/components/docs-data";
-import { DISCORD_URL, GITHUB_URL } from "@/components/links";
+import { DISCORD_URL, GITHUB_URL, SPONSOR_URL } from "@/components/links";
 import { absolute, SITE_URL } from "@/components/site";
 
 const PAGES = [
@@ -19,14 +19,14 @@ export async function GET() {
   const lines = [
     "# Horizon",
     "",
-    "> Horizon is Minecraft: Java Edition 26.3 rewritten from scratch in Rust, sometimes called Minecraft Rust Edition. It is free, open source under the MIT licence, and unofficial: it is not approved by or associated with Mojang or Microsoft.",
+    "> Horizon is Minecraft: Java Edition 26.3 rewritten from scratch in Rust, sometimes called Minecraft Rust Edition. It is free, open source under the GNU LGPL v3 or later (earlier code stays available under the MIT licence), and unofficial: it is not approved by or associated with Mojang or Microsoft.",
     "",
     "- Players install it with the Horizon launcher, for Windows x64 and ARM64, macOS on Apple Silicon and Intel, and Linux x86-64.",
     "- It contains no Minecraft code, assets or data. It builds its game files from the player's own legally obtained copy of Minecraft: Java Edition 26.3, on their computer.",
     "- It reads the same worlds, plays by the same rules and generates the same terrain as the Java game. Differential harnesses feed the same inputs to Horizon and to vanilla and compare the results.",
     "- Forge, NeoForge, Fabric and Quilt mods do not run in it. It has its own mod system, and the launcher can carry over the content of some Java mods.",
     "- Players sign in with a Microsoft account that owns Java Edition, and it joins servers that check accounts (online mode) as vanilla does. Vanilla 26.3 clients can join a Horizon server.",
-    `- It is made by Ludovic Marie. Source code: ${GITHUB_URL}. Community: ${DISCORD_URL}.`,
+    `- Founded by Ludovic Marie and built by the Horizon Team and its contributors, governed by the Horizon Council and supported via Open Collective (fiscally hosted by Open Source Collective): ${SPONSOR_URL}. Source code: ${GITHUB_URL}. Community: ${DISCORD_URL}.`,
     "",
     "## Pages",
     "",
