@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { getMessages, OG_LOCALE, type Locale } from "@/components/i18n";
-import { DISCORD_URL, GITHUB_URL } from "@/components/links";
+import { DISCORD_URL, GITHUB_URL, SPONSOR_URL } from "@/components/links";
 import en from "@/messages/en.json";
 
 export const SITE_URL = (process.env.SITE_URL || "https://playhorizon.dev").replace(/\/+$/, "");
@@ -22,8 +22,8 @@ export const KEYWORDS = [
   "open source Minecraft client",
 ];
 export const OPERATING_SYSTEMS = "Windows x64 or ARM64, macOS 12 or later on Apple Silicon or Intel, Linux x86-64";
-export const AUTHOR = { "@type": "Person", name: "Ludovic Marie", url: "https://lu4ovic.com" } as const;
-export const SAME_AS = [GITHUB_URL, "https://github.com/horizon-rust", DISCORD_URL];
+export const AUTHOR = { "@type": "Organization", name: "Horizon Team", url: SITE_URL } as const;
+export const SAME_AS = [GITHUB_URL, "https://github.com/horizon-rust", DISCORD_URL, SPONSOR_URL];
 
 export const absolute = (path: string) => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 

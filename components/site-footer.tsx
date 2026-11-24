@@ -5,7 +5,7 @@ import { GitHubIcon, HorizonMark, MicrosoftIcon, MojangIcon, RustIcon } from "@/
 import { getMessages, LOCALES, rich, type Locale } from "@/components/i18n";
 import { localePath } from "@/components/i18n-text";
 import { LanguageSwitch } from "@/components/language-switch";
-import { GITHUB_URL } from "@/components/links";
+import { GITHUB_URL, SPONSOR_URL } from "@/components/links";
 
 // Paddle's website review and Mojang's guidelines want these reachable from every page.
 const LEGAL = [
@@ -68,12 +68,19 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         <div className="mt-12 grid gap-10 text-sm leading-relaxed text-pretty text-white/50 md:grid-cols-3 md:gap-12">
           <div>
             <Heading>{t.whoTitle}</Heading>
-            <p className="mt-3">{rich(t.who, { lu4ovic: out("https://lu4ovic.com"), dezerx: out("https://dezerx.com") })}</p>
+            <p className="mt-3">
+              {rich(t.who, {
+                lu4ovic: out("https://lu4ovic.com"),
+                collective: out(SPONSOR_URL),
+                host: out("https://opencollective.com/opensource"),
+                dezerx: out("https://dezerx.com"),
+              })}
+            </p>
           </div>
           <div>
             <Heading>{t.licencesTitle}</Heading>
             <p className="mt-3">
-              {rich(t.licences, { mit: out(`${GITHUB_URL}/blob/main/LICENSE`), ofl: out("https://openfontlicense.org") })}
+              {rich(t.licences, { lgpl: out(`${GITHUB_URL}/blob/main/LICENSE`), mit: out(`${GITHUB_URL}/blob/main/LICENSES/MIT.txt`), ofl: out("https://openfontlicense.org") })}
             </p>
           </div>
           <div>

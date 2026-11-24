@@ -90,9 +90,9 @@ export default function TermsPage() {
       <Part title="Law">
         <p>
           Swiss law applies, without taking away any protection the law of the country you live in gives you as a consumer. Horizon is open source;
-          its code is under the MIT licence, and these terms are about cosmetics only.
+          its original code is under the GNU LGPL, version 3 or later (code merged before the move from MIT stays available under the MIT licence), and these terms are about cosmetics only.
         </p>
-        <p className="text-sm text-white/45">Last updated on 4 November 2026.</p>
+        <p className="text-sm text-white/45">Last updated on 24 November 2026.</p>
       </Part>
     </LegalPage>
   );
