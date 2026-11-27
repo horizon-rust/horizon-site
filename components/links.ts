@@ -1,6 +1,4 @@
 export const DOWNLOAD_URL = "/docs/install";
-export const TEMP_DOWNLOAD_URL = "https://discord.com/channels/1559227979002028052/1559227979559731353/1574871091330023498";
-export const SOURCE_FORK_URL = "https://github.com/rdbtCVS/horizon";
 export const GITHUB_URL = "https://github.com/horizon-rust/horizon";
 export const WINDOWS_URL = "/docs/install#download-the-launcher";
 export const LINUX_URL = "/docs/install#download-the-launcher";

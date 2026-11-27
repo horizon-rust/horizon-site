@@ -57,7 +57,6 @@
       "lead": "El cliente de Minecraft: Java Edition 26.3 y su lógica de juego, reescritos en Rust y comprobados frente al juego vanilla con pruebas diferenciales.",
       "download": "Descargar el launcher",
       "github": "Ver en GitHub",
-      "githubUnavailable": "No disponible en GitHub por ahora",
       "launcher": "Launcher {version}",
       "downloadsTitle": "Descargas del launcher desde GitHub, todas las versiones, actualizaciones incluidas",
       "downloads": "<n>{n}</n> descargas"
