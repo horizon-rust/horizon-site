@@ -4,7 +4,7 @@ import { getReleases, launcherBuild, RELEASES_URL, type LauncherTarget } from "@
 import { AppleIcon, DownloadIcon, LinuxIcon, WindowsIcon } from "@/components/icons";
 import { megabytes, TARGET_LABELS } from "@/components/launcher-platform";
 import { LINK, NOT_OFFICIAL, Out } from "@/components/legal";
-import { DOWNLOAD_URL } from "@/components/links";
+import { DOWNLOAD_URL, SOURCE_FORK_URL, TEMP_DOWNLOAD_URL } from "@/components/links";
 import { pageMetadata } from "@/components/site";
 
 export const metadata = pageMetadata({
@@ -61,7 +61,11 @@ export default async function DownloadPage() {
               })}
             </ul>
           ) : (
-            <p className="mt-4">They are all on GitHub, linked below.</p>
+            <p className="mt-4">
+              While GitHub is unavailable, every build is on{" "}
+              <Out href={TEMP_DOWNLOAD_URL}>our Discord</Out>. The source code is mirrored at{" "}
+              <Out href={SOURCE_FORK_URL}>rdbtCVS/horizon</Out>.
+            </p>
           )}
           <p className="mt-4">
             ZIP and AppImage builds, checksums and older versions:{" "}

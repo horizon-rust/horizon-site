@@ -3,7 +3,7 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import type { DesktopOs, LauncherBuild, LauncherTarget } from "@/components/github-releases";
 import { desktopOs, launcherTarget, megabytes, type Arch } from "@/components/launcher-platform";
-import { DOWNLOAD_URL } from "@/components/links";
+import { TEMP_DOWNLOAD_URL } from "@/components/links";
 
 function detect(): DesktopOs | null {
   return desktopOs(navigator.userAgent, navigator.maxTouchPoints);
@@ -50,8 +50,6 @@ function useLauncherTarget(os: DesktopOs | null): LauncherTarget | null {
 }
 
 export function LauncherLink({
-  build,
-  os,
   className,
   children,
 }: {
@@ -60,12 +58,8 @@ export function LauncherLink({
   className?: string;
   children: ReactNode;
 }) {
-  const detected = useDesktopOs();
-  // The processor is this computer's: a link to another system's launcher keeps that system's default build.
-  const target = useLauncherTarget(os && os !== detected ? null : (os ?? detected));
-  const href = (target && build?.files[target]?.url) ?? build?.files[os ?? detected ?? "windows"]?.url;
   return (
-    <a href={(os || detected) && href ? href : DOWNLOAD_URL} className={className}>
+    <a href={TEMP_DOWNLOAD_URL} target="_blank" rel="noreferrer" className={className}>
       {children}
     </a>
   );

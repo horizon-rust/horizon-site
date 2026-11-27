@@ -6,7 +6,7 @@ import { AppleIcon, DownloadIcon, GitHubIcon, LinuxIcon, RustIcon, WindowsIcon }
 import { getLauncherDownloads, getReleases, launcherBuild } from "@/components/github-releases";
 import { format, getMessages, NUMBER_LOCALE, rich, type Locale } from "@/components/i18n";
 import { LauncherLink, LauncherMeta } from "@/components/launcher-download";
-import { GITHUB_URL, RUST_WIKI_URL } from "@/components/links";
+import { RUST_WIKI_URL } from "@/components/links";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
@@ -76,14 +76,24 @@ export async function Hero({ locale }: { locale: Locale }) {
               <DownloadIcon className="size-[18px]" />
               {t.download}
             </LauncherLink>
-            <a
-              href={GITHUB_URL}
-              className="inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] bg-white/[0.08] px-5 text-[15px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/[0.14]"
+            <button
+              type="button"
+              disabled
+              aria-describedby="github-unavailable"
+              title={t.githubUnavailable}
+              className="inline-flex h-12 cursor-not-allowed items-center justify-center gap-2.5 rounded-[10px] bg-white/[0.05] px-5 text-[15px] font-medium text-white/40 backdrop-blur-sm"
             >
               <GitHubIcon className="size-[17px]" />
               {t.github}
-            </a>
+            </button>
           </div>
+
+          <p id="github-unavailable" className="rise mt-3 flex items-center gap-2 text-sm font-medium text-[#ffd479]" style={delay(270)}>
+            <span aria-hidden className="inline-flex size-4 items-center justify-center rounded-full bg-[#ffd479] text-[11px] leading-none font-bold text-background">
+              !
+            </span>
+            {t.githubUnavailable}
+          </p>
 
           <div className="rise mt-5 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-white/50" style={delay(300)}>
             <span className="flex items-center gap-4">

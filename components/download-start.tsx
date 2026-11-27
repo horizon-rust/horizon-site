@@ -5,6 +5,7 @@ import type { LauncherBuild } from "@/components/github-releases";
 import { askArch } from "@/components/launcher-download";
 import { autoDownload, desktopOs, isMobile, megabytes, TARGET_LABELS } from "@/components/launcher-platform";
 import { LINK } from "@/components/legal";
+import { TEMP_DOWNLOAD_URL } from "@/components/links";
 
 // Once per page load, even when React runs the effect twice or the visitor comes back to /download without reloading.
 let started = false;
@@ -60,7 +61,15 @@ export function DownloadStart({ build }: { build: LauncherBuild | null }) {
               ? "Choose your Mac's launcher below: Apple Silicon for an M1 or newer, Intel for an older Mac."
               : build
                 ? "Choose the launcher for your computer."
-                : "The launcher's files couldn't be loaded just now."}
+                : (
+                    <>
+                      GitHub is unavailable right now, so the launcher and source code are shared on our Discord for now.{" "}
+                      <a href={TEMP_DOWNLOAD_URL} target="_blank" rel="noreferrer" className={LINK}>
+                        Download it on Discord
+                      </a>
+                      .
+                    </>
+                  )}
         </p>
       )}
     </div>
