@@ -7,12 +7,11 @@ import { localePath } from "@/components/i18n-text";
 import { LanguageSwitch } from "@/components/language-switch";
 import { GITHUB_URL, SPONSOR_URL } from "@/components/links";
 
-// Paddle's website review and Mojang's guidelines want these reachable from every page.
+// Mojang's guidelines want these reachable from every page.
 const LEGAL = [
   { href: "/privacy", key: "privacy" },
   { href: "/terms", key: "terms" },
   { href: "/refunds", key: "refunds" },
-  { href: "/shop", key: "shop" },
 ] as const;
 
 const LEGAL_LINK =
