@@ -124,6 +124,7 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
   const { common, releases: t } = getMessages(locale);
   const feed = await getReleaseFeed();
   const releases = feed?.releases ?? null;
+  const mirror = feed?.source === "mirror";
 
   return (
     <main>
@@ -149,7 +150,7 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
               <span className="text-accent block pb-1">{t.titleAccent}</span>
             </h1>
             <p className="rise mt-6 max-w-xl text-lg leading-relaxed text-white/70" style={delay(160)}>
-              {t.lead}
+              {mirror ? t.leadMirror : t.lead}
             </p>
             <div className="rise mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" style={delay(240)}>
               <a
@@ -158,16 +159,18 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
               >
                 {t.browse}
               </a>
-              <a
-                href={RELEASES_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] bg-white/[0.08] px-5 text-[15px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/[0.14]"
-              >
-                <GitHubIcon className="size-[17px]" />
-                {t.allOnGitHub}
-                <span className="sr-only">{common.newTab}</span>
-              </a>
+              {!mirror && (
+                <a
+                  href={RELEASES_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] bg-white/[0.08] px-5 text-[15px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/[0.14]"
+                >
+                  <GitHubIcon className="size-[17px]" />
+                  {t.allOnGitHub}
+                  <span className="sr-only">{common.newTab}</span>
+                </a>
+              )}
             </div>
           </div>
         </div>

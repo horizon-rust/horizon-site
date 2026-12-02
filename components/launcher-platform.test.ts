@@ -7,11 +7,11 @@ const release = "https://github.com/horizon-rust/horizon/releases/download/launc
 const build: LauncherBuild = {
   version: "0.2.67",
   files: {
-    windows: { name: "horizon-launcher-setup.exe", url: `${release}/horizon-launcher-setup.exe`, size: 9_000_000 },
-    "windows-arm64": { name: "horizon-launcher-setup-arm64.exe", url: `${release}/horizon-launcher-setup-arm64.exe`, size: 8_000_000 },
-    macos: { name: "horizon-launcher-macos-arm64.dmg", url: `${release}/horizon-launcher-macos-arm64.dmg`, size: 12_000_000 },
-    "macos-x64": { name: "horizon-launcher-macos-x64.dmg", url: `${release}/horizon-launcher-macos-x64.dmg`, size: 13_000_000 },
-    linux: { name: "horizon-launcher-linux-x86_64.tar.gz", url: `${release}/horizon-launcher-linux-x86_64.tar.gz`, size: 10_000_000 },
+    windows: { name: "horizon-launcher-setup.exe", url: `${release}/horizon-launcher-setup.exe`, size: 9_000_000, version: "0.2.67" },
+    "windows-arm64": { name: "horizon-launcher-setup-arm64.exe", url: `${release}/horizon-launcher-setup-arm64.exe`, size: 8_000_000, version: "0.2.67" },
+    macos: { name: "horizon-launcher-macos-arm64.dmg", url: `${release}/horizon-launcher-macos-arm64.dmg`, size: 12_000_000, version: "0.2.67" },
+    "macos-x64": { name: "horizon-launcher-macos-x64.dmg", url: `${release}/horizon-launcher-macos-x64.dmg`, size: 13_000_000, version: "0.2.67" },
+    linux: { name: "horizon-launcher-linux-x86_64.tar.gz", url: `${release}/horizon-launcher-linux-x86_64.tar.gz`, size: 10_000_000, version: "0.2.67" },
   },
 };
 

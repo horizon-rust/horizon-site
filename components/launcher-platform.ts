@@ -1,4 +1,4 @@
-import type { DesktopOs, LauncherBuild, LauncherTarget } from "@/components/github-releases";
+import type { DesktopOs, LauncherBuild, LauncherFile, LauncherTarget } from "@/components/github-releases";
 
 // Which launcher a browser's computer runs, from what the browser says. Pure, so the Download buttons and /download
 // choose the same file, and the tests can feed it user agents.
@@ -46,7 +46,7 @@ export function autoDownload(
   userAgent: string,
   maxTouchPoints: number,
   arch: Arch,
-): { target: LauncherTarget; url: string; size: number } | null {
+): ({ target: LauncherTarget } & LauncherFile) | null {
   if (!build || CRAWLER.test(userAgent)) return null;
   const os = desktopOs(userAgent, maxTouchPoints);
   // An Android tablet asking for the desktop site says it is a Linux desktop; only its touch screen tells them apart.

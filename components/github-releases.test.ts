@@ -91,6 +91,22 @@ test("a launcher release with only checksums offers no download", async () => {
   assert.equal(downloadBuild(feed), null);
 });
 
+test("each system's launcher file comes from the newest launcher release that has one", async () => {
+  const withFiles = (id: number, tag: string, names: string[]) => ({
+    ...release(id, tag, MIRROR),
+    assets: names.map((name) => ({ name, size: id, browser_download_url: `${MIRROR}/${encodeURIComponent(tag)}/${name}` })),
+  });
+  const older = withFiles(1, "launcher@0.2.108", ["horizon-launcher-setup.exe", "horizon-launcher-macos-arm64.dmg", "horizon-launcher-linux-x86_64.tar.gz"]);
+  const newer = withFiles(2, "launcher@0.2.109", ["horizon-launcher-setup.exe", "horizon-launcher-linux-x86_64.tar.gz", "SHA256SUMS"]);
+  const feed = await loadReleaseFeed({ ...base, github: status(404), mirror: json([older, newer]) });
+  const build = downloadBuild(feed);
+  assert.equal(build?.version, "0.2.109");
+  assert.deepEqual(build?.files.windows, { name: "horizon-launcher-setup.exe", size: 2, url: `${MIRROR}/launcher%400.2.109/horizon-launcher-setup.exe`, version: "0.2.109" });
+  assert.equal(build?.files.linux?.version, "0.2.109");
+  assert.deepEqual(build?.files.macos, { name: "horizon-launcher-macos-arm64.dmg", size: 1, url: `${MIRROR}/launcher%400.2.108/horizon-launcher-macos-arm64.dmg`, version: "0.2.108" });
+  assert.equal(build?.files["macos-x64"], undefined);
+});
+
 test("GitHub's list without a launcher file reads the mirror, without a probe", async () => {
   let probed = false;
   const probe = async () => ((probed = true), new Response(null, { status: 200 }));

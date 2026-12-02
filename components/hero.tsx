@@ -76,13 +76,16 @@ export async function Hero({ locale }: { locale: Locale }) {
               <DownloadIcon className="size-[18px]" />
               {t.download}
             </LauncherLink>
-            <a
-              href={GITHUB_URL}
-              className="inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] bg-white/[0.08] px-5 text-[15px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/[0.14]"
-            >
-              <GitHubIcon className="size-[17px]" />
-              {t.github}
-            </a>
+            {/* The mirror is used while GitHub hides the project, when this link is a 404 for visitors. */}
+            {feed?.source !== "mirror" && (
+              <a
+                href={GITHUB_URL}
+                className="inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] bg-white/[0.08] px-5 text-[15px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/[0.14]"
+              >
+                <GitHubIcon className="size-[17px]" />
+                {t.github}
+              </a>
+            )}
           </div>
 
           <div className="rise mt-5 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-white/50" style={delay(300)}>

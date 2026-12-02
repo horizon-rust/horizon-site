@@ -24,7 +24,10 @@ export type ReleaseFeed = { source: ReleaseSource; releases: Release[] };
 export type DesktopOs = "windows" | "macos" | "linux";
 // A system's own launcher build: the OS, or an OS on its other processor (Intel Macs, Windows on ARM).
 export type LauncherTarget = DesktopOs | "macos-x64" | "windows-arm64";
-export type LauncherBuild = { version: string; files: Partial<Record<LauncherTarget, { name: string; url: string; size: number }>> };
+// `version` is the newest launcher release that offers a file; each file names its own release, which is older when
+// the newest launcher release has no file for that system.
+export type LauncherFile = { name: string; url: string; size: number; version: string };
+export type LauncherBuild = { version: string; files: Partial<Record<LauncherTarget, LauncherFile>> };
 
 // Windows gets the per-user setup: it installs into %LOCALAPPDATA%, where the launcher can update itself (a copy run
 // from inside a ZIP or a protected folder can't, horizon#9287).
@@ -36,16 +39,24 @@ const LAUNCHER_FILES: Record<LauncherTarget, RegExp> = {
   linux: /linux-x86_64\.tar\.gz$/i,
 };
 
+const launcherVersion = (release: Release) => release.tag.replace(/^launcher@/, "");
+
+// Each system's file comes from the newest launcher release that has one, so a release built for some systems only
+// (Windows and Linux, say) leaves the others on their last build. Releases are newest first (mapReleases).
 export function launcherBuild(releases: Release[] | null): LauncherBuild | null {
-  const release = releases?.find((r) => r.kind === "launcher");
-  if (!release) return null;
   const files: LauncherBuild["files"] = {};
-  for (const os of Object.keys(LAUNCHER_FILES) as LauncherTarget[]) {
-    const asset = release.assets.find((a) => LAUNCHER_FILES[os].test(a.name));
-    if (asset) files[os] = { name: asset.name, url: asset.url, size: asset.size };
+  let newest: Release | null = null;
+  for (const release of releases?.filter((r) => r.kind === "launcher") ?? []) {
+    for (const os of Object.keys(LAUNCHER_FILES) as LauncherTarget[]) {
+      if (files[os]) continue;
+      const asset = release.assets.find((a) => LAUNCHER_FILES[os].test(a.name));
+      if (!asset) continue;
+      files[os] = { name: asset.name, url: asset.url, size: asset.size, version: launcherVersion(release) };
+      newest ??= release;
+    }
   }
-  // A launcher release without any of these files (only checksums, say) offers nothing to download.
-  return Object.keys(files).length ? { version: release.tag.replace(/^launcher@/, ""), files } : null;
+  // Launcher releases without any of these files (only checksums, say) offer nothing to download.
+  return newest ? { version: launcherVersion(newest), files } : null;
 }
 
 // The launcher build the download buttons offer: none while GitHub's files don't download.

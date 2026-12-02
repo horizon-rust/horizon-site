@@ -14,6 +14,7 @@ export {
   RELEASE_LIMIT,
   type DesktopOs,
   type LauncherBuild,
+  type LauncherFile,
   type LauncherTarget,
   type Release,
   type ReleaseAsset,

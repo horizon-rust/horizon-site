@@ -6,7 +6,7 @@
   },
   "common": {
     "newTab": "(se abre en una pestaña nueva)",
-    "releaseMirror": "No pudimos cargar las versiones desde GitHub, así que las descargas vienen del servidor espejo de Horizon: las mismas versiones firmadas."
+    "releaseMirror": "GitHub está ocultando el proyecto de Horizon en este momento, así que las descargas vienen del servidor espejo de Horizon."
   },
   "header": {
     "nav": {
@@ -235,6 +235,7 @@
     "title": "Cada versión,",
     "titleAccent": "tal como sale.",
     "lead": "Horizon, su launcher y las builds nightly, directamente desde GitHub. Abre una para leer sus notas; las que ya abriste quedan marcadas como vistas.",
+    "leadMirror": "Horizon, su launcher y las builds nightly, desde el servidor espejo de Horizon. Abre una para leer sus notas; las que ya abriste quedan marcadas como vistas.",
     "browse": "Ver versiones",
     "allOnGitHub": "Todas las versiones en GitHub",
     "changelog": "Registro de cambios",

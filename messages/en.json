@@ -6,7 +6,7 @@
   },
   "common": {
     "newTab": "(opens in a new tab)",
-    "releaseMirror": "We couldn't load releases from GitHub, so downloads come from Horizon's mirror: the same signed releases."
+    "releaseMirror": "GitHub is hiding Horizon's project right now, so downloads come from Horizon's own mirror."
   },
   "header": {
     "nav": {
@@ -235,6 +235,7 @@
     "title": "Every release,",
     "titleAccent": "as it ships.",
     "lead": "Horizon, its launcher and the nightly builds, straight from GitHub. Open one to read its notes; the ones you've opened are marked as seen.",
+    "leadMirror": "Horizon, its launcher and the nightly builds, from Horizon's own mirror. Open one to read its notes; the ones you've opened are marked as seen.",
     "browse": "Browse releases",
     "allOnGitHub": "All releases on GitHub",
     "changelog": "Changelog",
