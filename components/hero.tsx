@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { FrameRateComparison } from "@/components/frame-rate-comparison";
 import { HorizonScene } from "@/components/horizon-scene";
 import { AppleIcon, DownloadIcon, GitHubIcon, LinuxIcon, RustIcon, WindowsIcon } from "@/components/icons";
-import { getLauncherDownloads, getReleases, launcherBuild } from "@/components/github-releases";
+import { getLauncherDownloads, getReleaseFeed, launcherBuild } from "@/components/github-releases";
 import { format, getMessages, NUMBER_LOCALE, rich, type Locale } from "@/components/i18n";
 import { LauncherLink, LauncherMeta } from "@/components/launcher-download";
 import { GITHUB_URL, RUST_WIKI_URL } from "@/components/links";
@@ -19,10 +19,10 @@ function Dot({ className = "mx-2" }: { className?: string }) {
 }
 
 export async function Hero({ locale }: { locale: Locale }) {
-  const { home } = getMessages(locale);
+  const { common, home } = getMessages(locale);
   const t = home.hero;
-  const [releases, downloads] = await Promise.all([getReleases(), getLauncherDownloads()]);
-  const launcher = launcherBuild(releases);
+  const [feed, downloads] = await Promise.all([getReleaseFeed(), getLauncherDownloads()]);
+  const launcher = launcherBuild(feed?.releases ?? null);
   return (
     <section className="relative isolate flex min-h-svh flex-col overflow-hidden">
       <HorizonScene className="absolute inset-0 -z-10" />
@@ -115,6 +115,11 @@ export async function Hero({ locale }: { locale: Locale }) {
               )}
             </span>
           </div>
+          {feed?.source === "mirror" && (
+            <p className="rise mt-3 text-sm text-white/50" style={delay(300)}>
+              {common.releaseMirror}
+            </p>
+          )}
         </div>
 
         <FrameRateComparison t={home.frameRate} />

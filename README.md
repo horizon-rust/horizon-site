@@ -127,6 +127,9 @@ kept every duration (`SpanSummary.timing`) show the lows as unavailable: the vie
 
 - **GitHub's API**: releases, the roadmap's issues and pull requests. Cached for about 15 minutes.
   `GITHUB_TOKEN` lifts the rate limit.
+- **The download mirror**: when GitHub doesn't answer, the releases come from `releases.json` on Horizon's mirror
+  (`RELEASE_MIRROR_URL`), the same signed files in GitHub's `<tag>/<file>` layout. Only asset links on the mirror are
+  kept, the answer is cached for minutes, and `/download` and the hero say the files come from the mirror.
 - **Contributors**: the `contributors-data` workflow runs `scripts/contributors-data.mjs` every six hours and keeps
   `contributors.json` on this repository's orphan branch `contributors-data`, with `prs.json`, the per-pull-request
   cache that lets each run read only what changed. A person counts once for each merged pull request they authored or
@@ -174,6 +177,7 @@ The host's variables (one environment file kept in 1Password, Agents `Horizon ho
 | `REGISTRY_UPSTREAM` | The registry's submission service; `/api/mods/*` is proxied to it |
 | `STAFF_UPSTREAM`, `STAFF_PROXY_KEY` | Kira's staff service and the key both sides hold; `/staff/api/*` is proxied to it |
 | `RELEASE_VIEWS_SALT` | Salt for the hashed release views. Without it the server keeps one in `.data/` |
+| `RELEASE_MIRROR_URL` | Optional, defaults to `https://dl.playhorizon.dev`: the download mirror read when GitHub's releases don't answer |
 | `TELEMETRY_URL` | Optional, defaults to `https://telemetry.playhorizon.dev` |
 | `KIRA_URL` | Optional, Kira's address for `/api/market`; defaults to `https://mcp.playhorizon.dev` (the host sets `http://127.0.0.1:8184`) |
 | `SITE_URL` | Optional, defaults to `https://playhorizon.dev`; used for canonical links, the sitemap and share cards |

@@ -2,73 +2,35 @@ import { cacheLife, cacheTag } from "next/cache";
 import { TAGS } from "@/components/github-fresh";
 import { githubFetch } from "@/components/github-api";
 import { GITHUB_URL } from "@/components/links";
+import { loadReleaseFeed, RELEASE_LIMIT, type Release, type ReleaseFeed } from "@/components/release-feed";
 
 const REPO = "horizon-rust/horizon";
 
 export const RELEASES_URL = `${GITHUB_URL}/releases`;
 
-export const RELEASE_LIMIT = 40;
+export { RELEASE_LIMIT, type Release, type ReleaseAsset, type ReleaseFeed, type ReleaseKind, type ReleaseSource } from "@/components/release-feed";
 
-export type ReleaseKind = "horizon" | "launcher" | "nightly";
-export type ReleaseAsset = { name: string; size: number; url: string };
-export type Release = {
-  id: number;
-  tag: string;
-  title: string;
-  kind: ReleaseKind;
-  published: string;
-  url: string;
-  notes: string;
-  notesHtml: string;
-  assets: ReleaseAsset[];
-};
+// Horizon's own copy of the release files (the same signed files, in GitHub's <tag>/<file> layout), with a releases.json
+// in GitHub's shape. It is read only when GitHub doesn't answer.
+const mirrorBase = () => process.env.RELEASE_MIRROR_URL?.trim() || "https://dl.playhorizon.dev";
 
-type GitHubRelease = {
-  id: number;
-  tag_name: string;
-  name: string | null;
-  draft: boolean;
-  prerelease: boolean;
-  published_at: string | null;
-  html_url: string;
-  body?: string | null;
-  body_html?: string;
-  assets: { name: string; size: number; browser_download_url: string }[];
-};
-
-const kindOf = (r: GitHubRelease): ReleaseKind =>
-  r.tag_name.startsWith("launcher@") ? "launcher" : r.prerelease || r.tag_name.startsWith("nightly") ? "nightly" : "horizon";
-
-export async function getReleases(): Promise<Release[] | null> {
+// The releases and where they came from. The mirror's answer is kept for minutes only, so the site goes back to GitHub
+// soon after GitHub answers again.
+export async function getReleaseFeed(): Promise<ReleaseFeed | null> {
   "use cache";
   cacheTag(TAGS.releases);
-  let releases: GitHubRelease[];
-  try {
-    const res = await githubFetch(`/repos/${REPO}/releases?per_page=${RELEASE_LIMIT + 10}`, { full: true });
-    if (!res.ok) throw new Error(`GitHub responded ${res.status} ${res.statusText}`);
-    releases = await res.json();
-  } catch (error) {
-    console.error(`Couldn't load releases for ${REPO}:`, error);
-    cacheLife("minutes");
-    return null;
-  }
+  const feed = await loadReleaseFeed({
+    github: () => githubFetch(`/repos/${REPO}/releases?per_page=${RELEASE_LIMIT + 10}`, { full: true }),
+    mirror: (url) => fetch(url, { signal: AbortSignal.timeout(20_000) }),
+    mirrorBase: mirrorBase(),
+  });
+  if (feed?.source === "github") cacheLife({ stale: 300, revalidate: 900, expire: 86400 });
+  else cacheLife("minutes");
+  return feed;
+}
 
-  cacheLife({ stale: 300, revalidate: 900, expire: 86400 });
-  return releases
-    .filter((r): r is GitHubRelease & { published_at: string } => !r.draft && r.published_at !== null)
-    .sort((a, b) => b.published_at.localeCompare(a.published_at))
-    .slice(0, RELEASE_LIMIT)
-    .map((r) => ({
-      id: r.id,
-      tag: r.tag_name,
-      title: r.name || r.tag_name,
-      kind: kindOf(r),
-      published: r.published_at,
-      url: r.html_url,
-      notes: r.body ?? "",
-      notesHtml: r.body_html ?? "",
-      assets: r.assets.map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url })),
-    }));
+export async function getReleases(): Promise<Release[] | null> {
+  return (await getReleaseFeed())?.releases ?? null;
 }
 
 export type DesktopOs = "windows" | "macos" | "linux";

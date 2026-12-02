@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { DownloadStart } from "@/components/download-start";
-import { getReleases, launcherBuild, RELEASES_URL, type LauncherTarget } from "@/components/github-releases";
+import { getReleaseFeed, launcherBuild, RELEASES_URL, type LauncherTarget } from "@/components/github-releases";
 import { AppleIcon, DownloadIcon, LinuxIcon, WindowsIcon } from "@/components/icons";
 import { megabytes, TARGET_LABELS } from "@/components/launcher-platform";
 import { LINK, NOT_OFFICIAL, Out } from "@/components/legal";
+import { getMessages } from "@/components/i18n";
 import { DOWNLOAD_URL } from "@/components/links";
 import { pageMetadata } from "@/components/site";
 
@@ -24,7 +25,8 @@ const TARGETS: { target: LauncherTarget; icon: typeof WindowsIcon }[] = [
 const fileName = (url: string) => decodeURIComponent(url.slice(url.lastIndexOf("/") + 1));
 
 export default async function DownloadPage() {
-  const launcher = launcherBuild(await getReleases());
+  const feed = await getReleaseFeed();
+  const launcher = launcherBuild(feed?.releases ?? null);
   return (
     <main>
       <article className="mx-auto w-full max-w-3xl px-6 pt-32 pb-20 text-[16px] leading-relaxed text-pretty text-white/70 sm:pt-40 sm:pb-28 lg:px-10">
@@ -35,6 +37,7 @@ export default async function DownloadPage() {
         </h1>
 
         <DownloadStart build={launcher} />
+        {feed?.source === "mirror" && <p className="mt-4 text-sm text-white/50">{getMessages("en").common.releaseMirror}</p>}
 
         <section aria-labelledby="systems" className="mt-12">
           <h2 id="systems" className="font-display text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] text-white">
