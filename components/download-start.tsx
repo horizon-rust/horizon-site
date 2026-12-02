@@ -45,7 +45,7 @@ export function DownloadStart({ build }: { build: LauncherBuild | null }) {
         <>
           <p className="text-lg font-medium text-white">Your download is starting</p>
           <p className="mt-2">
-            Horizon launcher {build?.version} for {TARGET_LABELS[state.file.target]}, {megabytes(state.file.size)}. If it didn&apos;t start,{" "}
+            Horizon launcher {state.file.version} for {TARGET_LABELS[state.file.target]}, {megabytes(state.file.size)}. If it didn&apos;t start,{" "}
             <a href={state.file.url} className={LINK}>
               download it here
             </a>

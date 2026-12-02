@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { journalFrom, type Roadmap } from "./hub-logic.ts";
-import { downloadBuild, loadReleaseFeed, MIRROR_MAX_BYTES, mirrorInit, mirrorReleases, probeInit } from "./release-feed.ts";
+import { downloadBuild, loadReleaseFeed, mapReleases, MIRROR_MAX_BYTES, mirrorInit, mirrorReleases, probeInit } from "./release-feed.ts";
 
 const MIRROR = "https://dl.example.test";
 const GITHUB_FILES = "https://github.com/horizon-rust/horizon/releases/download";
@@ -89,6 +89,60 @@ test("a launcher release with only checksums offers no download", async () => {
   const feed = await loadReleaseFeed({ ...base, github: status(404), mirror: json([sums]) });
   assert.equal(feed?.source, "mirror");
   assert.equal(downloadBuild(feed), null);
+});
+
+function withFiles(id: number, tag: string, host: string, names: string[]) {
+  return {
+    ...release(id, tag, host),
+    assets: names.map((name) => ({ name, size: id, browser_download_url: `${host}/${encodeURIComponent(tag)}/${name}` })),
+  };
+}
+const OLDER_FILES = ["horizon-launcher-setup.exe", "horizon-launcher-macos-arm64.dmg", "horizon-launcher-linux-x86_64.tar.gz"];
+const NEWER_FILES = ["horizon-launcher-setup.exe", "horizon-launcher-linux-x86_64.tar.gz", "SHA256SUMS"];
+
+test("on the mirror, each system's launcher file comes from the newest launcher release that has one", async () => {
+  const older = withFiles(1, "launcher@0.2.108", MIRROR, OLDER_FILES);
+  const newer = withFiles(2, "launcher@0.2.109", MIRROR, NEWER_FILES);
+  const feed = await loadReleaseFeed({ ...base, github: status(404), mirror: json([older, newer]) });
+  const build = downloadBuild(feed);
+  assert.equal(build?.version, "0.2.109");
+  assert.deepEqual(build?.files.windows, { name: "horizon-launcher-setup.exe", size: 2, url: `${MIRROR}/launcher%400.2.109/horizon-launcher-setup.exe`, version: "0.2.109" });
+  assert.equal(build?.files.linux?.version, "0.2.109");
+  assert.deepEqual(build?.files.macos, { name: "horizon-launcher-macos-arm64.dmg", size: 1, url: `${MIRROR}/launcher%400.2.108/horizon-launcher-macos-arm64.dmg`, version: "0.2.108" });
+  assert.equal(build?.files["macos-x64"], undefined);
+});
+
+test("on GitHub, only the newest launcher release's files are offered", async () => {
+  const older = withFiles(1, "launcher@0.2.108", GITHUB_FILES, OLDER_FILES);
+  const newer = withFiles(2, "launcher@0.2.109", GITHUB_FILES, NEWER_FILES);
+  const feed = await loadReleaseFeed({ ...base, github: json([older, newer]), mirror: status(503) });
+  assert.equal(feed?.source, "github");
+  const build = downloadBuild(feed);
+  assert.equal(build?.version, "0.2.109");
+  assert.equal(build?.files.windows?.version, "0.2.109");
+  assert.equal(build?.files.macos, undefined);
+});
+
+test("GitHub's newest launcher release with only checksums reads the mirror, without probing an older file", async () => {
+  const older = withFiles(1, "launcher@0.2.108", GITHUB_FILES, OLDER_FILES);
+  const sums = withFiles(2, "launcher@0.2.109", GITHUB_FILES, ["SHA256SUMS"]);
+  let probed = false;
+  const feed = await loadReleaseFeed({
+    ...base,
+    github: json([older, sums]),
+    probe: async () => ((probed = true), new Response(null, { status: 200 })),
+    mirror: json(MIRROR_DATA),
+  });
+  assert.equal(probed, false);
+  assert.equal(feed?.source, "mirror");
+  assert.equal(downloadBuild(feed)?.version, "0.2.2");
+});
+
+test("releases published at the same time are ordered by id, newest first, whatever the input order", () => {
+  const a = { ...release(5, "launcher@0.2.5", GITHUB_FILES), published_at: "2026-11-05T12:00:00Z" };
+  const b = { ...release(7, "launcher@0.2.7", GITHUB_FILES), published_at: "2026-11-05T12:00:00Z" };
+  assert.deepEqual(mapReleases([a, b]).map((r) => r.id), [7, 5]);
+  assert.deepEqual(mapReleases([b, a]).map((r) => r.id), [7, 5]);
 });
 
 test("GitHub's list without a launcher file reads the mirror, without a probe", async () => {

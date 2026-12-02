@@ -52,7 +52,10 @@ export default async function DownloadPage() {
                       <Icon className="size-4 shrink-0 text-white/75" />
                       <span className="min-w-0 flex-1">
                         <span className="block font-medium text-white">{TARGET_LABELS[target]}</span>
-                        <span className="block truncate text-sm text-white/50">{file.name}</span>
+                        <span className="block truncate text-sm text-white/50">
+                          {file.name}
+                          {file.version !== launcher.version && ` · ${file.version}`}
+                        </span>
                       </span>
                       <span className="shrink-0 text-sm text-white/50 tabular-nums">{megabytes(file.size)}</span>
                       <DownloadIcon className="size-4 shrink-0 text-white/75" />
@@ -61,13 +64,31 @@ export default async function DownloadPage() {
                 );
               })}
             </ul>
+          ) : feed?.source === "mirror" ? (
+            <p className="mt-4">
+              The launcher files are on{" "}
+              <Link href="/releases" className={LINK}>
+                the releases page
+              </Link>
+              .
+            </p>
           ) : (
             <p className="mt-4">They are all on GitHub, linked below.</p>
           )}
-          <p className="mt-4">
-            ZIP and AppImage builds, checksums and older versions:{" "}
-            <Out href={`${RELEASES_URL}?q=launcher&expanded=true`}>the launcher releases on GitHub</Out>.
-          </p>
+          {feed?.source === "mirror" ? (
+            <p className="mt-4">
+              Checksums and older versions:{" "}
+              <Link href="/releases" className={LINK}>
+                the releases page
+              </Link>
+              .
+            </p>
+          ) : (
+            <p className="mt-4">
+              ZIP and AppImage builds, checksums and older versions:{" "}
+              <Out href={`${RELEASES_URL}?q=launcher&expanded=true`}>the launcher releases on GitHub</Out>.
+            </p>
+          )}
         </section>
 
         <section aria-labelledby="next" className="mt-12">

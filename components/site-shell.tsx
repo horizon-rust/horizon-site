@@ -30,11 +30,15 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
       className={`${geist.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Suspense fallback={<SiteHeader locale={locale} t={getMessages(locale).header} />}>
+        {/* The fallbacks come before the release feed is known, so they leave out the repository link, a 404 while
+            GitHub hides the project; the header and footer that replace them show it when GitHub is used. */}
+        <Suspense fallback={<SiteHeader locale={locale} t={getMessages(locale).header} github={false} />}>
           <SiteNavigation locale={locale} />
         </Suspense>
         {children}
-        <SiteFooter locale={locale} />
+        <Suspense fallback={<SiteFooter locale={locale} github={false} />}>
+          <SiteFooterWithFeed locale={locale} />
+        </Suspense>
       </body>
     </html>
   );
@@ -42,5 +46,19 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
 
 async function SiteNavigation({ locale }: { locale: Locale }) {
   const feed = await getReleaseFeed();
-  return <SiteHeader locale={locale} t={getMessages(locale).header} releaseIds={feed?.releases.map((release) => release.id) ?? []} launcher={downloadBuild(feed)} />;
+  return (
+    <SiteHeader
+      locale={locale}
+      t={getMessages(locale).header}
+      releaseIds={feed?.releases.map((release) => release.id) ?? []}
+      launcher={downloadBuild(feed)}
+      github={feed?.source !== "mirror"}
+    />
+  );
+}
+
+// In mirror mode GitHub isn't serving visitors, so the repository link may be a 404 (as while GitHub hides the project).
+async function SiteFooterWithFeed({ locale }: { locale: Locale }) {
+  const feed = await getReleaseFeed();
+  return <SiteFooter locale={locale} github={feed?.source !== "mirror"} />;
 }
