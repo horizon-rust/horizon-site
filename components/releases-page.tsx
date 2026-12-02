@@ -136,11 +136,15 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
           <div className="max-w-2xl">
             <p className="rise flex items-center text-sm font-medium text-white/60" style={delay(0)}>
               {t.eyebrow}
-              <Dot />
-              <span className="inline-flex items-center gap-2">
-                <GitHubIcon className="size-3.5" />
-                horizon-rust/horizon
-              </span>
+              {!mirror && (
+                <>
+                  <Dot />
+                  <span className="inline-flex items-center gap-2">
+                    <GitHubIcon className="size-3.5" />
+                    horizon-rust/horizon
+                  </span>
+                </>
+              )}
             </p>
             <h1
               className="rise mt-5 font-display text-[clamp(2.5rem,7vw,4.75rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-white"

@@ -37,7 +37,8 @@ function Heading({ children }: { children: ReactNode }) {
   return <h2 className="text-sm font-medium text-white/80">{children}</h2>;
 }
 
-export function SiteFooter({ locale }: { locale: Locale }) {
+// `github: false` hides the repository link (site-shell.tsx: while downloads come from the mirror).
+export function SiteFooter({ locale, github = true }: { locale: Locale; github?: boolean }) {
   const { common, footer: t } = getMessages(locale);
   const out = (href: string) =>
     function OutLink(chunks: string) {
@@ -142,10 +143,12 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               languages={LOCALES.filter((l) => l !== locale).map((l) => ({ locale: l, name: getMessages(l).languageName }))}
               className="transition-colors hover:text-white"
             />
-            <a href={GITHUB_URL} className="inline-flex items-center gap-2 transition-colors hover:text-white">
-              <GitHubIcon className="size-4" />
-              {GITHUB_URL.replace("https://github.com/", "")}
-            </a>
+            {github && (
+              <a href={GITHUB_URL} className="inline-flex items-center gap-2 transition-colors hover:text-white">
+                <GitHubIcon className="size-4" />
+                {GITHUB_URL.replace("https://github.com/", "")}
+              </a>
+            )}
           </div>
         </div>
       </div>

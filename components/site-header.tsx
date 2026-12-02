@@ -33,7 +33,8 @@ const subscribe = (onChange: () => void) => {
   return () => window.removeEventListener("scroll", onChange);
 };
 
-type SiteHeaderProps = { locale: Locale; t: Messages["header"]; releaseIds?: number[]; launcher?: LauncherBuild | null; shop?: boolean };
+// `github: false` hides the repository links (site-shell.tsx: while downloads come from the mirror).
+type SiteHeaderProps = { locale: Locale; t: Messages["header"]; releaseIds?: number[]; launcher?: LauncherBuild | null; shop?: boolean; github?: boolean };
 
 // The current path is runtime data: read outside <Suspense> it stops Next.js from rendering pages that aren't
 // prerendered (CLIENT_HOOK_DYNAMIC). The fallback is the same header with no link marked as current.
@@ -49,7 +50,7 @@ function SiteHeaderAtPath(props: SiteHeaderProps) {
   return <SiteHeaderView {...props} pathname={usePathname()} />;
 }
 
-function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, shop = false, pathname }: SiteHeaderProps & { pathname: string }) {
+function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, shop = false, github = true, pathname }: SiteHeaderProps & { pathname: string }) {
   const nav = (shop ? [...NAV, SHOP] : NAV).map((item) => ({ ...item, href: localePath(locale, item.href) }));
   const scrolled = useSyncExternalStore(
     subscribe,
@@ -110,13 +111,15 @@ function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, shop = fa
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5">
-          <a
-            href={GITHUB_URL}
-            className="hidden h-9 items-center gap-2 px-3 text-sm text-white/65 transition-colors hover:text-white sm:inline-flex"
-          >
-            <GitHubIcon className="size-4" />
-            GitHub
-          </a>
+          {github && (
+            <a
+              href={GITHUB_URL}
+              className="hidden h-9 items-center gap-2 px-3 text-sm text-white/65 transition-colors hover:text-white sm:inline-flex"
+            >
+              <GitHubIcon className="size-4" />
+              GitHub
+            </a>
+          )}
           <LauncherLink
             build={launcher}
             className="inline-flex h-9 items-center rounded-lg bg-white/10 px-4 text-sm font-medium text-white transition-colors hover:bg-white/15"
@@ -159,12 +162,14 @@ function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, shop = fa
                 </Link>
               </li>
             ))}
-            <li>
-              <a href={GITHUB_URL} className="flex h-12 items-center gap-2.5 rounded-lg px-3 text-[17px] text-white/75 transition-colors hover:bg-white/[0.05]">
-                <GitHubIcon className="size-4" />
-                GitHub
-              </a>
-            </li>
+            {github && (
+              <li>
+                <a href={GITHUB_URL} className="flex h-12 items-center gap-2.5 rounded-lg px-3 text-[17px] text-white/75 transition-colors hover:bg-white/[0.05]">
+                  <GitHubIcon className="size-4" />
+                  GitHub
+                </a>
+              </li>
+            )}
           </ul>
         </nav>
       )}
