@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { FrameRateComparison } from "@/components/frame-rate-comparison";
 import { HorizonScene } from "@/components/horizon-scene";
 import { AppleIcon, DownloadIcon, GitHubIcon, LinuxIcon, RustIcon, WindowsIcon } from "@/components/icons";
-import { getLauncherDownloads, getReleaseFeed, launcherBuild } from "@/components/github-releases";
+import { downloadBuild, getLauncherDownloads, getReleaseFeed } from "@/components/github-releases";
 import { format, getMessages, NUMBER_LOCALE, rich, type Locale } from "@/components/i18n";
 import { LauncherLink, LauncherMeta } from "@/components/launcher-download";
 import { GITHUB_URL, RUST_WIKI_URL } from "@/components/links";
@@ -22,7 +22,7 @@ export async function Hero({ locale }: { locale: Locale }) {
   const { common, home } = getMessages(locale);
   const t = home.hero;
   const [feed, downloads] = await Promise.all([getReleaseFeed(), getLauncherDownloads()]);
-  const launcher = launcherBuild(feed?.releases ?? null);
+  const launcher = downloadBuild(feed);
   return (
     <section className="relative isolate flex min-h-svh flex-col overflow-hidden">
       <HorizonScene className="absolute inset-0 -z-10" />

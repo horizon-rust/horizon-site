@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { journalFrom, type Roadmap } from "./hub-logic.ts";
-import { loadReleaseFeed, MIRROR_MAX_BYTES, mirrorReleases } from "./release-feed.ts";
+import { downloadBuild, loadReleaseFeed, MIRROR_MAX_BYTES, mirrorInit, mirrorReleases, probeInit } from "./release-feed.ts";
 
 const MIRROR = "https://dl.example.test";
 const GITHUB_FILES = "https://github.com/horizon-rust/horizon/releases/download";
@@ -75,9 +75,39 @@ test("GitHub's list with a file that 404s for visitors reads the mirror", async 
   assert.equal(unreachable?.source, "mirror");
 });
 
-test("GitHub's list stays when its file 404s and the mirror fails too", async () => {
+test("GitHub's list is degraded, offering no files, when its file 404s and the mirror fails too", async () => {
   const feed = await loadReleaseFeed({ ...base, github: json(GITHUB_DATA), probe: status(404), mirror: status(503) });
-  assert.equal(feed?.source, "github");
+  assert.equal(feed?.source, "github-degraded");
+  assert.equal(feed?.releases[0].tag, "launcher@0.2.1");
+  assert.equal(downloadBuild(feed), null);
+  const ok = await loadReleaseFeed({ ...base, github: json(GITHUB_DATA), mirror: status(503) });
+  assert.equal(downloadBuild(ok)?.files.windows?.url, GITHUB_DATA[0].assets[0].browser_download_url);
+});
+
+test("GitHub's list without a launcher file reads the mirror, without a probe", async () => {
+  let probed = false;
+  const probe = async () => ((probed = true), new Response(null, { status: 200 }));
+  const nightly = { ...release(1, "nightly", GITHUB_FILES), assets: [{ name: "horizon-windows.zip", size: 1, browser_download_url: `${GITHUB_FILES}/nightly/horizon-windows.zip` }] };
+  for (const data of [[], [nightly]]) {
+    const feed = await loadReleaseFeed({ ...base, github: json(data), probe, mirror: json(MIRROR_DATA) });
+    assert.equal(feed?.source, "mirror");
+  }
+  assert.equal(probed, false);
+});
+
+test("the probe asks for the file the download buttons offer", async () => {
+  const r = release(1, "launcher@0.2.1", GITHUB_FILES);
+  r.assets.unshift({ name: "SHA256SUMS", size: 1, browser_download_url: `${GITHUB_FILES}/launcher%400.2.1/SHA256SUMS` });
+  let probed = "";
+  await loadReleaseFeed({ ...base, github: json([r]), probe: async (url) => ((probed = url), new Response(null)), mirror: status(503) });
+  assert.equal(probed, `${GITHUB_FILES}/launcher%400.2.1/horizon-launcher-setup.exe`);
+});
+
+test("the probe and the mirror read bypass Next's fetch cache", () => {
+  assert.equal(probeInit().cache, "no-store");
+  assert.equal(probeInit().method, "HEAD");
+  assert.equal(probeInit().redirect, "manual");
+  assert.equal(mirrorInit().cache, "no-store");
 });
 
 test("a thrown GitHub request and a failing mirror give null", async () => {
@@ -137,6 +167,10 @@ test("a mirror asset that isn't <mirror>/<tag>/<its name> is dropped", () => {
     asset("query.exe", `${MIRROR}/nightly/query.exe?x=1`),
     asset("bad%.exe", `${MIRROR}/nightly/bad%.exe`),
     asset("not a url", "not a url"),
+    asset("userinfo.exe", "https://user:pass@dl.example.test/nightly/userinfo.exe"),
+    asset("user.exe", "https://user@dl.example.test/nightly/user.exe"),
+    asset("emptyquery.exe", `${MIRROR}/nightly/emptyquery.exe?`),
+    asset("emptyhash.exe", `${MIRROR}/nightly/emptyhash.exe#`),
   );
   const [kept] = mirrorReleases([r, "junk", { id: 4 }], MIRROR) ?? [];
   assert.deepEqual(

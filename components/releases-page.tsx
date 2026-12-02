@@ -102,7 +102,7 @@ function ReleaseBody({ release, source, t, newTab }: { release: Release; source:
         </div>
       )}
 
-      {source === "github" && (
+      {source !== "mirror" && (
         <a
           href={release.url}
           target="_blank"

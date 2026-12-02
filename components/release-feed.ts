@@ -16,8 +16,41 @@ export type Release = {
   notesHtml: string;
   assets: ReleaseAsset[];
 };
-export type ReleaseSource = "github" | "mirror";
+// github-degraded: GitHub's list, whose files didn't download, while the mirror failed too. Its notes are still shown;
+// its files are not offered (downloadBuild).
+export type ReleaseSource = "github" | "mirror" | "github-degraded";
 export type ReleaseFeed = { source: ReleaseSource; releases: Release[] };
+
+export type DesktopOs = "windows" | "macos" | "linux";
+// A system's own launcher build: the OS, or an OS on its other processor (Intel Macs, Windows on ARM).
+export type LauncherTarget = DesktopOs | "macos-x64" | "windows-arm64";
+export type LauncherBuild = { version: string; files: Partial<Record<LauncherTarget, { name: string; url: string; size: number }>> };
+
+// Windows gets the per-user setup: it installs into %LOCALAPPDATA%, where the launcher can update itself (a copy run
+// from inside a ZIP or a protected folder can't, horizon#9287).
+const LAUNCHER_FILES: Record<LauncherTarget, RegExp> = {
+  windows: /^horizon-launcher-setup\.exe$/i,
+  "windows-arm64": /^horizon-launcher-setup-arm64\.exe$/i,
+  macos: /macos-arm64\.dmg$/i,
+  "macos-x64": /macos-x64\.dmg$/i,
+  linux: /linux-x86_64\.tar\.gz$/i,
+};
+
+export function launcherBuild(releases: Release[] | null): LauncherBuild | null {
+  const release = releases?.find((r) => r.kind === "launcher");
+  if (!release) return null;
+  const files: LauncherBuild["files"] = {};
+  for (const os of Object.keys(LAUNCHER_FILES) as LauncherTarget[]) {
+    const asset = release.assets.find((a) => LAUNCHER_FILES[os].test(a.name));
+    if (asset) files[os] = { name: asset.name, url: asset.url, size: asset.size };
+  }
+  return { version: release.tag.replace(/^launcher@/, ""), files };
+}
+
+// The launcher build the download buttons offer: none while GitHub's files don't download.
+export function downloadBuild(feed: ReleaseFeed | null): LauncherBuild | null {
+  return feed && feed.source !== "github-degraded" ? launcherBuild(feed.releases) : null;
+}
 
 type GitHubRelease = {
   id: number;
@@ -69,7 +102,8 @@ function mirrorAssetOk(url: string, tag: string, name: string, base: URL): boole
   } catch {
     return false;
   }
-  if (parsed.protocol !== "https:" || parsed.origin !== base.origin || parsed.search || parsed.hash) return false;
+  if (url.includes("?") || url.includes("#")) return false;
+  if (parsed.protocol !== "https:" || parsed.origin !== base.origin || parsed.username || parsed.password) return false;
   const root = base.pathname.replace(/\/+$/, "");
   if (!parsed.pathname.startsWith(`${root}/`)) return false;
   const parts = parsed.pathname.slice(root.length + 1).split("/");
@@ -152,15 +186,22 @@ async function readCapped(res: Response, cap: number): Promise<string> {
   return new TextDecoder().decode(bytes);
 }
 
-// The file a player would download first: the newest launcher's first asset, or else the newest release's.
+// no-store on both: Next's fetch cache would otherwise keep the raw answers (the whole mirror file, past the byte cap);
+// getReleaseFeed's own cache keeps only the checked result.
+// The probe asks unauthenticated, as a visitor's browser does; a redirect to GitHub's file storage counts as working.
+export const probeInit = (): RequestInit => ({ method: "HEAD", redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(5_000) });
+// The mirror has its own short budget, after GitHub's own timeouts.
+export const mirrorInit = (): RequestInit => ({ cache: "no-store", signal: AbortSignal.timeout(8_000) });
+
+// A file the download buttons would offer (launcherBuild's choice), Windows first.
 function probeTarget(releases: Release[]): string | null {
-  const release = releases.find((r) => r.kind === "launcher" && r.assets.length) ?? releases.find((r) => r.assets.length);
-  return release?.assets[0].url ?? null;
+  const files = launcherBuild(releases)?.files ?? {};
+  return Object.values(files)[0]?.url ?? null;
 }
 
-// GitHub first. Its list is used only when one of its files also downloads for a visitor (the API can answer through
-// Kira's GitHub App while public downloads 404). Otherwise the mirror is read; when the mirror fails too, GitHub's
-// list is still better than none. Never throws: null means neither answered.
+// GitHub first. Its list is used only when it offers a launcher file that also downloads for a visitor (the API can
+// answer through Kira's GitHub App while public downloads 404). Otherwise the mirror is read; when the mirror fails
+// too, GitHub's list is kept as github-degraded, for its notes only. Never throws: null means neither answered.
 export async function loadReleaseFeed({
   github,
   probe,
@@ -180,7 +221,7 @@ export async function loadReleaseFeed({
     if (!res.ok) throw new Error(`GitHub responded ${res.status} ${res.statusText}`);
     fromGitHub = { source: "github", releases: mapReleases(await res.json()) };
     const target = probeTarget(fromGitHub.releases);
-    if (!target) return fromGitHub;
+    if (!target) throw new Error("GitHub's releases offer no launcher file");
     const head = await probe(target);
     if (head.status >= 200 && head.status < 400) return fromGitHub;
     throw new Error(`GitHub's release file ${target} answered ${head.status}`);
@@ -196,6 +237,6 @@ export async function loadReleaseFeed({
     return { source: "mirror", releases };
   } catch (error) {
     log(`Couldn't load releases from ${url}:`, error);
-    return fromGitHub;
+    return fromGitHub && { source: "github-degraded", releases: fromGitHub.releases };
   }
 }

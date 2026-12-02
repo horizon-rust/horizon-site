@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DownloadStart } from "@/components/download-start";
-import { getReleaseFeed, launcherBuild, RELEASES_URL, type LauncherTarget } from "@/components/github-releases";
+import { downloadBuild, getReleaseFeed, RELEASES_URL, type LauncherTarget } from "@/components/github-releases";
 import { AppleIcon, DownloadIcon, LinuxIcon, WindowsIcon } from "@/components/icons";
 import { megabytes, TARGET_LABELS } from "@/components/launcher-platform";
 import { LINK, NOT_OFFICIAL, Out } from "@/components/legal";
@@ -24,7 +24,7 @@ const TARGETS: { target: LauncherTarget; icon: typeof WindowsIcon }[] = [
 
 export default async function DownloadPage() {
   const feed = await getReleaseFeed();
-  const launcher = launcherBuild(feed?.releases ?? null);
+  const launcher = downloadBuild(feed);
   return (
     <main>
       <article className="mx-auto w-full max-w-3xl px-6 pt-32 pb-20 text-[16px] leading-relaxed text-pretty text-white/70 sm:pt-40 sm:pb-28 lg:px-10">

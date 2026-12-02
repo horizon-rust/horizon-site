@@ -1,7 +1,7 @@
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
-import { getReleases, launcherBuild } from "@/components/github-releases";
+import { downloadBuild, getReleaseFeed } from "@/components/github-releases";
 import { getMessages, type Locale } from "@/components/i18n";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -41,6 +41,6 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
 }
 
 async function SiteNavigation({ locale }: { locale: Locale }) {
-  const releases = await getReleases();
-  return <SiteHeader locale={locale} t={getMessages(locale).header} releaseIds={releases?.map((release) => release.id) ?? []} launcher={launcherBuild(releases)} />;
+  const feed = await getReleaseFeed();
+  return <SiteHeader locale={locale} t={getMessages(locale).header} releaseIds={feed?.releases.map((release) => release.id) ?? []} launcher={downloadBuild(feed)} />;
 }
