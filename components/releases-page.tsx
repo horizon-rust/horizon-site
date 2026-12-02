@@ -82,7 +82,7 @@ function ReleaseBody({ release, source, t, newTab }: { release: Release; source:
         <p className="text-[15px] text-white/50">{t.noNotes}</p>
       )}
 
-      {release.assets.length > 0 && (
+      {source !== "github-degraded" && release.assets.length > 0 && (
         <div className="mt-7">
           <h3 className="text-sm font-medium text-white/80">{t.downloads}</h3>
           <ul className="mt-3 flex flex-wrap gap-2">

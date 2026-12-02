@@ -115,7 +115,7 @@ export async function Hero({ locale }: { locale: Locale }) {
               )}
             </span>
           </div>
-          {feed?.source === "mirror" && (
+          {feed?.source === "mirror" && launcher && (
             <p className="rise mt-3 text-sm text-white/50" style={delay(300)}>
               {common.releaseMirror}
             </p>

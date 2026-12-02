@@ -84,6 +84,13 @@ test("GitHub's list is degraded, offering no files, when its file 404s and the m
   assert.equal(downloadBuild(ok)?.files.windows?.url, GITHUB_DATA[0].assets[0].browser_download_url);
 });
 
+test("a launcher release with only checksums offers no download", async () => {
+  const sums = { ...release(2, "launcher@0.2.2", MIRROR), assets: [{ name: "SHA256SUMS", size: 1, browser_download_url: `${MIRROR}/launcher%400.2.2/SHA256SUMS` }] };
+  const feed = await loadReleaseFeed({ ...base, github: status(404), mirror: json([sums]) });
+  assert.equal(feed?.source, "mirror");
+  assert.equal(downloadBuild(feed), null);
+});
+
 test("GitHub's list without a launcher file reads the mirror, without a probe", async () => {
   let probed = false;
   const probe = async () => ((probed = true), new Response(null, { status: 200 }));

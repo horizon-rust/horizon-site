@@ -35,7 +35,7 @@ export default async function DownloadPage() {
         </h1>
 
         <DownloadStart build={launcher} />
-        {feed?.source === "mirror" && <p className="mt-4 text-sm text-white/50">{getMessages("en").common.releaseMirror}</p>}
+        {feed?.source === "mirror" && launcher && <p className="mt-4 text-sm text-white/50">{getMessages("en").common.releaseMirror}</p>}
 
         <section aria-labelledby="systems" className="mt-12">
           <h2 id="systems" className="font-display text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] text-white">

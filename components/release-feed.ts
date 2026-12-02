@@ -44,7 +44,8 @@ export function launcherBuild(releases: Release[] | null): LauncherBuild | null 
     const asset = release.assets.find((a) => LAUNCHER_FILES[os].test(a.name));
     if (asset) files[os] = { name: asset.name, url: asset.url, size: asset.size };
   }
-  return { version: release.tag.replace(/^launcher@/, ""), files };
+  // A launcher release without any of these files (only checksums, say) offers nothing to download.
+  return Object.keys(files).length ? { version: release.tag.replace(/^launcher@/, ""), files } : null;
 }
 
 // The launcher build the download buttons offer: none while GitHub's files don't download.
