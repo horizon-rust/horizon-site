@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { TAGS } from "@/components/github-fresh";
 import { githubFetch } from "@/components/github-api";
 import { GITHUB_URL } from "@/components/links";
-import { downloadBuild, loadReleaseFeed, mirrorInit, probeInit, RELEASE_LIMIT, type LauncherBuild, type Release, type ReleaseFeed } from "@/components/release-feed";
+import { downloadBuild, launchersInit, loadReleaseFeed, mirrorInit, probeInit, RELEASE_LIMIT, type LauncherBuild, type Release, type ReleaseFeed } from "@/components/release-feed";
 
 const REPO = "horizon-rust/horizon";
 
@@ -36,6 +36,7 @@ export async function getReleaseFeed(): Promise<ReleaseFeed | null> {
     github: () => githubFetch(`/repos/${REPO}/releases?per_page=${RELEASE_LIMIT + 10}`, { full: true }),
     probe: (url) => fetch(url, probeInit()),
     mirror: (url) => fetch(url, mirrorInit()),
+    launchers: (url) => fetch(url, launchersInit()),
     mirrorBase: mirrorBase(),
   });
   if (feed?.source === "github") cacheLife({ stale: 300, revalidate: 900, expire: 86400 });

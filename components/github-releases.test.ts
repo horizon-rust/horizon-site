@@ -254,3 +254,90 @@ test("mirror releases with a bad date or no usable asset are dropped; none left 
     [2],
   );
 });
+
+// The mirror's planned launchers.json: the team's own launcher build, for Windows and Linux only.
+const MIRROR_BUILD = {
+  ...withFiles(1, "launcher@0.2.109-mirror.1", MIRROR, [
+    "horizon-launcher-setup.exe",
+    "horizon-launcher-windows-x64.zip",
+    "horizon-launcher-linux-x86_64.tar.gz",
+    "SHA256SUMS",
+  ]),
+  id: 9000000001,
+  name: "Horizon launcher 0.2.109-mirror.1",
+  published_at: "2026-12-02T12:00:00Z",
+  body: "Installs the game from Horizon's mirror.",
+};
+const SIGNED = withFiles(3, "launcher@0.2.108", MIRROR, [...OLDER_FILES, "horizon-launcher-setup-arm64.exe"]);
+const NIGHTLY = withFiles(4, "nightly-2026-11-04", MIRROR, ["horizon-windows.zip"]);
+
+test("the mirror's launchers.json is added: its build for Windows and Linux, 0.2.108 for the other systems", async () => {
+  let asked = "";
+  const feed = await loadReleaseFeed({
+    ...base,
+    github: status(404),
+    mirror: json([SIGNED, NIGHTLY]),
+    launchers: async (url) => ((asked = url), new Response(JSON.stringify([MIRROR_BUILD]))),
+    mirrorBase: `${MIRROR}/`,
+  });
+  assert.equal(asked, `${MIRROR}/launchers.json`);
+  assert.equal(feed?.source, "mirror");
+  assert.deepEqual(feed?.releases.map((r) => r.tag), ["launcher@0.2.109-mirror.1", "nightly-2026-11-04", "launcher@0.2.108"]);
+  const build = downloadBuild(feed);
+  assert.equal(build?.version, "0.2.109-mirror.1");
+  assert.equal(build?.files.windows?.url, `${MIRROR}/launcher%400.2.109-mirror.1/horizon-launcher-setup.exe`);
+  assert.equal(build?.files.windows?.version, "0.2.109-mirror.1");
+  assert.equal(build?.files.linux?.version, "0.2.109-mirror.1");
+  assert.equal(build?.files.macos?.version, "0.2.108");
+  assert.equal(build?.files["windows-arm64"]?.url, `${MIRROR}/launcher%400.2.108/horizon-launcher-setup-arm64.exe`);
+});
+
+test("a missing, failing or unusable launchers.json leaves the mirror feed as releases.json alone", async () => {
+  const today = await loadReleaseFeed({ ...base, github: status(404), mirror: json([SIGNED]) });
+  const offMirror = { ...MIRROR_BUILD, assets: [{ name: "horizon-launcher-setup.exe", size: 1, browser_download_url: "https://elsewhere.test/launcher%400.2.109-mirror.1/horizon-launcher-setup.exe" }] };
+  const cases: [string, () => Promise<Response>, number][] = [
+    ["404", status(404), 0],
+    ["503", status(503), 1],
+    ["thrown", async () => Promise.reject(new Error("timeout")), 1],
+    ["not JSON", async () => new Response("<html>"), 1],
+    ["no usable release", json([offMirror]), 1],
+    ["over the byte cap", async () => new Response("x".repeat(MIRROR_MAX_BYTES + 1)), 1],
+  ];
+  for (const [name, launchers, logged] of cases) {
+    const lines: unknown[][] = [];
+    const feed = await loadReleaseFeed({ ...base, github: status(404), mirror: json([SIGNED]), launchers, log: (...args) => lines.push(args) });
+    assert.deepEqual(feed, today, name);
+    assert.equal(lines.length - 1, logged, name); // GitHub's own failure is always logged once
+  }
+  // launchers.json alone never makes a mirror feed.
+  const degraded = await loadReleaseFeed({ ...base, github: status(404), mirror: status(503), launchers: json([MIRROR_BUILD]) });
+  assert.equal(degraded, null);
+});
+
+test("launchers.json releases already in releases.json, by id or by tag, or listed twice, are dropped", async () => {
+  const sameId = { ...MIRROR_BUILD, id: SIGNED.id };
+  const sameTag = { ...withFiles(5, SIGNED.tag_name, MIRROR, ["horizon-launcher-setup.exe"]), published_at: "2026-12-03T12:00:00Z" };
+  const feed = await loadReleaseFeed({
+    ...base,
+    github: status(404),
+    mirror: json([SIGNED]),
+    launchers: json([sameId, sameTag, MIRROR_BUILD, { ...MIRROR_BUILD }]),
+  });
+  assert.deepEqual(feed?.releases.map((r) => [r.id, r.tag]), [
+    [9000000001, "launcher@0.2.109-mirror.1"],
+    [3, "launcher@0.2.108"],
+  ]);
+  assert.equal(feed?.releases[1].assets.length, 4);
+});
+
+test("GitHub mode never reads launchers.json", async () => {
+  let read = false;
+  const feed = await loadReleaseFeed({
+    ...base,
+    github: json(GITHUB_DATA),
+    mirror: json(MIRROR_DATA),
+    launchers: async () => ((read = true), new Response(JSON.stringify([MIRROR_BUILD]))),
+  });
+  assert.equal(feed?.source, "github");
+  assert.equal(read, false);
+});
