@@ -1,4 +1,5 @@
 import type { Release } from "@/components/github-releases";
+import { MIRROR_LAUNCHER_MIN_ID } from "./release-feed.ts";
 
 export const REPO = "horizon-rust/horizon";
 export const issueUrl = (n: number) => `https://github.com/${REPO}/issues/${n}`;
@@ -231,7 +232,10 @@ const ENTRIES = 40;
 
 export const journalAnchor = (e: JournalEntry) => (e.kind === "week" ? e.id : `journal-${e.id.replace(/[^\w.-]/g, "-")}`);
 
-export function journalFrom(releases: Release[], list: HubIssue[], roadmap: Roadmap): JournalEntry[] {
+export function journalFrom(all: Release[], list: HubIssue[], roadmap: Roadmap): JournalEntry[] {
+  // The mirror's launchers.json builds (release-feed.ts) are offered for download only: they take no journal slot and
+  // their notes hide no merged pull request.
+  const releases = all.filter((r) => r.id < MIRROR_LAUNCHER_MIN_ID);
   const prs = new Map(list.filter((i) => i.kind === "pr").map((i) => [i.n, i]));
   const placed = (numbers: number[]) => {
     for (const n of numbers) {

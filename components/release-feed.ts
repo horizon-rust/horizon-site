@@ -230,10 +230,11 @@ async function readMirrorFile(fetchFile: (url: string) => Promise<Response>, url
 // view counts and seen marks, kept by id, are never shared with a GitHub release.
 export const MIRROR_LAUNCHER_MIN_ID = 9_000_000_000;
 export const MIRROR_LAUNCHERS_MAX = 5;
-const MAX_AHEAD_MS = 86_400_000;
+// Clock skew only: a later date would become the newest date on the site (the sitemap's lastModified, say).
+const MAX_AHEAD_MS = 5 * 60_000;
 
 // releases.json with launchers.json's accepted builds added, newest first, as mapReleases orders them. A build whose id
-// or tag is already listed, or that is dated more than a day ahead, is dropped; at most the newest few are kept.
+// or tag is already listed, or that is dated more than a few minutes ahead, is dropped; at most the newest few are kept.
 function mergeMirrorReleases(releases: Release[], extra: Release[], now = Date.now()): Release[] {
   const ids = new Set(releases.map((r) => r.id));
   const tags = new Set(releases.map((r) => r.tag));

@@ -11,6 +11,7 @@ import {
   MIRROR_MAX_BYTES,
   mirrorInit,
   mirrorReleases,
+  mirrorReleaseUrl,
   probeInit,
   RELEASE_LIMIT,
 } from "./release-feed.ts";
@@ -277,7 +278,7 @@ const MIRROR_BUILD = {
   ]),
   id: 9000000001,
   name: "Horizon launcher 0.2.109-mirror.1",
-  published_at: "2026-12-02T12:00:00Z",
+  published_at: "2026-12-01T12:00:00Z",
   body: "Installs the game from Horizon's mirror.",
 };
 const SIGNED = withFiles(3, "launcher@0.2.108", MIRROR, [...OLDER_FILES, "horizon-launcher-setup-arm64.exe"]);
@@ -369,9 +370,9 @@ test("a full releases.json keeps all its releases, with the launcher build added
   assert.deepEqual(new Set(feed?.releases.slice(1).map((r) => r.id)), new Set(full.map((r) => r.id)));
 });
 
-test("launchers.json builds dated more than a day ahead, or with an id below the reserved range, are dropped", async () => {
-  const ahead = mirrorBuild(2, { published_at: new Date(Date.now() + 2 * 86_400_000).toISOString() });
-  const soon = mirrorBuild(3, { published_at: new Date(Date.now() + 3_600_000).toISOString() });
+test("launchers.json builds dated more than five minutes ahead, or with an id below the reserved range, are dropped", async () => {
+  const ahead = mirrorBuild(2, { published_at: new Date(Date.now() + 3_600_000).toISOString() });
+  const soon = mirrorBuild(3, { published_at: new Date(Date.now() + 2 * 60_000).toISOString() });
   const lowId = mirrorBuild(4, { id: MIRROR_LAUNCHER_MIN_ID - 1 });
   const githubId = mirrorBuild(5, { id: 460_000_000 });
   const feed = await withLaunchers([ahead, soon, lowId, githubId, mirrorBuild(1)]);
@@ -403,4 +404,29 @@ test("GitHub mode never reads launchers.json", async () => {
   });
   assert.equal(feed?.source, "github");
   assert.equal(read, false);
+});
+
+test("launchers.json builds stay out of the hub's journal: no slot taken, no merged pull request hidden", () => {
+  const roadmap: Roadmap = { overview: { today_plain: "", today_dev: "", help_plain: "", help_dev: "" }, statuses: [], areas: [], items: [] };
+  const entry = (id: number, tag: string, published: string, notes: string) => ({
+    id,
+    tag,
+    title: tag,
+    kind: tag.startsWith("launcher@") ? ("launcher" as const) : ("horizon" as const),
+    published,
+    url: mirrorReleaseUrl(id),
+    notes,
+    notesHtml: "",
+    assets: [],
+  });
+  const real = Array.from({ length: RELEASE_LIMIT }, (_, i) =>
+    entry(i + 1, `v0.${i + 1}.0`, new Date(Date.UTC(2026, 10, 1, i)).toISOString(), "## New\n- A change (#7)"),
+  );
+  const builds = [1, 2, 3, 4, 5].map((n) =>
+    entry(MIRROR_LAUNCHER_MIN_ID + n, `launcher@0.2.109-mirror.${n}`, `2026-11-2${n}T12:00:00Z`, "## Fixed\n- The mirror install (#123)"),
+  );
+  const merged = { n: 123, title: "Install from the mirror", kind: "pr" as const, state: "merged" as const, draft: false, user: "u", labels: [], assigned: false, fixes: [], at: "2026-11-30T00:00:00Z", url: "" };
+  const alone = journalFrom(real, [merged], roadmap);
+  assert.ok(alone.some((e) => e.id === "next-release" && e.changes.some((c) => c.prs.includes(123))));
+  assert.deepEqual(journalFrom([...builds, ...real], [merged], roadmap), alone);
 });
