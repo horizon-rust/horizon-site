@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadReleaseFeed, mirrorReleases } from "./release-feed.ts";
+import { journalFrom, type Roadmap } from "./hub-logic.ts";
+import { loadReleaseFeed, MIRROR_MAX_BYTES, mirrorReleases } from "./release-feed.ts";
 
 const MIRROR = "https://dl.example.test";
+const GITHUB_FILES = "https://github.com/horizon-rust/horizon/releases/download";
 
 function release(id: number, tag: string, host: string) {
   return {
@@ -19,34 +21,38 @@ function release(id: number, tag: string, host: string) {
   };
 }
 
-const GITHUB_DATA = [release(1, "launcher@0.2.1", "https://github.com/horizon-rust/horizon/releases/download")];
+const GITHUB_DATA = [release(1, "launcher@0.2.1", GITHUB_FILES)];
 const MIRROR_DATA = [release(2, "launcher@0.2.2", MIRROR)];
 
 const json = (data: unknown) => async () => new Response(JSON.stringify(data), { status: 200 });
-const status = (code: number) => async () => new Response("", { status: code });
+const status = (code: number) => async () => new Response(null, { status: code });
 const quiet = () => {};
+const base = { probe: status(200), mirrorBase: MIRROR, log: quiet };
 
-test("GitHub's answer is used when GitHub answers", async () => {
+test("GitHub's answer is used when GitHub answers and its file downloads", async () => {
   let mirrorRead = false;
+  let probed = "";
   const feed = await loadReleaseFeed({
+    ...base,
     github: json(GITHUB_DATA),
+    probe: async (url) => ((probed = url), new Response(null, { status: 302 })),
     mirror: async () => ((mirrorRead = true), new Response("[]")),
-    mirrorBase: MIRROR,
-    log: quiet,
   });
   assert.equal(feed?.source, "github");
-  assert.equal(feed?.releases[0].tag, "launcher@0.2.1");
+  assert.equal(feed?.releases[0].url, GITHUB_DATA[0].html_url);
+  assert.equal(feed?.releases[0].notesHtml, "<p>notes</p>");
   assert.equal(feed?.releases[0].assets[0].url, GITHUB_DATA[0].assets[0].browser_download_url);
+  assert.equal(probed, GITHUB_DATA[0].assets[0].browser_download_url);
   assert.equal(mirrorRead, false);
 });
 
 test("a GitHub 404 reads the mirror's releases.json", async () => {
   let asked = "";
   const feed = await loadReleaseFeed({
+    ...base,
     github: status(404),
     mirror: async (url) => ((asked = url), new Response(JSON.stringify(MIRROR_DATA))),
     mirrorBase: `${MIRROR}/`,
-    log: quiet,
   });
   assert.equal(asked, `${MIRROR}/releases.json`);
   assert.equal(feed?.source, "mirror");
@@ -54,32 +60,102 @@ test("a GitHub 404 reads the mirror's releases.json", async () => {
   assert.equal(feed?.releases[0].assets[0].url, `${MIRROR}/launcher%400.2.2/horizon-launcher-setup.exe`);
 });
 
+test("GitHub's list with a file that 404s for visitors reads the mirror", async () => {
+  const feed = await loadReleaseFeed({ ...base, github: json(GITHUB_DATA), probe: status(404), mirror: json(MIRROR_DATA) });
+  assert.equal(feed?.source, "mirror");
+  assert.equal(feed?.releases[0].tag, "launcher@0.2.2");
+  const unreachable = await loadReleaseFeed({
+    ...base,
+    github: json(GITHUB_DATA),
+    probe: async () => {
+      throw new Error("timeout");
+    },
+    mirror: json(MIRROR_DATA),
+  });
+  assert.equal(unreachable?.source, "mirror");
+});
+
+test("GitHub's list stays when its file 404s and the mirror fails too", async () => {
+  const feed = await loadReleaseFeed({ ...base, github: json(GITHUB_DATA), probe: status(404), mirror: status(503) });
+  assert.equal(feed?.source, "github");
+});
+
 test("a thrown GitHub request and a failing mirror give null", async () => {
   const failing = await loadReleaseFeed({
+    ...base,
     github: async () => {
       throw new Error("offline");
     },
     mirror: status(503),
-    mirrorBase: MIRROR,
-    log: quiet,
   });
   assert.equal(failing, null);
-  const notAList = await loadReleaseFeed({ github: status(404), mirror: json({ releases: [] }), mirrorBase: MIRROR, log: quiet });
-  assert.equal(notAList, null);
-  const notJson = await loadReleaseFeed({ github: status(404), mirror: async () => new Response("<html>"), mirrorBase: MIRROR, log: quiet });
-  assert.equal(notJson, null);
+  assert.equal(await loadReleaseFeed({ ...base, github: status(404), mirror: json({ releases: [] }) }), null);
+  assert.equal(await loadReleaseFeed({ ...base, github: status(404), mirror: async () => new Response("<html>") }), null);
 });
 
-test("a mirror asset outside the mirror is dropped", () => {
+test("a mirror answer over the byte cap is unavailable, with or without a length", async () => {
+  const big = JSON.stringify([{ ...MIRROR_DATA[0], body: "x".repeat(MIRROR_MAX_BYTES) }]);
+  let pulled = 0;
+  const streamed = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      pulled++;
+      controller.enqueue(new Uint8Array(64 * 1024));
+      if (pulled > 100) controller.close();
+    },
+  });
+  assert.equal(await loadReleaseFeed({ ...base, github: status(404), mirror: async () => new Response(streamed) }), null);
+  assert.ok(pulled <= 18, `read ${pulled} chunks past the cap`);
+  const sized = async () => new Response(big, { headers: { "content-length": String(big.length) } });
+  assert.equal(await loadReleaseFeed({ ...base, github: status(404), mirror: sized }), null);
+});
+
+test("mirror notes are text: body_html is never kept", () => {
+  const r = { ...MIRROR_DATA[0], body: "<script>alert(1)</script>", body_html: "<img src=x onerror=alert(1)>" };
+  const [kept] = mirrorReleases([r], MIRROR) ?? [];
+  assert.equal(kept.notesHtml, "");
+  assert.equal(kept.notes, "<script>alert(1)</script>");
+});
+
+test("mirror releases link to their entry on /releases, also from the hub's journal", () => {
+  const releases = mirrorReleases(MIRROR_DATA, MIRROR) ?? [];
+  assert.equal(releases[0].url, "/releases#release-2");
+  const roadmap: Roadmap = { overview: { today_plain: "", today_dev: "", help_plain: "", help_dev: "" }, statuses: [], areas: [], items: [] };
+  const entry = journalFrom(releases, [], roadmap).find((e) => e.id === "launcher@0.2.2");
+  assert.equal(entry?.url, "/releases#release-2");
+});
+
+test("a mirror asset that isn't <mirror>/<tag>/<its name> is dropped", () => {
   const r = release(3, "nightly", MIRROR);
+  const asset = (name: string, url: string) => ({ name, size: 1, browser_download_url: url });
   r.assets.push(
-    { name: "other.exe", size: 1, browser_download_url: "https://dl.example.test.evil.example/nightly/other.exe" },
-    { name: "github.exe", size: 1, browser_download_url: "https://github.com/horizon-rust/horizon/releases/download/nightly/github.exe" },
+    asset("lookalike.exe", "https://dl.example.test.evil.example/nightly/lookalike.exe"),
+    asset("github.exe", `${GITHUB_FILES}/nightly/github.exe`),
+    asset("plain.exe", "http://dl.example.test/nightly/plain.exe"),
+    asset("other-tag.exe", `${MIRROR}/launcher%400.2.2/other-tag.exe`),
+    asset("named.exe", `${MIRROR}/nightly/renamed.exe`),
+    asset("deep.exe", `${MIRROR}/nightly/x/deep.exe`),
+    asset("query.exe", `${MIRROR}/nightly/query.exe?x=1`),
+    asset("bad%.exe", `${MIRROR}/nightly/bad%.exe`),
+    asset("not a url", "not a url"),
   );
   const [kept] = mirrorReleases([r, "junk", { id: 4 }], MIRROR) ?? [];
   assert.deepEqual(
     kept.assets.map((a) => a.name),
     ["horizon-launcher-setup.exe"],
   );
-  assert.equal(mirrorReleases([r, "junk", { id: 4 }], MIRROR)?.length, 1);
+  const spaced = { ...release(4, "v 1", MIRROR), assets: [asset("a b.zip", `${MIRROR}/v%201/a%20b.zip`)] };
+  assert.equal(mirrorReleases([spaced], MIRROR)?.[0].assets[0].name, "a b.zip");
+});
+
+test("mirror releases with a bad date or no usable asset are dropped; none left is null", () => {
+  const badDate = { ...release(5, "nightly-a", MIRROR), published_at: "not a date" };
+  const noDate = { ...release(6, "nightly-b", MIRROR), published_at: null };
+  const noAssets = { ...release(7, "nightly-c", MIRROR), assets: [] };
+  const foreignOnly = release(8, "nightly-d", GITHUB_FILES);
+  assert.equal(mirrorReleases([badDate, noDate, noAssets, foreignOnly], MIRROR), null);
+  const kept = mirrorReleases([badDate, MIRROR_DATA[0]], MIRROR);
+  assert.deepEqual(
+    kept?.map((r) => r.id),
+    [2],
+  );
 });

@@ -6,7 +6,7 @@
   },
   "common": {
     "newTab": "(opens in a new tab)",
-    "releaseMirror": "GitHub is unavailable right now, so downloads come from Horizon's mirror: the same signed releases."
+    "releaseMirror": "We couldn't load releases from GitHub, so downloads come from Horizon's mirror: the same signed releases."
   },
   "header": {
     "nav": {

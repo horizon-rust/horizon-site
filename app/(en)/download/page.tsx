@@ -22,8 +22,6 @@ const TARGETS: { target: LauncherTarget; icon: typeof WindowsIcon }[] = [
   { target: "linux", icon: LinuxIcon },
 ];
 
-const fileName = (url: string) => decodeURIComponent(url.slice(url.lastIndexOf("/") + 1));
-
 export default async function DownloadPage() {
   const feed = await getReleaseFeed();
   const launcher = launcherBuild(feed?.releases ?? null);
@@ -54,7 +52,7 @@ export default async function DownloadPage() {
                       <Icon className="size-4 shrink-0 text-white/75" />
                       <span className="min-w-0 flex-1">
                         <span className="block font-medium text-white">{TARGET_LABELS[target]}</span>
-                        <span className="block truncate text-sm text-white/50">{fileName(file.url)}</span>
+                        <span className="block truncate text-sm text-white/50">{file.name}</span>
                       </span>
                       <span className="shrink-0 text-sm text-white/50 tabular-nums">{megabytes(file.size)}</span>
                       <DownloadIcon className="size-4 shrink-0 text-white/75" />

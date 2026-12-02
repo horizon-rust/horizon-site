@@ -6,7 +6,7 @@
   },
   "common": {
     "newTab": "(se abre en una pestaña nueva)",
-    "releaseMirror": "GitHub no está disponible ahora, así que las descargas vienen del mirror de Horizon: las mismas versiones firmadas."
+    "releaseMirror": "No pudimos cargar las versiones desde GitHub, así que las descargas vienen del servidor espejo de Horizon: las mismas versiones firmadas."
   },
   "header": {
     "nav": {

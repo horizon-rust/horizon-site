@@ -21,7 +21,10 @@ export async function getReleaseFeed(): Promise<ReleaseFeed | null> {
   cacheTag(TAGS.releases);
   const feed = await loadReleaseFeed({
     github: () => githubFetch(`/repos/${REPO}/releases?per_page=${RELEASE_LIMIT + 10}`, { full: true }),
-    mirror: (url) => fetch(url, { signal: AbortSignal.timeout(20_000) }),
+    // Unauthenticated, as a visitor's browser asks; a redirect to GitHub's file storage counts as a working file.
+    probe: (url) => fetch(url, { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(5_000) }),
+    // Its own short budget, after GitHub's own timeouts.
+    mirror: (url) => fetch(url, { signal: AbortSignal.timeout(8_000) }),
     mirrorBase: mirrorBase(),
   });
   if (feed?.source === "github") cacheLife({ stale: 300, revalidate: 900, expire: 86400 });
@@ -36,7 +39,7 @@ export async function getReleases(): Promise<Release[] | null> {
 export type DesktopOs = "windows" | "macos" | "linux";
 // A system's own launcher build: the OS, or an OS on its other processor (Intel Macs, Windows on ARM).
 export type LauncherTarget = DesktopOs | "macos-x64" | "windows-arm64";
-export type LauncherBuild = { version: string; files: Partial<Record<LauncherTarget, { url: string; size: number }>> };
+export type LauncherBuild = { version: string; files: Partial<Record<LauncherTarget, { name: string; url: string; size: number }>> };
 
 // Windows gets the per-user setup: it installs into %LOCALAPPDATA%, where the launcher can update itself (a copy run
 // from inside a ZIP or a protected folder can't, horizon#9287).
@@ -54,7 +57,7 @@ export function launcherBuild(releases: Release[] | null): LauncherBuild | null 
   const files: LauncherBuild["files"] = {};
   for (const os of Object.keys(LAUNCHER_FILES) as LauncherTarget[]) {
     const asset = release.assets.find((a) => LAUNCHER_FILES[os].test(a.name));
-    if (asset) files[os] = { url: asset.url, size: asset.size };
+    if (asset) files[os] = { name: asset.name, url: asset.url, size: asset.size };
   }
   return { version: release.tag.replace(/^launcher@/, ""), files };
 }
