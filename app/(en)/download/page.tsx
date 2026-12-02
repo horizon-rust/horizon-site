@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { DownloadStart } from "@/components/download-start";
-import { getReleases, launcherBuild, RELEASES_URL, type LauncherTarget } from "@/components/github-releases";
+import { downloadBuild, getReleaseFeed, RELEASES_URL, type LauncherTarget } from "@/components/github-releases";
 import { AppleIcon, DownloadIcon, LinuxIcon, WindowsIcon } from "@/components/icons";
 import { megabytes, TARGET_LABELS } from "@/components/launcher-platform";
 import { LINK, NOT_OFFICIAL, Out } from "@/components/legal";
+import { getMessages } from "@/components/i18n";
 import { DOWNLOAD_URL } from "@/components/links";
 import { pageMetadata } from "@/components/site";
 
@@ -21,10 +22,9 @@ const TARGETS: { target: LauncherTarget; icon: typeof WindowsIcon }[] = [
   { target: "linux", icon: LinuxIcon },
 ];
 
-const fileName = (url: string) => decodeURIComponent(url.slice(url.lastIndexOf("/") + 1));
-
 export default async function DownloadPage() {
-  const launcher = launcherBuild(await getReleases());
+  const feed = await getReleaseFeed();
+  const launcher = downloadBuild(feed);
   return (
     <main>
       <article className="mx-auto w-full max-w-3xl px-6 pt-32 pb-20 text-[16px] leading-relaxed text-pretty text-white/70 sm:pt-40 sm:pb-28 lg:px-10">
@@ -35,6 +35,7 @@ export default async function DownloadPage() {
         </h1>
 
         <DownloadStart build={launcher} />
+        {feed?.source === "mirror" && launcher && <p className="mt-4 text-sm text-white/50">{getMessages("en").common.releaseMirror}</p>}
 
         <section aria-labelledby="systems" className="mt-12">
           <h2 id="systems" className="font-display text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] text-white">
@@ -51,7 +52,7 @@ export default async function DownloadPage() {
                       <Icon className="size-4 shrink-0 text-white/75" />
                       <span className="min-w-0 flex-1">
                         <span className="block font-medium text-white">{TARGET_LABELS[target]}</span>
-                        <span className="block truncate text-sm text-white/50">{fileName(file.url)}</span>
+                        <span className="block truncate text-sm text-white/50">{file.name}</span>
                       </span>
                       <span className="shrink-0 text-sm text-white/50 tabular-nums">{megabytes(file.size)}</span>
                       <DownloadIcon className="size-4 shrink-0 text-white/75" />

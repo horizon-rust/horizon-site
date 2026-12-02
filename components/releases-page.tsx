@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { getReleases, RELEASES_URL, type Release, type ReleaseKind } from "@/components/github-releases";
+import { getReleaseFeed, RELEASES_URL, type Release, type ReleaseKind, type ReleaseSource } from "@/components/github-releases";
 import { HorizonScene } from "@/components/horizon-scene";
 import { format, getMessages, NUMBER_LOCALE, rich, type Locale, type Messages } from "@/components/i18n";
 import { DownloadIcon, ExternalLinkIcon, GitHubIcon, MoonIcon } from "@/components/icons";
@@ -71,16 +71,18 @@ function ReleaseSummary({ release, locale, t }: { release: Release; locale: Loca
   );
 }
 
-function ReleaseBody({ release, t, newTab }: { release: Release; t: T; newTab: string }) {
+function ReleaseBody({ release, source, t, newTab }: { release: Release; source: ReleaseSource; t: T; newTab: string }) {
   return (
     <>
       {release.notesHtml ? (
         <div className="release-notes" dangerouslySetInnerHTML={{ __html: release.notesHtml }} />
+      ) : release.notes ? (
+        <p className="text-[15px] whitespace-pre-line text-white/70">{release.notes}</p>
       ) : (
         <p className="text-[15px] text-white/50">{t.noNotes}</p>
       )}
 
-      {release.assets.length > 0 && (
+      {source !== "github-degraded" && release.assets.length > 0 && (
         <div className="mt-7">
           <h3 className="text-sm font-medium text-white/80">{t.downloads}</h3>
           <ul className="mt-3 flex flex-wrap gap-2">
@@ -100,16 +102,18 @@ function ReleaseBody({ release, t, newTab }: { release: Release; t: T; newTab: s
         </div>
       )}
 
-      <a
-        href={release.url}
-        target="_blank"
-        rel="noreferrer"
-        className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#a98fff] underline decoration-[#a98fff]/40 underline-offset-4 transition-colors hover:text-[#c4b5ff]"
-      >
-        {t.viewOnGitHub}
-        <ExternalLinkIcon className="size-3.5" />
-        <span className="sr-only">{newTab}</span>
-      </a>
+      {source !== "mirror" && (
+        <a
+          href={release.url}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#a98fff] underline decoration-[#a98fff]/40 underline-offset-4 transition-colors hover:text-[#c4b5ff]"
+        >
+          {t.viewOnGitHub}
+          <ExternalLinkIcon className="size-3.5" />
+          <span className="sr-only">{newTab}</span>
+        </a>
+      )}
     </>
   );
 }
@@ -118,7 +122,8 @@ function ReleaseBody({ release, t, newTab }: { release: Release; t: T; newTab: s
 // GitHub has them (English).
 export async function ReleasesPage({ locale }: { locale: Locale }) {
   const { common, releases: t } = getMessages(locale);
-  const releases = await getReleases();
+  const feed = await getReleaseFeed();
+  const releases = feed?.releases ?? null;
 
   return (
     <main>
@@ -186,7 +191,7 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
                 {releases.map((r) => (
                   <li key={r.id} data-kind={r.kind} className="border-b border-white/[0.08]">
                     <ReleaseItem id={r.id} t={t.list} summary={<ReleaseSummary release={r} locale={locale} t={t} />}>
-                      <ReleaseBody release={r} t={t} newTab={common.newTab} />
+                      <ReleaseBody release={r} source={feed?.source ?? "github"} t={t} newTab={common.newTab} />
                     </ReleaseItem>
                   </li>
                 ))}

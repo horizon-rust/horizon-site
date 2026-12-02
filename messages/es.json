@@ -5,7 +5,8 @@
     "description": "Minecraft: Java Edition 26.3 reescrito en Rust. Gratis, de código abierto y comprobado frente a vanilla. Descarga el launcher de Horizon para Windows, macOS y Linux."
   },
   "common": {
-    "newTab": "(se abre en una pestaña nueva)"
+    "newTab": "(se abre en una pestaña nueva)",
+    "releaseMirror": "No pudimos cargar las versiones desde GitHub, así que las descargas vienen del servidor espejo de Horizon: las mismas versiones firmadas."
   },
   "header": {
     "nav": {

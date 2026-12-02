@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getReleases, launcherBuild } from "@/components/github-releases";
+import { getLauncherBuild } from "@/components/github-releases";
 import { LauncherLink } from "@/components/launcher-download";
 import { PixelAurora } from "@/components/pixel-aurora";
 import { pageMetadata } from "@/components/site";
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 const LINK = "text-[#c4b5ff] underline decoration-[#c4b5ff]/40 underline-offset-4 transition-colors hover:text-white";
 
 export default async function ShopPage() {
-  const launcher = launcherBuild(await getReleases());
+  const launcher = await getLauncherBuild();
   return (
     <main>
       <section aria-labelledby="shop-title" className="relative isolate overflow-hidden">

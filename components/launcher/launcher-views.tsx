@@ -626,7 +626,7 @@ function PatchLog({ api }: { api: Api }) {
         ))}
         {hidden > 0 && nightly && (
           <a href={nightly.url} target="_blank" rel="noreferrer" className="inline-block text-[13px] font-medium text-(--accent-soft) transition-colors hover:text-white">
-            {plural(hidden, "more change", "more changes")} on GitHub
+            {plural(hidden, "more change", "more changes")} {nightly.url.startsWith("/") ? "in the release notes" : "on GitHub"}
           </a>
         )}
       </div>
