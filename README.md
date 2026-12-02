@@ -18,10 +18,11 @@ npm run build && npm start       # the production build, as the host runs it
 npm run lint
 ```
 
-- **A push to `main` goes live.** The site runs on Ludovic's home server (ludothinkpad), published by a Cloudflare
-  Tunnel: its `horizon-deploy` timer pulls `main` within a few minutes of every push, runs `npm ci` and `next build`,
-  restarts the site and checks it; if the build or the check fails, the previous version stays online. For
-  anything bigger than a typo, push a branch and open a pull request first.
+- **A merge doesn't go live by itself.** Since 30 November the site runs on Horizon's VPS, published by a Cloudflare
+  Tunnel, and someone deploys `main` from their own clone (see Deploy in `CLAUDE.md`):
+  `git fetch origin && git archive origin/main | ssh horizon@<vps> deploy-site YourName`. The VPS builds it, restarts
+  the site and checks it; if the build or the check fails, the previous version stays online. For anything bigger
+  than a typo, push a branch and open a pull request first.
 
 ## Layout
 

@@ -38,14 +38,20 @@ entries the feed holds without changing Kira with it.
 
 ## Deploy
 
-Ludovic's home server **ludothinkpad** (NixOS), system service `horizon-site` on `127.0.0.1:8180`, published at
-https://playhorizon.dev by a Cloudflare Tunnel (Cloudflare caches the public pages and assets; cache rules in the
-zone). Declared in `nixos/ludothinkpad/horizon.nix` of ludovic111/LifeOS. Its `horizon-deploy` timer (every 2 minutes)
-builds every new commit on `main` here (`npm ci`, `next build`, the standalone output), and also rebuilds when the
-files above change on the game's `main`; it restarts the site, checks `/`, and rolls back to the previous build if
-the check fails. A failed build keeps the previous version live. Logs: `journalctl -u horizon-site`,
-`journalctl -u horizon-deploy`. After a deploy, check https://playhorizon.dev (/, /hub, /mods, /docs, /releases,
-/benchmarks, /data/roadmap.json, /data/journal.json).
+Horizon's VPS (since 30 November), system service `horizon-site` on `127.0.0.1:8180`, releases in
+`/var/lib/horizon/apps/site`, published at https://playhorizon.dev by a Cloudflare Tunnel (Cloudflare caches the
+public pages and assets; cache rules in the zone). Nothing deploys by itself: the VPS can't fetch from GitHub while
+horizon-rust is hidden from logged-out visitors, so the source travels in a `git archive` from your own clone:
+
+```sh
+git fetch origin && git archive origin/main | ssh horizon@<vps> deploy-site YourName
+```
+
+`deploy-site` builds it on the VPS (`npm ci`, `next build`, the standalone output, a few minutes), switches, checks
+`/`, and rolls back to the previous release if the check fails; a failed build keeps the previous version live. Each
+deploy is a line in `/var/lib/horizon/apps/deploys.log` with the commit and who ran it. Deploy only what is merged
+into `main`. Logs: `journalctl -u horizon-site`. After a deploy, check https://playhorizon.dev (/, /hub, /mods,
+/docs, /releases, /benchmarks, /data/roadmap.json, /data/journal.json).
 
 ## Text and translations
 
