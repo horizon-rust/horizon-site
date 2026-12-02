@@ -1,7 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { journalFrom, type Roadmap } from "./hub-logic.ts";
-import { downloadBuild, loadReleaseFeed, mapReleases, MIRROR_MAX_BYTES, mirrorInit, mirrorReleases, probeInit } from "./release-feed.ts";
+import {
+  downloadBuild,
+  launchersInit,
+  loadReleaseFeed,
+  mapReleases,
+  MIRROR_LAUNCHER_MIN_ID,
+  MIRROR_LAUNCHERS_MAX,
+  MIRROR_MAX_BYTES,
+  mirrorInit,
+  mirrorReleases,
+  probeInit,
+  RELEASE_LIMIT,
+} from "./release-feed.ts";
 
 const MIRROR = "https://dl.example.test";
 const GITHUB_FILES = "https://github.com/horizon-rust/horizon/releases/download";
@@ -315,19 +327,70 @@ test("a missing, failing or unusable launchers.json leaves the mirror feed as re
 });
 
 test("launchers.json releases already in releases.json, by id or by tag, or listed twice, are dropped", async () => {
-  const sameId = { ...MIRROR_BUILD, id: SIGNED.id };
-  const sameTag = { ...withFiles(5, SIGNED.tag_name, MIRROR, ["horizon-launcher-setup.exe"]), published_at: "2026-12-03T12:00:00Z" };
+  const listed = { ...withFiles(6, "launcher@0.2.107", MIRROR, ["horizon-launcher-setup.exe"]), id: 9000000006, published_at: "2026-11-02T12:00:00Z" };
+  const sameId = { ...MIRROR_BUILD, id: listed.id };
+  const sameTag = { ...withFiles(5, SIGNED.tag_name, MIRROR, ["horizon-launcher-setup.exe"]), id: 9000000005, published_at: "2026-12-03T12:00:00Z" };
   const feed = await loadReleaseFeed({
     ...base,
     github: status(404),
-    mirror: json([SIGNED]),
+    mirror: json([SIGNED, listed]),
     launchers: json([sameId, sameTag, MIRROR_BUILD, { ...MIRROR_BUILD }]),
   });
   assert.deepEqual(feed?.releases.map((r) => [r.id, r.tag]), [
     [9000000001, "launcher@0.2.109-mirror.1"],
     [3, "launcher@0.2.108"],
+    [9000000006, "launcher@0.2.107"],
   ]);
   assert.equal(feed?.releases[1].assets.length, 4);
+});
+
+const mirrorBuild = (n: number, fields: Record<string, unknown> = {}) => {
+  const tag = `launcher@0.2.109-mirror.${n}`;
+  return { ...withFiles(1, tag, MIRROR, ["horizon-launcher-setup.exe"]), id: 9000000000 + n, published_at: `2026-11-2${n}T12:00:00Z`, ...fields };
+};
+const withLaunchers = (data: unknown[], releases: unknown[] = [SIGNED]) =>
+  loadReleaseFeed({ ...base, github: status(404), mirror: json(releases), launchers: json(data) });
+
+test("launchers.json adds launcher builds only: its game and nightly entries are dropped", async () => {
+  const game = { ...mirrorBuild(2), tag_name: "v0.9.0", assets: [{ name: "horizon.zip", size: 1, browser_download_url: `${MIRROR}/v0.9.0/horizon.zip` }] };
+  const nightly = { ...mirrorBuild(3), tag_name: "nightly-x", prerelease: true, assets: [{ name: "horizon.zip", size: 1, browser_download_url: `${MIRROR}/nightly-x/horizon.zip` }] };
+  const feed = await withLaunchers([game, nightly, mirrorBuild(1)]);
+  assert.deepEqual(feed?.releases.map((r) => r.tag), ["launcher@0.2.109-mirror.1", "launcher@0.2.108"]);
+});
+
+test("a full releases.json keeps all its releases, with the launcher build added on top", async () => {
+  const full = Array.from({ length: RELEASE_LIMIT }, (_, i) => ({
+    ...withFiles(i + 1, `nightly-${i + 1}`, MIRROR, ["horizon.zip"]),
+    published_at: new Date(Date.UTC(2026, 10, 1, i)).toISOString(),
+  }));
+  const feed = await withLaunchers([mirrorBuild(1)], full);
+  assert.equal(feed?.releases.length, RELEASE_LIMIT + 1);
+  assert.equal(feed?.releases[0].tag, "launcher@0.2.109-mirror.1");
+  assert.deepEqual(new Set(feed?.releases.slice(1).map((r) => r.id)), new Set(full.map((r) => r.id)));
+});
+
+test("launchers.json builds dated more than a day ahead, or with an id below the reserved range, are dropped", async () => {
+  const ahead = mirrorBuild(2, { published_at: new Date(Date.now() + 2 * 86_400_000).toISOString() });
+  const soon = mirrorBuild(3, { published_at: new Date(Date.now() + 3_600_000).toISOString() });
+  const lowId = mirrorBuild(4, { id: MIRROR_LAUNCHER_MIN_ID - 1 });
+  const githubId = mirrorBuild(5, { id: 460_000_000 });
+  const feed = await withLaunchers([ahead, soon, lowId, githubId, mirrorBuild(1)]);
+  assert.deepEqual(feed?.releases.map((r) => r.tag), ["launcher@0.2.109-mirror.3", "launcher@0.2.109-mirror.1", "launcher@0.2.108"]);
+});
+
+test("at most the newest few launchers.json builds are kept", async () => {
+  const builds = [1, 2, 3, 4, 5, 6, 7].map((n) => mirrorBuild(n));
+  const feed = await withLaunchers(builds);
+  const added = feed?.releases.filter((r) => r.id >= MIRROR_LAUNCHER_MIN_ID).map((r) => r.id);
+  assert.equal(MIRROR_LAUNCHERS_MAX, 5);
+  assert.deepEqual(added, [9000000007, 9000000006, 9000000005, 9000000004, 9000000003]);
+});
+
+test("launchers.json is read past Next's fetch cache, with its own timeout", () => {
+  const init = launchersInit();
+  assert.equal(init.cache, "no-store");
+  assert.ok(init.signal instanceof AbortSignal);
+  assert.equal(init.signal.aborted, false);
 });
 
 test("GitHub mode never reads launchers.json", async () => {

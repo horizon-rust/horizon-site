@@ -225,20 +225,30 @@ async function readMirrorFile(fetchFile: (url: string) => Promise<Response>, url
   return releases;
 }
 
-// releases.json with launchers.json's releases added: a launchers.json release whose id or tag is already listed is
-// dropped. Newest first, as mapReleases orders them.
-function mergeMirrorReleases(releases: Release[], extra: Release[]): Release[] {
+// launchers.json may only add launcher builds, on top of releases.json's own cut (mapReleases): never a game or nightly
+// release, never one that pushes a real release out. Its ids come from a range far above GitHub's (around 4.6e8), so
+// view counts and seen marks, kept by id, are never shared with a GitHub release.
+export const MIRROR_LAUNCHER_MIN_ID = 9_000_000_000;
+export const MIRROR_LAUNCHERS_MAX = 5;
+const MAX_AHEAD_MS = 86_400_000;
+
+// releases.json with launchers.json's accepted builds added, newest first, as mapReleases orders them. A build whose id
+// or tag is already listed, or that is dated more than a day ahead, is dropped; at most the newest few are kept.
+function mergeMirrorReleases(releases: Release[], extra: Release[], now = Date.now()): Release[] {
   const ids = new Set(releases.map((r) => r.id));
   const tags = new Set(releases.map((r) => r.tag));
   const added: Release[] = [];
   for (const r of extra) {
+    if (added.length === MIRROR_LAUNCHERS_MAX) break;
+    if (r.kind !== "launcher" || !Number.isSafeInteger(r.id) || r.id < MIRROR_LAUNCHER_MIN_ID) continue;
+    if (Date.parse(r.published) > now + MAX_AHEAD_MS) continue;
     if (ids.has(r.id) || tags.has(r.tag)) continue;
     ids.add(r.id);
     tags.add(r.tag);
     added.push(r);
   }
   if (!added.length) return releases;
-  return [...releases, ...added].sort((a, b) => b.published.localeCompare(a.published) || b.id - a.id).slice(0, RELEASE_LIMIT);
+  return [...releases, ...added].sort((a, b) => b.published.localeCompare(a.published) || b.id - a.id);
 }
 
 // GitHub first. Its list is used only when it offers a launcher file that also downloads for a visitor (the API can
