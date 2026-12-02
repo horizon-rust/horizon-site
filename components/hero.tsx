@@ -76,7 +76,7 @@ export async function Hero({ locale }: { locale: Locale }) {
               <DownloadIcon className="size-[18px]" />
               {t.download}
             </LauncherLink>
-            {/* The mirror is used while GitHub hides the project, when this link is a 404 for visitors. */}
+            {/* In mirror mode GitHub isn't serving visitors, so this link may be a 404 (as while GitHub hides the project). */}
             {feed?.source !== "mirror" && (
               <a
                 href={GITHUB_URL}

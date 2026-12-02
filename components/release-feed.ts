@@ -41,12 +41,15 @@ const LAUNCHER_FILES: Record<LauncherTarget, RegExp> = {
 
 const launcherVersion = (release: Release) => release.tag.replace(/^launcher@/, "");
 
-// Each system's file comes from the newest launcher release that has one, so a release built for some systems only
-// (Windows and Linux, say) leaves the others on their last build. Releases are newest first (mapReleases).
-export function launcherBuild(releases: Release[] | null): LauncherBuild | null {
+// The newest launcher release's files. With `perTarget` (the mirror), each system's file comes from the newest launcher
+// release that has one instead, so a release built for some systems only (Windows and Linux, say) leaves the others on
+// their last build. GitHub's list never falls back: only the newest release's file is probed (loadReleaseFeed), and a
+// newest release without files sends the site to the mirror. Releases are newest first (mapReleases).
+export function launcherBuild(releases: Release[] | null, { perTarget = false } = {}): LauncherBuild | null {
   const files: LauncherBuild["files"] = {};
   let newest: Release | null = null;
-  for (const release of releases?.filter((r) => r.kind === "launcher") ?? []) {
+  const launchers = releases?.filter((r) => r.kind === "launcher") ?? [];
+  for (const release of perTarget ? launchers : launchers.slice(0, 1)) {
     for (const os of Object.keys(LAUNCHER_FILES) as LauncherTarget[]) {
       if (files[os]) continue;
       const asset = release.assets.find((a) => LAUNCHER_FILES[os].test(a.name));
@@ -61,7 +64,7 @@ export function launcherBuild(releases: Release[] | null): LauncherBuild | null 
 
 // The launcher build the download buttons offer: none while GitHub's files don't download.
 export function downloadBuild(feed: ReleaseFeed | null): LauncherBuild | null {
-  return feed && feed.source !== "github-degraded" ? launcherBuild(feed.releases) : null;
+  return feed && feed.source !== "github-degraded" ? launcherBuild(feed.releases, { perTarget: feed.source === "mirror" }) : null;
 }
 
 type GitHubRelease = {
@@ -83,7 +86,7 @@ const kindOf = (r: GitHubRelease): ReleaseKind =>
 export function mapReleases(releases: GitHubRelease[]): Release[] {
   return releases
     .filter((r): r is GitHubRelease & { published_at: string } => !r.draft && r.published_at !== null)
-    .sort((a, b) => b.published_at.localeCompare(a.published_at))
+    .sort((a, b) => b.published_at.localeCompare(a.published_at) || b.id - a.id)
     .slice(0, RELEASE_LIMIT)
     .map((r) => ({
       id: r.id,
@@ -205,9 +208,9 @@ export const probeInit = (): RequestInit => ({ method: "HEAD", redirect: "manual
 // The mirror has its own short budget, after GitHub's own timeouts.
 export const mirrorInit = (): RequestInit => ({ cache: "no-store", signal: AbortSignal.timeout(8_000) });
 
-// A file the download buttons would offer (launcherBuild's choice), Windows first.
+// A file the download buttons would offer from GitHub's list (launcherBuild's choice), Windows first.
 function probeTarget(releases: Release[]): string | null {
-  const files = launcherBuild(releases)?.files ?? {};
+  const files = launcherBuild(releases, { perTarget: false })?.files ?? {};
   return Object.values(files)[0]?.url ?? null;
 }
 

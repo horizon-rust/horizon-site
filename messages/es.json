@@ -6,7 +6,7 @@
   },
   "common": {
     "newTab": "(se abre en una pestaña nueva)",
-    "releaseMirror": "GitHub está ocultando el proyecto de Horizon en este momento, así que las descargas vienen del servidor espejo de Horizon."
+    "releaseMirror": "GitHub no está sirviendo las descargas de Horizon en este momento, así que vienen del servidor espejo de Horizon."
   },
   "header": {
     "nav": {

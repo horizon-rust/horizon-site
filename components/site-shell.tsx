@@ -57,7 +57,7 @@ async function SiteNavigation({ locale }: { locale: Locale }) {
   );
 }
 
-// The mirror is used while GitHub hides the project, when the repository link is a 404 for visitors.
+// In mirror mode GitHub isn't serving visitors, so the repository link may be a 404 (as while GitHub hides the project).
 async function SiteFooterWithFeed({ locale }: { locale: Locale }) {
   const feed = await getReleaseFeed();
   return <SiteFooter locale={locale} github={feed?.source !== "mirror"} />;

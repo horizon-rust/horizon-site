@@ -64,6 +64,14 @@ export default async function DownloadPage() {
                 );
               })}
             </ul>
+          ) : feed?.source === "mirror" ? (
+            <p className="mt-4">
+              The launcher files are on{" "}
+              <Link href="/releases" className={LINK}>
+                the releases page
+              </Link>
+              .
+            </p>
           ) : (
             <p className="mt-4">They are all on GitHub, linked below.</p>
           )}

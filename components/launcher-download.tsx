@@ -71,7 +71,8 @@ export function LauncherLink({
   );
 }
 
-// `label` is "Launcher {version}" in the page's language.
+// `label` is "Launcher {version}" in the page's language, with the version of the file offered (on the mirror, an
+// older release's file when the newest has none for this system).
 export function LauncherMeta({ build, label, dot }: { build: LauncherBuild | null; label: string; dot: ReactNode }) {
   const detected = useDesktopOs();
   const target = useLauncherTarget(detected);
@@ -79,7 +80,7 @@ export function LauncherMeta({ build, label, dot }: { build: LauncherBuild | nul
   const file = (target && build.files[target]) ?? build.files[detected ?? "windows"] ?? build.files.windows;
   return (
     <>
-      {label.replace("{version}", build.version)}
+      {label.replace("{version}", file?.version ?? build.version)}
       {file && (
         <>
           {dot}

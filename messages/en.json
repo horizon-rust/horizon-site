@@ -6,7 +6,7 @@
   },
   "common": {
     "newTab": "(opens in a new tab)",
-    "releaseMirror": "GitHub is hiding Horizon's project right now, so downloads come from Horizon's own mirror."
+    "releaseMirror": "GitHub isn't serving Horizon's downloads right now, so they come from Horizon's own mirror."
   },
   "header": {
     "nav": {
