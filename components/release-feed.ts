@@ -207,6 +207,8 @@ async function readCapped(res: Response, cap: number): Promise<string> {
 export const probeInit = (): RequestInit => ({ method: "HEAD", redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(5_000) });
 // The mirror has its own short budget, after GitHub's own timeouts.
 export const mirrorInit = (): RequestInit => ({ cache: "no-store", signal: AbortSignal.timeout(8_000) });
+// launchers.json is optional, read alongside releases.json, and gives up sooner.
+export const launchersInit = (): RequestInit => ({ cache: "no-store", signal: AbortSignal.timeout(5_000) });
 
 // A file the download buttons would offer from GitHub's list (launcherBuild's choice), Windows first.
 function probeTarget(releases: Release[]): string | null {
@@ -214,19 +216,60 @@ function probeTarget(releases: Release[]): string | null {
   return Object.values(files)[0]?.url ?? null;
 }
 
+// A mirror file's checked releases (mirrorReleases); throws when it can't be read or holds nothing usable.
+async function readMirrorFile(fetchFile: (url: string) => Promise<Response>, url: string, mirrorBase: string): Promise<Release[]> {
+  const res = await fetchFile(url);
+  if (!res.ok) throw new Error(`The mirror responded ${res.status} ${res.statusText}`);
+  const releases = mirrorReleases(JSON.parse(await readCapped(res, MIRROR_MAX_BYTES)), mirrorBase);
+  if (!releases) throw new Error(`The mirror's ${url} has no usable release`);
+  return releases;
+}
+
+// launchers.json may only add launcher builds, on top of releases.json's own cut (mapReleases): never a game or nightly
+// release, never one that pushes a real release out. Its ids come from a range far above GitHub's (around 4.6e8), so
+// view counts and seen marks, kept by id, are never shared with a GitHub release.
+export const MIRROR_LAUNCHER_MIN_ID = 9_000_000_000;
+export const MIRROR_LAUNCHERS_MAX = 5;
+// Clock skew only: a later date would become the newest date on the site (the sitemap's lastModified, say).
+const MAX_AHEAD_MS = 5 * 60_000;
+
+// releases.json with launchers.json's accepted builds added, newest first, as mapReleases orders them. A build whose id
+// or tag is already listed, or that is dated more than a few minutes ahead, is dropped; at most the newest few are kept.
+function mergeMirrorReleases(releases: Release[], extra: Release[], now = Date.now()): Release[] {
+  const ids = new Set(releases.map((r) => r.id));
+  const tags = new Set(releases.map((r) => r.tag));
+  const added: Release[] = [];
+  for (const r of extra) {
+    if (added.length === MIRROR_LAUNCHERS_MAX) break;
+    if (r.kind !== "launcher" || !Number.isSafeInteger(r.id) || r.id < MIRROR_LAUNCHER_MIN_ID) continue;
+    if (Date.parse(r.published) > now + MAX_AHEAD_MS) continue;
+    if (ids.has(r.id) || tags.has(r.tag)) continue;
+    ids.add(r.id);
+    tags.add(r.tag);
+    added.push(r);
+  }
+  if (!added.length) return releases;
+  return [...releases, ...added].sort((a, b) => b.published.localeCompare(a.published) || b.id - a.id);
+}
+
 // GitHub first. Its list is used only when it offers a launcher file that also downloads for a visitor (the API can
 // answer through Kira's GitHub App while public downloads 404). Otherwise the mirror is read; when the mirror fails
 // too, GitHub's list is kept as github-degraded, for its notes only. Never throws: null means neither answered.
+// The mirror's launchers.json lists launcher builds the site offers but launchers don't read (built without GitHub's
+// release signature, so they stay out of releases.json). It is optional: when it is missing, fails or holds nothing
+// usable, the mirror feed is releases.json alone.
 export async function loadReleaseFeed({
   github,
   probe,
   mirror,
+  launchers,
   mirrorBase,
   log = console.error,
 }: {
   github: () => Promise<Response>;
   probe: (url: string) => Promise<Response>;
   mirror: (url: string) => Promise<Response>;
+  launchers?: (url: string) => Promise<Response>;
   mirrorBase: string;
   log?: (...args: unknown[]) => void;
 }): Promise<ReleaseFeed | null> {
@@ -243,13 +286,19 @@ export async function loadReleaseFeed({
   } catch (error) {
     log("Couldn't use GitHub's releases, reading the download mirror:", error);
   }
-  const url = `${mirrorBase.replace(/\/+$/, "")}/releases.json`;
+  const root = mirrorBase.replace(/\/+$/, "");
+  const url = `${root}/releases.json`;
+  const launchersUrl = `${root}/launchers.json`;
+  // Read alongside releases.json; a failure here only leaves the extra builds out. A 404 is the usual "none".
+  const extra = launchers
+    ? readMirrorFile(launchers, launchersUrl, mirrorBase).catch((error: unknown) => {
+        if (!(error instanceof Error && error.message.startsWith("The mirror responded 404"))) log(`Couldn't read ${launchersUrl}:`, error);
+        return [];
+      })
+    : Promise.resolve([]);
   try {
-    const res = await mirror(url);
-    if (!res.ok) throw new Error(`The mirror responded ${res.status} ${res.statusText}`);
-    const releases = mirrorReleases(JSON.parse(await readCapped(res, MIRROR_MAX_BYTES)), mirrorBase);
-    if (!releases) throw new Error("The mirror's releases.json has no usable release");
-    return { source: "mirror", releases };
+    const releases = await readMirrorFile(mirror, url, mirrorBase);
+    return { source: "mirror", releases: mergeMirrorReleases(releases, await extra) };
   } catch (error) {
     log(`Couldn't load releases from ${url}:`, error);
     return fromGitHub && { source: "github-degraded", releases: fromGitHub.releases };
