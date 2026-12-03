@@ -176,7 +176,7 @@ export function mirrorReleases(data: unknown, mirrorBase: string): Release[] | n
 }
 
 // The body as text, at most `cap` bytes; a longer answer is an error, read no further than the cap.
-async function readCapped(res: Response, cap: number): Promise<string> {
+export async function readCapped(res: Response, cap: number): Promise<string> {
   if (Number(res.headers.get("content-length")) > cap) throw new Error(`The answer is larger than ${cap} bytes`);
   if (!res.body) return "";
   const reader = res.body.getReader();

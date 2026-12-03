@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ModEditForm } from "@/components/mod-edit-form";
-import { getMod, getMods } from "@/components/mods-data";
+import { getMod, getMods, getRegistryMod } from "@/components/mods-data";
+import { editPreviews } from "@/components/mods-feed";
 import { KIND_NAMES, categoriesOf, https, owners, screenshotsOf, tagsOf } from "@/components/mods-logic";
 
 export async function generateStaticParams() {
@@ -19,8 +20,9 @@ export async function generateMetadata({ params }: PageProps<"/mods/[id]/edit">)
 
 async function EditContent({ params }: Pick<PageProps<"/mods/[id]/edit">, "params">) {
   const { id } = await params;
-  const p = await getMod(id);
-  if (!p) notFound();
+  const found = await getRegistryMod(id);
+  if (!found) notFound();
+  const { project: p, feed } = found;
   return (
     <>
       <Link href={`/mods/${p.id}`} className="text-sm font-medium text-white/60 transition-colors hover:text-white">
@@ -46,6 +48,7 @@ async function EditContent({ params }: Pick<PageProps<"/mods/[id]/edit">, "param
             categories: categoriesOf(p),
             tags: tagsOf(p),
             screenshots: screenshotsOf(p),
+            previews: editPreviews(feed, p),
           }}
         />
       </div>

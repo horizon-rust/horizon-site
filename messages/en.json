@@ -536,9 +536,10 @@
     "srTitle": "Horizon mods",
     "unreachable": {
       "title": "The registry didn't answer",
-      "body": "The list of mods couldn't be loaded just now. It will try again in a minute, or you can browse it on the official site.",
-      "link": "Mods on playhorizon.dev"
+      "body": "The list of mods couldn't be loaded just now. It will try again in a minute."
     },
+    "mirror": "GitHub isn't serving Horizon's mod list right now, so this is Horizon's copy of it from {date}. <download>Horizon's mirror launcher</download> installs these mods by itself.",
+    "mirrorUndated": "GitHub isn't serving Horizon's mod list right now, so this is Horizon's copy of it. <download>Horizon's mirror launcher</download> installs these mods by itself.",
     "list": {
       "search": "Search {n} projects",
       "searchLabel": "Search mods",

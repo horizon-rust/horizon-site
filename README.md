@@ -151,7 +151,10 @@ kept every duration (`SpanSummary.timing`) show the lows as unavailable: the vie
   so revalidating on every change doesn't run into the 60 requests an hour this host gets without a token.
 - **The game's `main`**: `README.md` (parity numbers), `roadmap/roadmap.json` (the hub) and `docs/api/*.md`.
 - **The mod registry**: the index at horizon-rust.github.io/horizon-mods, ratings and submissions through
-  `REGISTRY_UPSTREAM`.
+  `REGISTRY_UPSTREAM`. When Pages doesn't answer, the index comes from the copy on Horizon's mirror
+  (`modsMirror()` in `components/mods-logic.ts`: `dl.playhorizon.dev/mods/pages/` and `mods/releases/<tag>/<file>`).
+  Only the registry's own icon, screenshot and file links are mapped onto it, others are dropped; descriptions are
+  shown as text, the answer is cached for minutes, and `/mods` says the list is the mirror's copy.
 - **The official server's market**: `/hub/market` reads Kira's `/smp/market.json` (the page the SMP mod writes on the server, read by Kira once a minute) through `/api/market`.
 - **Telemetry**: the Players page reads `telemetry.playhorizon.dev` (or `TELEMETRY_URL`) through this site's server.
 - **Cosmetics**: `/shop` (the founder set, free to claim in the launcher) reads `cosmetics.playhorizon.dev`'s

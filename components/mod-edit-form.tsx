@@ -34,7 +34,10 @@ export type EditableProject = {
   icon: string;
   categories: string[];
   tags: string[];
+  /** The registry's own screenshot links: the form sends their paths back. */
   screenshots: string[];
+  /** On the mirror's copy, what to show for the icon and each screenshot ("" for nothing); absent, the links themselves. */
+  previews?: { icon: string; screenshots: Record<string, string> };
 };
 
 type Me = { login: string; csrf: string };
@@ -58,7 +61,9 @@ export function ModEditForm({ project: p }: { project: EditableProject }) {
   const [tags, setTags] = useState(p.tags.join(", "));
   const [icon, setIcon] = useState<File | null>(null);
   const [shots, setShots] = useState<Shot[]>(() =>
-    p.screenshots.filter((u) => u.startsWith(PAGES)).map((url) => ({ key: url, url, path: url.slice(PAGES.length) })),
+    p.screenshots
+      .filter((u) => u.startsWith(PAGES))
+      .map((url) => ({ key: url, url: p.previews ? (p.previews.screenshots[url] ?? "") : url, path: url.slice(PAGES.length) })),
   );
   const [problems, setProblems] = useState<Problems>({});
   const owner = me ? p.owners.some((o) => o.toLowerCase() === me.login.toLowerCase()) : false;
@@ -215,7 +220,7 @@ export function ModEditForm({ project: p }: { project: EditableProject }) {
         </Field>
         <IconField
           file={icon}
-          current={p.icon}
+          current={p.previews ? p.previews.icon : p.icon}
           onChange={(file, problem) => {
             setIcon(problem ? null : file);
             setProblems((x) => ({ ...x, icon: problem || undefined }));

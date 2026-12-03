@@ -52,7 +52,16 @@ export type Rating = { average: number; count: number };
 export type Ratings = Record<string, Rating>;
 
 export const REGISTRY = "https://github.com/horizon-rust/horizon-mods";
-export const OFFICIAL_MODS = "https://playhorizon.dev/mods";
+// The registry's Pages site (index, icons, screenshots) and its release files.
+export const REGISTRY_PAGES = "https://horizon-rust.github.io/horizon-mods/";
+export const REGISTRY_RELEASES = `${REGISTRY}/releases/download/`;
+
+// Where the site reads the registry when GitHub Pages doesn't answer (mods-feed.ts): a copy of the Pages site under
+// pages/ and the release files under releases/<tag>/<file>. The one place to point the fallback elsewhere.
+export function modsMirror(base = "https://dl.playhorizon.dev/mods") {
+  const root = base.replace(/\/+$/, "");
+  return { index: `${root}/pages/index.json`, pages: `${root}/pages/`, releases: `${root}/releases/` };
+}
 export const SUBMIT_URL = "/mods/submit";
 export const POLICY_URL = "/mods/policy";
 
@@ -188,8 +197,8 @@ const SLUG = /^[a-z0-9][a-z0-9-]{0,23}$/;
 /** The project's categories that are its kind's, and its plain tags: the index may carry anything. */
 export const categoriesOf = (p: ModProject) => strings(p.categories).filter((c) => CATEGORIES[p.kind]?.includes(c));
 export const tagsOf = (p: ModProject) => strings(p.tags).filter((t) => SLUG.test(t));
-/** Its screenshots, only from the registry's own Pages site (where it mirrors every image). */
-export const screenshotsOf = (p: ModProject) => strings(p.screenshots).filter((u) => u.startsWith("https://horizon-rust.github.io/horizon-mods/"));
+/** Its screenshots, only from the registry's own Pages site (where it mirrors every image) or the mirror's copy of it. */
+export const screenshotsOf = (p: ModProject) => strings(p.screenshots).filter((u) => u.startsWith(REGISTRY_PAGES) || u.startsWith(modsMirror().pages));
 
 export const fileSize = (bytes: number) => (bytes >= 1 << 20 ? `${(bytes / (1 << 20)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 

@@ -291,7 +291,7 @@ export function ScreenshotsField({ shots, onChange, problem }: { shots: Shot[]; 
           {shots.map((s, i) => (
             <li key={s.key} className="min-w-0">
               <span className="relative block aspect-video overflow-hidden rounded-lg bg-[#221a3a]">
-                <Image src={s.url} alt={`Screenshot ${i + 1}`} fill unoptimized sizes="12rem" className="object-cover" />
+                {s.url && <Image src={s.url} alt={`Screenshot ${i + 1}`} fill unoptimized sizes="12rem" className="object-cover" />}
               </span>
               <span className="mt-1 flex items-center justify-between gap-1">
                 <span className="text-[12px] text-white/45 tabular-nums">{i + 1}</span>
