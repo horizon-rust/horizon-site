@@ -12,14 +12,18 @@ function ratingsUrl() {
 }
 const FRESH = { stale: 300, revalidate: 900, expire: 86400 };
 
-// The registry's index and where it came from. The mirror's copy is kept for minutes only, so the site goes back to
-// GitHub Pages soon after it answers again.
+// The registry's index and where it came from. The mirror's copy is kept only briefly, so GitHub Pages' index wins
+// within a few minutes of Pages answering again: the server asks again after 30 s, and a browser that already has the
+// page keeps it for the router's stale time (5 minutes, as the "minutes" profile; a shorter one would take these
+// pages out of the prerendered shell, see cacheLife's "Prerendering behavior").
+const MIRROR_CACHE = { stale: 300, revalidate: 30, expire: 3600 };
+
 export async function getModsFeed(): Promise<ModsFeed | null> {
   "use cache";
   cacheTag(TAGS.mods);
-  const feed = await loadModsFeed({ github: () => fetch(INDEX_URL), mirror: (url) => fetch(url, modsMirrorInit()) });
+  const feed = await loadModsFeed({ github: (signal) => fetch(INDEX_URL, { signal }), mirror: (url, signal) => fetch(url, modsMirrorInit(signal)) });
   if (feed?.source === "github") cacheLife(FRESH);
-  else cacheLife("minutes");
+  else cacheLife(MIRROR_CACHE);
   return feed;
 }
 
@@ -48,9 +52,13 @@ export async function getMod(id: string) {
   return mods?.find((p) => p.id === id) ?? null;
 }
 
-// The project as the registry wrote it, links unchanged: for the edit form, which sends them back.
+// The project as the registry wrote it, links unchanged, for the edit form, which sends them back; with the feed, for
+// its previews. Only a project the pages list (on the mirror, one whose fields passed wellFormed).
 export async function getRegistryMod(id: string) {
-  return (await getModsFeed())?.registry.find((p) => p.id === id) ?? null;
+  const feed = await getModsFeed();
+  const listed = feed?.projects.some((p) => p.id === id);
+  const project = listed ? (feed?.registry.find((p) => p.id === id) ?? null) : null;
+  return project && feed ? { project, feed } : null;
 }
 
 

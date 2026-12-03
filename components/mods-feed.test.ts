@@ -1,7 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadModsFeed, mirrorFile, mirrorIcon, mirrorProjects, mirrorScreenshot, MODS_INDEX_MAX_BYTES, modsMirrorInit } from "./mods-feed.ts";
-import { githubRepo, modsMirror, screenshotsOf, starsOf, summarize, type ModProject } from "./mods-logic.ts";
+import {
+  editPreviews,
+  isOfficialIn,
+  loadModsFeed,
+  mirrorFile,
+  mirrorIcon,
+  mirrorProjects,
+  mirrorScreenshot,
+  mirrorSource,
+  MODS_INDEX_MAX_BYTES,
+  modsMirrorInit,
+} from "./mods-feed.ts";
+import { githubRepo, isOfficial, matches, modsMirror, screenshotsOf, sorted, starsOf, summarize, type ModProject } from "./mods-logic.ts";
 
 const PAGES = "https://horizon-rust.github.io/horizon-mods/";
 const FILES = "https://github.com/horizon-rust/horizon-mods/releases/download/";
@@ -119,8 +130,109 @@ test("a malformed project or version on the mirror loses its links or is dropped
   const feed = await loadModsFeed({ ...base, github: status(404), mirror: json({ ...INDEX, projects: [broken, project("galaxy_sky")] }) });
   assert.equal(feed?.source, "mirror");
   assert.deepEqual(feed?.projects.map((p) => p.id), ["galaxy_sky"]);
-  const noShots = mirrorProjects([{ ...project("ok"), screenshots: "nope" as unknown as string[] }], MIRROR);
-  assert.deepEqual(noShots[0].screenshots, []);
+  assert.deepEqual(mirrorProjects([{ ...project("ok"), screenshots: "nope" as unknown as string[] }], MIRROR), []);
+});
+
+test("mirror projects with a field of the wrong type are skipped, and the list consumer reads the rest", async () => {
+  const bad = (id: string, fields: Record<string, unknown>) => ({ ...project(id), ...fields });
+  const version = (fields: Record<string, unknown>) => [{ ...project("x").versions[0], ...fields }];
+  const fixture = [
+    bad("authors_string", { authors: "Horizon" }),
+    bad("owners_number", { owners: [1] }),
+    bad("tags_object", { tags: { a: 1 } }),
+    bad("downloads_text", { downloads: "lots" }),
+    bad("stars_negative", { stars: -1 }),
+    bad("license_missing", { license: undefined }),
+    bad("summary_number", { summary: 5 }),
+    bad("size_text", { versions: version({ file: { name: "f.zip", url: `${FILES}t/f.zip`, size: "big", sha256: "a" } }) }),
+    bad("requires_string", { versions: version({ requires: "x" }) }),
+    bad("capabilities_mixed", { versions: version({ capabilities: ["a", 2] }) }),
+    bad("version_number", { versions: version({ version: 2 }) }),
+    project("voice_chat"),
+    { ...project("galaxy_sky"), authors: ["A", "B"], downloads: 12, stars: 3, categories: ["utility"], tags: ["sky"] },
+  ];
+  const feed = await loadModsFeed({ ...base, github: status(404), mirror: json({ ...INDEX, projects: fixture }) });
+  assert.deepEqual(feed?.projects.map((p) => p.id), ["voice_chat", "galaxy_sky"]);
+  const list = feed!.projects.map(summarize);
+  assert.deepEqual(sorted(list, "name", null).map((p) => p.id), ["galaxy_sky", "voice_chat"]);
+  assert.deepEqual(list.filter((p) => matches(p, "all", "a")).map((p) => p.id), ["voice_chat", "galaxy_sky"]);
+  assert.deepEqual(list[1].authors, ["A", "B"]);
+});
+
+test("a Pages answer that stalls part-way through its body gives way to the mirror at the deadline", async () => {
+  let aborted = false;
+  const stalled = async (signal: AbortSignal) => {
+    signal.addEventListener("abort", () => (aborted = true));
+    const body = new ReadableStream({ start: (c) => c.enqueue(new TextEncoder().encode('{"schema":1,"projects":[')) });
+    return new Response(body, { status: 200 });
+  };
+  const started = Date.now();
+  const feed = await loadModsFeed({ ...base, deadlineMs: 50, github: stalled, mirror: json(INDEX) });
+  assert.equal(feed?.source, "mirror");
+  assert.ok(Date.now() - started < 2_000);
+  assert.equal(aborted, true);
+  // The cap holds for Pages too.
+  const big = await loadModsFeed({ ...base, github: async () => new Response("x".repeat(MODS_INDEX_MAX_BYTES + 1)), mirror: json(INDEX) });
+  assert.equal(big?.source, "mirror");
+  // A stalled mirror too gives null, not a hang.
+  assert.equal(await loadModsFeed({ ...base, deadlineMs: 50, github: status(404), mirror: (_url, signal) => stalled(signal) }), null);
+});
+
+test("link checks read the text as written, before a URL parser normalizes dot segments or encoded slashes", () => {
+  const p = project("voice_chat");
+  for (const icon of [
+    `${PAGES}x/../icons/voice_chat.png`,
+    `${PAGES}icons/./voice_chat.png`,
+    `${PAGES}icons/%2e%2e/icons/voice_chat.png`,
+    `${PAGES}icons%2Fvoice_chat.png`,
+    `${PAGES}icons\\voice_chat.png`,
+    `${PAGES}icons//voice_chat.png`,
+    "https://horizon-rust.github.io:443/horizon-mods/icons/voice_chat.png",
+    "HTTPS://horizon-rust.github.io/horizon-mods/icons/voice_chat.png",
+  ]) {
+    assert.equal(mirrorIcon({ ...p, icon }, MIRROR.pages), undefined, icon);
+  }
+  assert.equal(mirrorScreenshot(`${PAGES}screenshots/other/../voice_chat/1.png`, "voice_chat", MIRROR.pages), null);
+  for (const url of [`${FILES}../download/t/f.zip`, `${FILES}t/%2e%2e/f.zip`, `${FILES}t%5Cx/f.zip`, `${FILES}t/./f.zip`]) {
+    assert.equal(mirrorFile({ name: "f.zip", url }, MIRROR.releases), "", url);
+  }
+});
+
+test("a source in the registry's GitHub organization is recognized by its parsed host and organization", () => {
+  for (const source of [
+    "https://github.com/horizon-rust/horizon-mods/tree/main/mods/zoom",
+    "HTTPS://GitHub.com/Horizon-Rust/horizon-mods",
+    "https://www.github.com/horizon-rust/x",
+    "https://github.com/%68orizon-rust/x",
+    "https://github.com:443/horizon-rust/x",
+  ]) {
+    assert.equal(mirrorSource(source), undefined, source);
+  }
+  for (const source of ["https://github.com/horizon-rustacean/x", "https://gitlab.com/horizon-rust/x", "https://github.com/someone/horizon-rust"]) {
+    assert.equal(mirrorSource(source), source, source);
+  }
+});
+
+test("Horizon's own mods stay attributed to Horizon on the mirror, from the registry's entry", async () => {
+  const official = { ...project("zoom"), authors: ["Horizon"], source: "https://github.com/horizon-rust/horizon-mods/tree/main/mods/zoom" };
+  const feed = await loadModsFeed({ ...base, github: status(404), mirror: json({ ...INDEX, projects: [official, project("voice_chat")] }) });
+  const [shown, other] = feed!.projects;
+  assert.equal(isOfficial(shown), false); // its source is gone from the copy shown
+  assert.equal(isOfficialIn(feed, shown), true);
+  assert.equal(isOfficialIn(feed, other), false);
+});
+
+test("the edit form shows the mirror's copies of the registry's icon and screenshots, and nothing for a rejected link", async () => {
+  const p = { ...project("voice_chat"), screenshots: [`${PAGES}screenshots/voice_chat/1.png`, `${PAGES}screenshots/voice_chat/x.svg`] };
+  assert.equal(editPreviews({ source: "github" }, p), undefined);
+  assert.deepEqual(editPreviews({ source: "mirror" }, p, MIRROR), {
+    icon: "https://dl.example.test/mods/pages/icons/voice_chat.png?v=13ccc9337032",
+    screenshots: {
+      [`${PAGES}screenshots/voice_chat/1.png`]: "https://dl.example.test/mods/pages/screenshots/voice_chat/1.png",
+      [`${PAGES}screenshots/voice_chat/x.svg`]: "",
+    },
+  });
+  assert.equal(editPreviews({ source: "mirror" }, { ...p, icon: "https://elsewhere.test/i.png" }, MIRROR)?.icon, "");
 });
 
 test("the mirror's date is dropped when it is missing, unreadable or in the future", async () => {
@@ -147,10 +259,11 @@ test("both failing gives null, as do an over-cap or unreadable mirror copy", asy
   assert.ok(MODS_INDEX_MAX_BYTES > 1_300_000 * 2);
 });
 
-test("the mirror is read past Next's fetch cache, with a timeout", () => {
-  const init = modsMirrorInit();
+test("the mirror is read past Next's fetch cache, with the deadline's signal", () => {
+  const signal = new AbortController().signal;
+  const init = modsMirrorInit(signal);
   assert.equal(init.cache, "no-store");
-  assert.ok(init.signal instanceof AbortSignal);
+  assert.equal(init.signal, signal);
 });
 
 test("on the mirror, a source inside the registry's GitHub organization is dropped: no source or star link", async () => {

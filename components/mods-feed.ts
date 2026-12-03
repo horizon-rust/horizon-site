@@ -2,7 +2,7 @@
 // can run it under node: GitHub Pages first, Horizon's mirror when Pages doesn't answer (as release-feed.ts does for
 // the releases).
 
-import { KINDS, modsMirror, REGISTRY_PAGES, REGISTRY_RELEASES, type ModProject } from "./mods-logic.ts";
+import { isOfficial, KINDS, modsMirror, REGISTRY_PAGES, REGISTRY_RELEASES, screenshotsOf, type ModProject } from "./mods-logic.ts";
 import { readCapped } from "./release-feed.ts";
 
 export type ModsSource = "github" | "mirror";
@@ -32,23 +32,23 @@ export function readIndex(index: unknown): ModProject[] | null {
   );
 }
 
-// The decoded path segments of `url` under `prefix`, or null unless it is https on the prefix's own origin, with no
-// credentials, fragment or empty, dot or slash-carrying segment. `query` is the only query string allowed ("" for none).
+// The decoded path segments of `url` under `prefix`, or null. The text as written is checked before any URL parser
+// normalizes it: it must start with the prefix itself (so no other scheme, host or credentials), with no fragment,
+// backslash or whitespace, and no empty, dot or encoded-slash, -backslash or -dot segment. `query` is the only query
+// string allowed ("" for none). The parsed URL must then agree on the origin.
 function segments(url: unknown, prefix: string, query: RegExp = /^$/): { parts: string[]; search: string } | null {
-  if (typeof url !== "string" || url.includes("#")) return null;
-  let parsed: URL;
+  if (typeof url !== "string" || !url.startsWith(prefix) || /[#\\\s]/.test(url)) return null;
+  const rest = url.slice(prefix.length);
+  const at = rest.indexOf("?");
+  const search = at < 0 ? "" : rest.slice(at);
+  const raw = (at < 0 ? rest : rest.slice(0, at)).split("/");
+  if (!query.test(search) || raw.some((s) => !s || s === "." || s === ".." || /%(2f|5c|2e)/i.test(s))) return null;
   try {
-    parsed = new URL(url);
-  } catch {
-    return null;
-  }
-  const base = new URL(prefix);
-  if (parsed.protocol !== "https:" || parsed.origin !== base.origin || parsed.username || parsed.password) return null;
-  if (!parsed.pathname.startsWith(base.pathname) || !query.test(parsed.search)) return null;
-  try {
-    const parts = parsed.pathname.slice(base.pathname.length).split("/").map(decodeURIComponent);
-    if (parts.some((s) => !s || s === "." || s === ".." || /[/\\]/.test(s))) return null;
-    return { parts, search: parsed.search };
+    const parts = raw.map(decodeURIComponent);
+    if (parts.some((s) => /[/\\]/.test(s))) return null;
+    const parsed = new URL(url);
+    if (parsed.origin !== new URL(prefix).origin || parsed.username || parsed.password) return null;
+    return { parts, search };
   } catch {
     return null;
   }
@@ -60,9 +60,16 @@ const path = (parts: string[]) => parts.map(encodeURIComponent).join("/");
 // <mirror>/releases/<tag>/<file>. Only those exact forms are mapped; anything else is dropped (no icon, no screenshot,
 // no download link) rather than left pointing at GitHub. A source inside the registry's GitHub organization is dropped
 // too (no source link, no star link), as GitHub doesn't serve it either; sources elsewhere stay.
-const REGISTRY_ORG = "https://github.com/horizon-rust/";
-export const mirrorSource = (source: unknown) =>
-  typeof source === "string" && !source.toLowerCase().startsWith(REGISTRY_ORG) ? source : undefined;
+export function mirrorSource(source: unknown): string | undefined {
+  if (typeof source !== "string") return undefined;
+  try {
+    const url = new URL(source);
+    const org = decodeURIComponent(url.pathname.split("/")[1] ?? "").toLowerCase();
+    return (url.hostname === "github.com" || url.hostname === "www.github.com") && org === "horizon-rust" ? undefined : source;
+  } catch {
+    return undefined;
+  }
+}
 
 export function mirrorIcon(p: ModProject, pages: string): string | undefined {
   const s = segments(p.icon, REGISTRY_PAGES, /^(\?v=[0-9a-f]{1,64})?$/);
@@ -81,8 +88,49 @@ export function mirrorFile(file: { name?: unknown; url?: unknown } | undefined, 
   return s && s.parts.length === 2 && s.parts[1] === file?.name ? `${releases}${path(s.parts)}` : "";
 }
 
+const isString = (x: unknown): x is string => typeof x === "string";
+const optional = (x: unknown, check: (x: unknown) => boolean) => x === undefined || x === null || check(x);
+const strings = (x: unknown) => Array.isArray(x) && x.every(isString);
+const count = (x: unknown) => typeof x === "number" && Number.isFinite(x) && x >= 0;
+
+function wellFormedVersion(v: unknown): boolean {
+  if (!v || typeof v !== "object") return false;
+  const x = v as Record<string, unknown>;
+  const file = x.file as Record<string, unknown> | undefined;
+  return (
+    isString(x.version) &&
+    isString(x.game) &&
+    ["published", "changelog", "api", "side"].every((k) => optional(x[k], isString)) &&
+    optional(x.capabilities, strings) &&
+    optional(x.hooks, count) &&
+    optional(x.requires, (r) => Array.isArray(r) && r.every((q) => q && typeof q === "object" && isString(q.id) && isString(q.version))) &&
+    optional(x.broken_on, (b) => Array.isArray(b) && b.every((q) => q && typeof q === "object" && isString(q.horizon) && isString(q.code))) &&
+    !!file &&
+    typeof file === "object" &&
+    isString(file.name) &&
+    count(file.size) &&
+    optional(file.sha256, isString) &&
+    optional(file.url, isString)
+  );
+}
+
+// Every field the list and the project page read has the type they expect: the mirror's copy is a file on another
+// server, so a project that doesn't is skipped rather than breaking the page.
+export function wellFormed(p: ModProject): boolean {
+  const x = p as unknown as Record<string, unknown>;
+  return (
+    ["summary", "description", "source", "icon", "key"].every((k) => optional(x[k], isString)) &&
+    isString(x.license) &&
+    ["authors", "owners", "categories", "tags", "screenshots"].every((k) => optional(x[k], strings)) &&
+    optional(x.downloads, count) &&
+    optional(x.stars, count) &&
+    p.versions.every(wellFormedVersion)
+  );
+}
+
 export function mirrorProjects(projects: ModProject[], mirror = modsMirror()): ModProject[] {
   return projects.flatMap((p) => {
+    if (!wellFormed(p)) return [];
     try {
       return [
         {
@@ -99,6 +147,20 @@ export function mirrorProjects(projects: ModProject[], mirror = modsMirror()): M
   });
 }
 
+// Whether Horizon made it, read from the registry's own entry: the copy shown on the mirror may have lost the source
+// that says so (mirrorSource).
+export function isOfficialIn(feed: Pick<ModsFeed, "registry"> | null, p: ModProject): boolean {
+  return isOfficial(feed?.registry.find((r) => r.id === p.id) ?? p);
+}
+
+// What the edit form shows for the registry's own icon and screenshot links while they come from the mirror: their
+// mirror copies, or "" (nothing) for a link the mapper rejects. Undefined on GitHub's index: the links themselves.
+export function editPreviews(feed: Pick<ModsFeed, "source"> | null, p: ModProject, mirror = modsMirror()) {
+  if (feed?.source !== "mirror") return undefined;
+  const screenshots = Object.fromEntries(screenshotsOf(p).map((u) => [u, mirrorScreenshot(u, p.id, mirror.pages) ?? ""]));
+  return { icon: mirrorIcon(p, mirror.pages) ?? "", screenshots };
+}
+
 // When the index says it was made: an ISO date, not in the future.
 function generatedAt(index: unknown, now: number): string | null {
   const at = (index as { generated?: unknown } | null)?.generated;
@@ -107,7 +169,33 @@ function generatedAt(index: unknown, now: number): string | null {
 }
 
 // no-store: Next's fetch cache would otherwise keep the whole raw file; getModsFeed's own cache keeps the checked result.
-export const modsMirrorInit = (): RequestInit => ({ cache: "no-store", signal: AbortSignal.timeout(10_000) });
+// The deadline comes from loadModsFeed (readWithin), which covers the body too.
+export const modsMirrorInit = (signal: AbortSignal): RequestInit => ({ cache: "no-store", signal });
+
+// Each source's whole answer, headers and body, within one deadline and the size cap: a server that stalls part-way
+// through the body gives up the source instead of holding the page (and the fallback) back.
+export const MODS_DEADLINE_MS = 10_000;
+async function readWithin(get: (signal: AbortSignal) => Promise<Response>, ms: number, label: string): Promise<string> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error(`${label} didn't answer within ${ms} ms`));
+    }, ms);
+  });
+  const read = (async () => {
+    const res = await get(controller.signal);
+    if (!res.ok) throw new Error(`${label} responded ${res.status} ${res.statusText}`);
+    return readCapped(res, MODS_INDEX_MAX_BYTES);
+  })();
+  read.catch(() => {}); // settles after the deadline when it lost the race
+  try {
+    return await Promise.race([read, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 // GitHub Pages first, as before; when it fails (an error status, the network, an index this site doesn't read), the
 // mirror's copy. Never throws: null when neither answered.
@@ -117,17 +205,17 @@ export async function loadModsFeed({
   mirrorSource = modsMirror(),
   log = console.error,
   now = Date.now(),
+  deadlineMs = MODS_DEADLINE_MS,
 }: {
-  github: () => Promise<Response>;
-  mirror: (url: string) => Promise<Response>;
+  github: (signal: AbortSignal) => Promise<Response>;
+  mirror: (url: string, signal: AbortSignal) => Promise<Response>;
   mirrorSource?: ReturnType<typeof modsMirror>;
   log?: (...args: unknown[]) => void;
   now?: number;
+  deadlineMs?: number;
 }): Promise<ModsFeed | null> {
   try {
-    const res = await github();
-    if (!res.ok) throw new Error(`The registry responded ${res.status} ${res.statusText}`);
-    const json: unknown = await res.json();
+    const json: unknown = JSON.parse(await readWithin(github, deadlineMs, "The registry"));
     const projects = readIndex(json);
     if (!projects) throw new Error("The registry's index is in a format this site doesn't read");
     return { source: "github", projects, registry: projects, generated: generatedAt(json, now) };
@@ -135,9 +223,7 @@ export async function loadModsFeed({
     log("Couldn't load the mod registry, reading the mirror's copy:", error);
   }
   try {
-    const res = await mirror(mirrorSource.index);
-    if (!res.ok) throw new Error(`The mirror responded ${res.status} ${res.statusText}`);
-    const json: unknown = JSON.parse(await readCapped(res, MODS_INDEX_MAX_BYTES));
+    const json: unknown = JSON.parse(await readWithin((signal) => mirror(mirrorSource.index, signal), deadlineMs, "The mirror"));
     const registry = readIndex(json);
     if (!registry) throw new Error("The mirror's index is in a format this site doesn't read");
     return { source: "mirror", projects: mirrorProjects(registry, mirrorSource), registry, generated: generatedAt(json, now) };

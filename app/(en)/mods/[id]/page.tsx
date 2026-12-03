@@ -12,6 +12,7 @@ import { ModEditLink } from "@/components/mod-edit-link";
 import { ModGallery } from "@/components/mod-gallery";
 import { ModRating } from "@/components/mod-rating";
 import { getMod, getModRatings, getMods, getModsFeed } from "@/components/mods-data";
+import { isOfficialIn } from "@/components/mods-feed";
 import { ModsMirrorNotice } from "@/components/mods-page";
 import {
   CAPABILITIES,
@@ -27,7 +28,6 @@ import {
   githubRepo,
   https,
   installCommand,
-  isOfficial,
   owners,
   ratingOf,
   safeDownloads,
@@ -356,7 +356,7 @@ async function ModContent({ params }: Pick<PageProps<"/mods/[id]">, "params">) {
         <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:px-10">
           <div className="min-w-0">
             <p className="text-sm leading-relaxed text-white/55">
-              {isOfficial(p)
+              {isOfficialIn(feed, p)
                 ? "Made by Horizon. "
                 : `Made by ${authors || "its authors"}. Its authors own it and answer for it. Not made or endorsed by the Horizon project. `}
               <a href={POLICY_URL} className={LINK}>
