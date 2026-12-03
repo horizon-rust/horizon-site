@@ -58,7 +58,12 @@ const path = (parts: string[]) => parts.map(encodeURIComponent).join("/");
 
 // Each link the index carries, on the mirror: Pages icons and screenshots under <mirror>/pages/, release files under
 // <mirror>/releases/<tag>/<file>. Only those exact forms are mapped; anything else is dropped (no icon, no screenshot,
-// no download link) rather than left pointing at GitHub.
+// no download link) rather than left pointing at GitHub. A source inside the registry's GitHub organization is dropped
+// too (no source link, no star link), as GitHub doesn't serve it either; sources elsewhere stay.
+const REGISTRY_ORG = "https://github.com/horizon-rust/";
+export const mirrorSource = (source: unknown) =>
+  typeof source === "string" && !source.toLowerCase().startsWith(REGISTRY_ORG) ? source : undefined;
+
 export function mirrorIcon(p: ModProject, pages: string): string | undefined {
   const s = segments(p.icon, REGISTRY_PAGES, /^(\?v=[0-9a-f]{1,64})?$/);
   return s && s.parts.length === 2 && s.parts[0] === "icons" && s.parts[1] === `${p.id}.png` ? `${pages}${path(s.parts)}${s.search}` : undefined;
@@ -82,6 +87,7 @@ export function mirrorProjects(projects: ModProject[], mirror = modsMirror()): M
       return [
         {
           ...p,
+          source: mirrorSource(p.source),
           icon: mirrorIcon(p, mirror.pages),
           screenshots: (Array.isArray(p.screenshots) ? p.screenshots : []).flatMap((u) => mirrorScreenshot(u, p.id, mirror.pages) ?? []),
           versions: p.versions.map((v) => ({ ...v, file: { ...v.file, url: mirrorFile(v.file, mirror.releases) } })),

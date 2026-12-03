@@ -265,12 +265,11 @@ function Publisher({ p }: { p: ModProject }) {
   );
 }
 
-// On the mirror's copy, the registry's GitHub pages don't answer either: its entry, the report form and a source in
-// the registry's organization are left out.
+// On the mirror's copy, the registry's GitHub pages don't answer either: its entry and the report form are left out
+// (and a source in the registry's organization, by mirrorProjects).
 function Links({ p, mirror }: { p: ModProject; mirror: boolean }) {
-  const source = mirror && https(p.source).startsWith("https://github.com/horizon-rust/") ? "" : https(p.source);
   const links = [
-    source && { href: source, label: "Source code" },
+    https(p.source) && { href: https(p.source), label: "Source code" },
     !mirror && { href: `${REGISTRY}/blob/main/mods/${p.id}.toml`, label: "Its entry in the registry" },
     !mirror && { href: `${REGISTRY}/issues/new?template=report.yml&title=${encodeURIComponent(p.id)}`, label: "Report it" },
   ].filter((l): l is { href: string; label: string } => Boolean(l));

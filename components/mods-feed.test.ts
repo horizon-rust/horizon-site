@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadModsFeed, mirrorFile, mirrorIcon, mirrorProjects, mirrorScreenshot, MODS_INDEX_MAX_BYTES, modsMirrorInit } from "./mods-feed.ts";
-import { modsMirror, screenshotsOf, type ModProject } from "./mods-logic.ts";
+import { githubRepo, modsMirror, screenshotsOf, starsOf, summarize, type ModProject } from "./mods-logic.ts";
 
 const PAGES = "https://horizon-rust.github.io/horizon-mods/";
 const FILES = "https://github.com/horizon-rust/horizon-mods/releases/download/";
@@ -151,4 +151,21 @@ test("the mirror is read past Next's fetch cache, with a timeout", () => {
   const init = modsMirrorInit();
   assert.equal(init.cache, "no-store");
   assert.ok(init.signal instanceof AbortSignal);
+});
+
+test("on the mirror, a source inside the registry's GitHub organization is dropped: no source or star link", async () => {
+  const inOrg = { ...project("ender_undertow"), source: "https://github.com/horizon-rust/horizon-mods/tree/main/mods/ender_undertow", stars: 12 };
+  const elsewhere = { ...project("galaxy_sky"), source: "https://github.com/someone/galaxy_sky", stars: 7 };
+  const feed = await loadModsFeed({ ...base, github: status(404), mirror: json({ ...INDEX, projects: [inOrg, elsewhere] }) });
+  const [shownInOrg, shownElsewhere] = feed?.projects ?? [];
+  assert.equal(shownInOrg.source, undefined);
+  assert.equal(githubRepo(shownInOrg.source), "");
+  assert.equal(starsOf(shownInOrg), 0);
+  assert.equal(summarize(shownInOrg).stars, 0);
+  assert.equal(shownElsewhere.source, "https://github.com/someone/galaxy_sky");
+  assert.equal(starsOf(shownElsewhere), 7);
+  // The edit form still gets the registry's own source, and Pages' index keeps it.
+  assert.equal(feed?.registry[0].source, inOrg.source);
+  const fromPages = await loadModsFeed({ ...base, github: json({ ...INDEX, projects: [inOrg] }), mirror: status(503) });
+  assert.equal(starsOf(fromPages!.projects[0]), 12);
 });
