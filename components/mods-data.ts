@@ -1,7 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { githubFetch } from "@/components/github-api";
 import { rawMainUrl, TAGS } from "@/components/github-fresh";
-import { KINDS, type ModProject, type Ratings } from "@/components/mods-logic";
+import { loadModsFeed, modsMirrorInit, type ModsFeed } from "@/components/mods-feed";
+import type { ModProject, Ratings } from "@/components/mods-logic";
 
 const INDEX_URL = "https://horizon-rust.github.io/horizon-mods/index.json";
 function ratingsUrl() {
@@ -9,42 +10,21 @@ function ratingsUrl() {
   if (!upstream) return "https://playhorizon.dev/api/mods/ratings";
   return new URL("/api/mods/ratings", /^https?:\/\//.test(upstream) ? upstream : `http://${upstream}`).toString();
 }
-const SCHEMA = 1;
 const FRESH = { stale: 300, revalidate: 900, expire: 86400 };
-const KNOWN = new Set<string>(KINDS.map(([k]) => k));
 
-function readIndex(index: unknown): ModProject[] | null {
-  if (!index || typeof index !== "object") return null;
-  const { schema, projects } = index as { schema?: number; projects?: unknown };
-  if (typeof schema !== "number" || schema > SCHEMA || !Array.isArray(projects)) return null;
-  return projects.filter(
-    (p): p is ModProject =>
-      p &&
-      typeof p === "object" &&
-      KNOWN.has(p.kind) &&
-      typeof p.name === "string" &&
-      /^[a-z0-9_]{1,64}$/.test(p.id) &&
-      Array.isArray(p.versions) &&
-      p.versions.length > 0 &&
-      typeof p.versions[0]?.file?.name === "string",
-  );
+// The registry's index and where it came from. The mirror's copy is kept for minutes only, so the site goes back to
+// GitHub Pages soon after it answers again.
+export async function getModsFeed(): Promise<ModsFeed | null> {
+  "use cache";
+  cacheTag(TAGS.mods);
+  const feed = await loadModsFeed({ github: () => fetch(INDEX_URL), mirror: (url) => fetch(url, modsMirrorInit()) });
+  if (feed?.source === "github") cacheLife(FRESH);
+  else cacheLife("minutes");
+  return feed;
 }
 
 export async function getMods(): Promise<ModProject[] | null> {
-  "use cache";
-  cacheTag(TAGS.mods);
-  try {
-    const res = await fetch(INDEX_URL);
-    if (!res.ok) throw new Error(`The registry responded ${res.status} ${res.statusText}`);
-    const projects = readIndex(await res.json());
-    if (!projects) throw new Error("The registry's index is in a format this site doesn't read");
-    cacheLife(FRESH);
-    return projects;
-  } catch (error) {
-    console.error("Couldn't load the mod registry:", error);
-    cacheLife("minutes");
-    return null;
-  }
+  return (await getModsFeed())?.projects ?? null;
 }
 
 export async function getModRatings(): Promise<Ratings | null> {
@@ -66,6 +46,11 @@ export async function getModRatings(): Promise<Ratings | null> {
 export async function getMod(id: string) {
   const mods = await getMods();
   return mods?.find((p) => p.id === id) ?? null;
+}
+
+// The project as the registry wrote it, links unchanged: for the edit form, which sends them back.
+export async function getRegistryMod(id: string) {
+  return (await getModsFeed())?.registry.find((p) => p.id === id) ?? null;
 }
 
 

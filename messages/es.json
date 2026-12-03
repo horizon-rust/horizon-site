@@ -536,9 +536,10 @@
     "srTitle": "Mods de Horizon",
     "unreachable": {
       "title": "El registro no respondió",
-      "body": "No se pudo cargar la lista de mods. Se volverá a intentar en un minuto, o puedes verla en el sitio oficial.",
-      "link": "Mods en playhorizon.dev"
+      "body": "No se pudo cargar la lista de mods. Se volverá a intentar en un minuto."
     },
+    "mirror": "GitHub no está sirviendo la lista de mods de Horizon en este momento, así que esta es la copia de Horizon del {date}. <download>El launcher del servidor espejo de Horizon</download> instala estos mods por sí solo.",
+    "mirrorUndated": "GitHub no está sirviendo la lista de mods de Horizon en este momento, así que esta es la copia de Horizon. <download>El launcher del servidor espejo de Horizon</download> instala estos mods por sí solo.",
     "list": {
       "search": "Buscar entre {n} proyectos",
       "searchLabel": "Buscar mods",
