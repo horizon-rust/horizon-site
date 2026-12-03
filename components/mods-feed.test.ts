@@ -4,6 +4,8 @@ import {
   editPreviews,
   isOfficialIn,
   loadModsFeed,
+  readIndex,
+  registryEntry,
   mirrorFile,
   mirrorIcon,
   mirrorProjects,
@@ -148,6 +150,7 @@ test("mirror projects with a field of the wrong type are skipped, and the list c
     bad("requires_string", { versions: version({ requires: "x" }) }),
     bad("capabilities_mixed", { versions: version({ capabilities: ["a", 2] }) }),
     bad("version_number", { versions: version({ version: 2 }) }),
+    { ...project("numeric"), id: 123 },
     project("voice_chat"),
     { ...project("galaxy_sky"), authors: ["A", "B"], downloads: 12, stars: 3, categories: ["utility"], tags: ["sky"] },
   ];
@@ -157,6 +160,20 @@ test("mirror projects with a field of the wrong type are skipped, and the list c
   assert.deepEqual(sorted(list, "name", null).map((p) => p.id), ["galaxy_sky", "voice_chat"]);
   assert.deepEqual(list.filter((p) => matches(p, "all", "a")).map((p) => p.id), ["voice_chat", "galaxy_sky"]);
   assert.deepEqual(list[1].authors, ["A", "B"]);
+});
+
+test("a malformed entry can't shadow a valid one with the same id: list, edit form and attribution use the valid one", async () => {
+  const official = { ...project("zoom"), authors: ["Horizon"], source: "https://github.com/horizon-rust/horizon-mods/tree/main/mods/zoom" };
+  const malformed = { ...official, authors: "Horizon" };
+  const feed = await loadModsFeed({ ...base, github: status(404), mirror: json({ ...INDEX, projects: [malformed, official] }) });
+  assert.deepEqual(feed?.registry.map((p) => p.id), ["zoom"]);
+  assert.deepEqual(feed?.projects.map((p) => p.id), ["zoom"]);
+  const entry = registryEntry(feed, "zoom");
+  assert.deepEqual(entry?.authors, ["Horizon"]);
+  assert.equal(entry?.authors?.join(", "), "Horizon"); // what the edit page does with it
+  assert.equal(entry?.source, official.source);
+  assert.equal(isOfficialIn(feed, feed!.projects[0]), true);
+  assert.equal(registryEntry(feed, "missing"), null);
 });
 
 test("a Pages answer that stalls part-way through its body gives way to the mirror at the deadline", async () => {
@@ -172,7 +189,9 @@ test("a Pages answer that stalls part-way through its body gives way to the mirr
   assert.ok(Date.now() - started < 2_000);
   assert.equal(aborted, true);
   // The cap holds for Pages too.
-  const big = await loadModsFeed({ ...base, github: async () => new Response("x".repeat(MODS_INDEX_MAX_BYTES + 1)), mirror: json(INDEX) });
+  const oversized = JSON.stringify({ ...INDEX, padding: "x".repeat(MODS_INDEX_MAX_BYTES) });
+  assert.equal(readIndex(JSON.parse(oversized))?.length, 2); // valid: only its size sends it away
+  const big = await loadModsFeed({ ...base, github: async () => new Response(oversized), mirror: json(INDEX) });
   assert.equal(big?.source, "mirror");
   // A stalled mirror too gives null, not a hang.
   assert.equal(await loadModsFeed({ ...base, deadlineMs: 50, github: status(404), mirror: (_url, signal) => stalled(signal) }), null);

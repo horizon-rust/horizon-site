@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { githubFetch } from "@/components/github-api";
 import { rawMainUrl, TAGS } from "@/components/github-fresh";
-import { loadModsFeed, modsMirrorInit, type ModsFeed } from "@/components/mods-feed";
+import { loadModsFeed, modsMirrorInit, registryEntry, type ModsFeed } from "@/components/mods-feed";
 import type { ModProject, Ratings } from "@/components/mods-logic";
 
 const INDEX_URL = "https://horizon-rust.github.io/horizon-mods/index.json";
@@ -21,7 +21,12 @@ const MIRROR_CACHE = { stale: 300, revalidate: 30, expire: 3600 };
 export async function getModsFeed(): Promise<ModsFeed | null> {
   "use cache";
   cacheTag(TAGS.mods);
-  const feed = await loadModsFeed({ github: (signal) => fetch(INDEX_URL, { signal }), mirror: (url, signal) => fetch(url, modsMirrorInit(signal)) });
+  // no-store on both: Next's fetch cache would otherwise keep (and buffer) the raw answer before the cap sees it; this
+  // function's own cache keeps the checked feed.
+  const feed = await loadModsFeed({
+    github: (signal) => fetch(INDEX_URL, { cache: "no-store", signal }),
+    mirror: (url, signal) => fetch(url, modsMirrorInit(signal)),
+  });
   if (feed?.source === "github") cacheLife(FRESH);
   else cacheLife(MIRROR_CACHE);
   return feed;
@@ -52,12 +57,10 @@ export async function getMod(id: string) {
   return mods?.find((p) => p.id === id) ?? null;
 }
 
-// The project as the registry wrote it, links unchanged, for the edit form, which sends them back; with the feed, for
-// its previews. Only a project the pages list (on the mirror, one whose fields passed wellFormed).
+// The project as the registry wrote it (registryEntry), with the feed for the edit form's previews.
 export async function getRegistryMod(id: string) {
   const feed = await getModsFeed();
-  const listed = feed?.projects.some((p) => p.id === id);
-  const project = listed ? (feed?.registry.find((p) => p.id === id) ?? null) : null;
+  const project = registryEntry(feed, id);
   return project && feed ? { project, feed } : null;
 }
 

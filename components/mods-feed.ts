@@ -25,6 +25,7 @@ export function readIndex(index: unknown): ModProject[] | null {
       typeof p === "object" &&
       KNOWN.has(p.kind) &&
       typeof p.name === "string" &&
+      typeof p.id === "string" &&
       /^[a-z0-9_]{1,64}$/.test(p.id) &&
       Array.isArray(p.versions) &&
       p.versions.length > 0 &&
@@ -147,6 +148,13 @@ export function mirrorProjects(projects: ModProject[], mirror = modsMirror()): M
   });
 }
 
+// A listed project as the registry wrote it, links unchanged (for the edit form, which sends them back): only one the
+// pages list, so on the mirror one whose fields passed wellFormed.
+export function registryEntry(feed: Pick<ModsFeed, "projects" | "registry"> | null, id: string): ModProject | null {
+  if (!feed?.projects.some((p) => p.id === id)) return null;
+  return feed.registry.find((p) => p.id === id) ?? null;
+}
+
 // Whether Horizon made it, read from the registry's own entry: the copy shown on the mirror may have lost the source
 // that says so (mirrorSource).
 export function isOfficialIn(feed: Pick<ModsFeed, "registry"> | null, p: ModProject): boolean {
@@ -224,7 +232,9 @@ export async function loadModsFeed({
   }
   try {
     const json: unknown = JSON.parse(await readWithin((signal) => mirror(mirrorSource.index, signal), deadlineMs, "The mirror"));
-    const registry = readIndex(json);
+    // Malformed entries go before anything is derived from the copy (the list, the edit form's entry, the attribution),
+    // so one can't shadow a valid entry with the same id.
+    const registry = readIndex(json)?.filter(wellFormed);
     if (!registry) throw new Error("The mirror's index is in a format this site doesn't read");
     return { source: "mirror", projects: mirrorProjects(registry, mirrorSource), registry, generated: generatedAt(json, now) };
   } catch (error) {
