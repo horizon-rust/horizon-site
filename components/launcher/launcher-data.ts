@@ -1,3 +1,5 @@
+import { REPO_URL } from "@/components/code-host";
+
 export type Change = { section: string; text: string };
 export type Nightly = { id: string; title: string; date: string; build: string; published: string; url: string; changes: Change[]; total: number };
 export type Note = { version: string; published: string; items: string[]; url: string };
@@ -110,7 +112,7 @@ const FALLBACK_NIGHTLY: Nightly = {
   date: "2026-11-01",
   build: "c9d474d",
   published: "2026-11-01T19:09:04Z",
-  url: "https://github.com/horizon-rust/horizon/releases/tag/nightly",
+  url: `${REPO_URL}/releases/tag/nightly`,
   changes: [
     { section: "New", text: "Native mods can open custom menus" },
     { section: "New", text: "OptiFine entity models: packs' .jem files reshape mobs" },
@@ -119,7 +121,7 @@ const FALLBACK_NIGHTLY: Nightly = {
   total: 3,
 };
 
-const RELEASES = "https://github.com/horizon-rust/horizon/releases/tag/";
+const RELEASES = `${REPO_URL}/releases/tag/`;
 
 export const FALLBACK: LauncherData = {
   launcherVersion: "0.2.37",
@@ -133,7 +135,7 @@ export const FALLBACK: LauncherData = {
     {
       version: "0.2.37",
       published: "2026-11-02T08:25:07Z",
-      url: "https://github.com/horizon-rust/horizon/releases/tag/launcher%400.2.37",
+      url: `${RELEASES}launcher%400.2.37`,
       items: [
         "Native mod builds: no space in the Windows build folder",
         "Native builds: a dev profile for mod developers",

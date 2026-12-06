@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { codeHostName, codeUrl, REPO_URL, type CodeHost } from "@/components/code-host";
 import { CheckIcon, ExternalLinkIcon } from "@/components/icons";
 
-const REPO_URL = "https://github.com/horizon-rust/horizon";
 
 function useCopied() {
   const [copied, setCopied] = useState(false);
@@ -80,7 +80,8 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
-export function BugReport({ version }: { version: string }) {
+export function BugReport({ version, host }: { version: string; host: CodeHost }) {
+  const name = codeHostName(host);
   const form = useRef<HTMLFormElement>(null);
   const id = useId();
   const [title, setTitle] = useState("");
@@ -105,9 +106,9 @@ export function BugReport({ version }: { version: string }) {
     e.preventDefault();
     const report = read();
     if (!report) return;
-    const url = `${REPO_URL}/issues/new?${new URLSearchParams({ title: report.title.trim(), body: reportBody(report), labels: "bug" })}`;
+    const url = codeUrl(`${REPO_URL}/issues/new?${new URLSearchParams({ title: report.title.trim(), body: reportBody(report), labels: "bug" })}`, host);
     window.open(url, "_blank", "noopener");
-    setStatus("GitHub opened in a new tab: check the text, then press Create.");
+    setStatus(`${name} opened in a new tab: check the text, then press Create.`);
   };
 
   const onCopy = async () => {
@@ -115,10 +116,10 @@ export function BugReport({ version }: { version: string }) {
     if (!report) return;
     const ok = await copyText(`**${report.title.trim()}**\n\n${reportBody(report)}`);
     setCopied(ok);
-    setStatus(ok ? "Copied. Paste it in #horizon-bugs on Discord." : "Your browser blocked the clipboard; open the issue on GitHub instead.");
+    setStatus(ok ? "Copied. Paste it in #horizon-bugs on Discord." : `Your browser blocked the clipboard; open the issue on ${name} instead.`);
   };
 
-  const search = `${REPO_URL}/issues?${new URLSearchParams({ q: `is:issue ${title.trim()}`.trim() })}`;
+  const search = codeUrl(`${REPO_URL}/issues?${new URLSearchParams({ q: `is:issue ${title.trim()}`.trim() })}`, host);
 
   return (
     <form ref={form} onSubmit={onSubmit} className="mt-6 max-w-3xl rounded-2xl bg-white/[0.035] p-5 sm:p-6" aria-describedby={`${id}-note`}>
@@ -162,7 +163,7 @@ export function BugReport({ version }: { version: string }) {
           type="submit"
           className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#6b4bff] px-4 text-sm font-medium text-white transition-colors outline-none hover:bg-[#7a5dff] focus-visible:ring-2 focus-visible:ring-[#a98fff]"
         >
-          Open the issue on GitHub
+          Open the issue on {name}
           <ExternalLinkIcon className="size-3.5 opacity-70" />
         </button>
         <button
@@ -191,7 +192,7 @@ export function BugReport({ version }: { version: string }) {
         <Link href="/docs/troubleshooting" className="text-white/70 underline underline-offset-4 hover:text-white">
           where the log is
         </Link>
-        ). No GitHub account? Copy it for Discord and post it in #horizon-bugs, where Kira turns it into an issue.
+        ). No {name} account? Copy it for Discord and post it in #horizon-bugs, where Kira turns it into an issue.
       </p>
     </form>
   );

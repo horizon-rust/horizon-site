@@ -57,7 +57,7 @@
       "titleAccent": "rehecho en Rust.",
       "lead": "El cliente de Minecraft: Java Edition 26.3 y su lógica de juego, reescritos en Rust y comprobados frente al juego vanilla con pruebas diferenciales.",
       "download": "Descargar el launcher",
-      "github": "Ver en GitHub",
+      "github": "Ver el código",
       "launcher": "Launcher {version}",
       "downloadsTitle": "Descargas del launcher desde GitHub, todas las versiones, actualizaciones incluidas",
       "downloads": "<n>{n}</n> descargas"
@@ -103,7 +103,7 @@
     "community": {
       "eyebrow": "Comunidad",
       "title": "Hecho en abierto.",
-      "lead": "Cada cambio llega a GitHub en público. Ven a preguntar, informar de errores o enviar un pull request.",
+      "lead": "Cada cambio se hace en público. Ven a preguntar, informar de errores o enviar un pull request.",
       "links": {
         "discord": {
           "title": "Discord",
@@ -141,7 +141,7 @@
       "claude": "…y<claude/>Claude también",
       "titleFallback": "Hecho por sus colaboradores.",
       "lead": "El Horizon Team y todos los que tienen pull requests fusionados o revisiones en {repo} (incluido el fork de mods), primero los que más.",
-      "all": "Todos los colaboradores en GitHub",
+      "all": "Todos los colaboradores",
       "work": "{prs} pull requests · {reviews} revisiones",
       "webDeveloper": "Sitio web",
       "teamTitle": "Horizon Team",
@@ -240,8 +240,9 @@
     "allOnGitHub": "Todas las versiones en GitHub",
     "changelog": "Registro de cambios",
     "latest": "Últimas {n} versiones.",
-    "latestFallback": "Las versiones están en GitHub.",
-    "unreachable": "Ahora mismo no se pudo contactar con GitHub. Todas las versiones están en <link>la página de versiones de GitHub</link>.",
+    "latestFallback": "Versiones",
+    "unreachable": "Ahora mismo no se pudieron cargar las versiones y el servidor espejo de descargas no responde. Pide ayuda en <link>Discord</link>.",
+    "downloadsDown": "Ahora mismo las descargas no están disponibles: GitHub no sirve los archivos de las versiones y el servidor espejo de descargas no responde. Las notas de versión de abajo siguen disponibles. Pide ayuda en <link>Discord</link>.",
     "kinds": {
       "horizon": "Horizon",
       "launcher": "Launcher",

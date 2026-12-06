@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { cacheLife, cacheTag } from "next/cache";
+import { codeHostName, REPO_URL, type CodeHost } from "@/components/code-host";
+import { getCodeHost } from "@/components/github-releases";
 import { rawMainUrl, TAGS } from "@/components/github-fresh";
 import { inline, markdown, plainText, type DocHeading } from "@/components/docs-markdown";
 
@@ -61,9 +63,9 @@ function imageSize(src: string) {
   }
 }
 
-async function repoFile(path: string) {
-  const res = await fetch(await rawMainUrl(REPO, path), { signal: AbortSignal.timeout(15000) });
-  if (!res.ok) throw new Error(`${path}: GitHub responded ${res.status}`);
+async function repoFile(path: string, host: CodeHost) {
+  const res = await fetch(await rawMainUrl(REPO, path, host), { signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`${path}: ${codeHostName(host)} responded ${res.status}`);
   return res.text();
 }
 
@@ -75,14 +77,14 @@ function apiLinks(text: string, from: string, slugs: Set<string>) {
     const path = posix.normalize(posix.join(posix.dirname(from), file));
     const page = path.match(/^docs\/api\/([\w-]+)\.md$/)?.[1];
     const slug = page === "README" ? "api" : page && `api/${page}`;
-    const to = slug && slugs.has(slug) ? `/docs/${slug}` : `https://github.com/${REPO}/blob/main/${path}`;
+    const to = slug && slugs.has(slug) ? `/docs/${slug}` : `${REPO_URL}/blob/main/${path}`;
     return `](${to}${id ? `#${id}` : ""})`;
   });
 }
 
-async function parityNumbers() {
+async function parityNumbers(host: CodeHost) {
   try {
-    const readme = await repoFile("README.md");
+    const readme = await repoFile("README.md", host);
     const harnesses = readme.match(/all (\d[\d,]*) (?:parity )?harnesses/)?.[1];
     return { harnesses: harnesses ?? "281" };
   } catch {
@@ -96,11 +98,15 @@ export async function getDocsNav(): Promise<DocGroup[]> {
 }
 
 export async function getDocs(): Promise<Doc[]> {
+  return docsFrom(await getCodeHost());
+}
+
+async function docsFrom(host: CodeHost): Promise<Doc[]> {
   "use cache";
   cacheTag(TAGS.main);
   const nav = await getDocsNav();
   const slugs = new Set(nav.flatMap((g) => g.pages));
-  const { harnesses } = await parityNumbers();
+  const { harnesses } = await parityNumbers(host);
   let failed = false;
   const docs = await Promise.all(
     nav.flatMap(({ group, pages }) =>
@@ -110,18 +116,18 @@ export async function getDocs(): Promise<Doc[]> {
         const path = docPath(slug);
         let text: string;
         try {
-          text = api ? await repoFile(source) : await readFile(join(CONTENT, `${slug}.md`), "utf8");
+          text = api ? await repoFile(source, host) : await readFile(join(CONTENT, `${slug}.md`), "utf8");
         } catch (error) {
           console.error(`Couldn't load ${source}:`, error);
           failed = true;
           const title = API_TITLES[slug] ?? slug;
-          const link = `https://github.com/${REPO}/blob/main/${source}`;
+          const link = `${REPO_URL}/blob/main/${source}`;
           return {
             slug,
             path,
             group,
             title,
-            lede: `This page couldn't be loaded from GitHub just now. Read it there: <a href="${link}">${source}</a>.`,
+            lede: `This page couldn't be loaded just now. Read it in the repository: <a href="${link}">${source}</a>.`,
             description: title,
             html: "",
             headings: [],

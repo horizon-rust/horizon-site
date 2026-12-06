@@ -1,3 +1,5 @@
+import { MODS_REPO_URL } from "./code-host.ts";
+
 export type ModFile = { name: string; url: string; size: number; sha256: string };
 export type ModVersion = {
   version: string;
@@ -51,7 +53,7 @@ export type ModSummary = {
 export type Rating = { average: number; count: number };
 export type Ratings = Record<string, Rating>;
 
-export const REGISTRY = "https://github.com/horizon-rust/horizon-mods";
+export const REGISTRY = MODS_REPO_URL;
 // The registry's Pages site (index, icons, screenshots) and its release files.
 export const REGISTRY_PAGES = "https://horizon-rust.github.io/horizon-mods/";
 export const REGISTRY_RELEASES = `${REGISTRY}/releases/download/`;

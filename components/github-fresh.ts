@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { rawUrl, type CodeHost } from "@/components/code-host";
 import { githubFetch } from "@/components/github-api";
 
 // What the site reads from GitHub, by cache tag. Kira calls POST /api/revalidate with these tags when GitHub's
@@ -32,7 +33,10 @@ export async function mainSha(repo: string): Promise<string> {
   }
 }
 
-// A file of a repository's main, as raw.githubusercontent.com serves it at main's current commit.
-export async function rawMainUrl(repo: string, path: string): Promise<string> {
-  return `https://raw.githubusercontent.com/${repo}/${await mainSha(repo)}/${path}`;
+// A file of a repository's main on `host` (getCodeHost): raw.githubusercontent.com at main's current commit, or GitLab's
+// raw file while GitHub hides Horizon. Each cached loader takes the host as an argument, so it is part of the loader's
+// cache key and a file read from one host isn't kept after the switch.
+export async function rawMainUrl(repo: string, path: string, host: CodeHost): Promise<string> {
+  const name = repo.replace(/^horizon-rust\//, "");
+  return rawUrl(name, host === "github" ? await mainSha(repo) : "main", path, host);
 }

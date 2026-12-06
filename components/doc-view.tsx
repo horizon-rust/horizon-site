@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { codeHostName, codeHtml, codeUrl, REPO_URL } from "@/components/code-host";
 import type { Doc } from "@/components/docs-data";
 import { DocsProse, DocsToc } from "@/components/docs-page-tools";
+import { getCodeHost } from "@/components/github-releases";
 import { ChevronDownIcon } from "@/components/icons";
 import { DISCORD_URL } from "@/components/links";
 
-const REPO_URL = "https://github.com/horizon-rust/horizon";
 const PARTNER_URL = "https://my.sculkhosting.com/ref/horizon";
 
 function Partner() {
@@ -41,7 +42,10 @@ function PagerLink({ doc, rel }: { doc: Doc | null; rel: "prev" | "next" }) {
   );
 }
 
-export function DocView({ doc, prev, next }: { doc: Doc; prev: Doc | null; next: Doc | null }) {
+// The docs keep GitHub URLs (content/docs, docs/api); they are rewritten here for the host in use (code-host.ts), outside
+// getDocs's cache, so a switch of host doesn't re-render every doc.
+export async function DocView({ doc, prev, next }: { doc: Doc; prev: Doc | null; next: Doc | null }) {
+  const host = await getCodeHost();
   const toc = doc.headings.filter((h) => h.level === 2);
   const showToc = toc.length >= 4;
   return (
@@ -57,7 +61,7 @@ export function DocView({ doc, prev, next }: { doc: Doc; prev: Doc | null; next:
           <span>{doc.group}</span>
         </nav>
         <h1 className="mt-3 font-display text-[clamp(2rem,4.5vw,3rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-white">{doc.title}</h1>
-        {doc.lede && <p className="docs-lede mt-4 text-lg leading-relaxed text-pretty text-white/70" dangerouslySetInnerHTML={{ __html: doc.lede }} />}
+        {doc.lede && <p className="docs-lede mt-4 text-lg leading-relaxed text-pretty text-white/70" dangerouslySetInnerHTML={{ __html: codeHtml(doc.lede, host) }} />}
 
         {showToc && (
           <details className="group mt-6 rounded-xl bg-white/[0.04] xl:hidden">
@@ -81,7 +85,7 @@ export function DocView({ doc, prev, next }: { doc: Doc; prev: Doc | null; next:
 
         {doc.html && (
           <div className="mt-10">
-            <DocsProse html={doc.html} />
+            <DocsProse html={codeHtml(doc.html, host)} />
           </div>
         )}
 
@@ -93,14 +97,14 @@ export function DocView({ doc, prev, next }: { doc: Doc; prev: Doc | null; next:
         <p className="mt-8 text-sm leading-relaxed text-white/45">
           {doc.api && (
             <>
-              <a href={`${REPO_URL}/blob/main/${doc.source}`} className="text-white/65 underline underline-offset-4 hover:text-white">
-                Edit this page on GitHub
+              <a href={codeUrl(`${REPO_URL}/blob/main/${doc.source}`, host)} className="text-white/65 underline underline-offset-4 hover:text-white">
+                Edit this page on {codeHostName(host)}
               </a>
               {" · "}
             </>
           )}
           Spotted something wrong?{" "}
-          <a href={`${REPO_URL}/issues`} className="text-white/65 underline underline-offset-4 hover:text-white">
+          <a href={codeUrl(`${REPO_URL}/issues`, host)} className="text-white/65 underline underline-offset-4 hover:text-white">
             Open an issue
           </a>{" "}
           or ask on{" "}

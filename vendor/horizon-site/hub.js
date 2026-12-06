@@ -7,10 +7,11 @@ import { escape, inline } from "./markdown.js";
 import { parts, plainItem, sections } from "./releases.js";
 import { isGame, isLauncher, isNightly } from "./versions.js";
 import { avatar } from "./contributors.js";
+import { REPO_URL } from "../../components/code-host.ts";
 
 export const REPO = "horizon-rust/horizon";
-const issueUrl = (n) => `https://github.com/${REPO}/issues/${n}`;
-const fileUrl = (path) => `https://github.com/${REPO}/blob/main/${path}`;
+const issueUrl = (n) => `${REPO_URL}/issues/${n}`;
+const fileUrl = (path) => `${REPO_URL}/blob/main/${path}`;
 
 // The issues a pull request closes when merged: "Fixes #12", "closes #3, resolves #4" (as Kira's board reads them).
 export function fixesIn(text) {
@@ -313,7 +314,7 @@ export function journalFrom(releases, list, roadmap) {
       date: pending[0].at,
       title: "Merged, in the next release",
       plain: `${pending.length} change${pending.length === 1 ? "" : "s"} merged since the last release.`,
-      url: `https://github.com/${REPO}/pulls?q=is%3Apr+is%3Amerged`,
+      url: `${REPO_URL}/pulls?q=is%3Apr+is%3Amerged`,
       changes: pending.map((p) => ({ section: "merged", text: p.title, prs: [p.n], item: itemOf(p, roadmap) })),
       shipped: [],
     });

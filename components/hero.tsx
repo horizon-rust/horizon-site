@@ -2,11 +2,12 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { FrameRateComparison } from "@/components/frame-rate-comparison";
 import { HorizonScene } from "@/components/horizon-scene";
-import { AppleIcon, DownloadIcon, GitHubIcon, LinuxIcon, RustIcon, WindowsIcon } from "@/components/icons";
-import { downloadBuild, getLauncherDownloads, getReleaseFeed } from "@/components/github-releases";
+import { codeUrl, REPO_URL } from "@/components/code-host";
+import { AppleIcon, CodeHostIcon, DownloadIcon, LinuxIcon, RustIcon, WindowsIcon } from "@/components/icons";
+import { downloadBuild, getCodeHost, getLauncherDownloads, getReleaseFeed } from "@/components/github-releases";
 import { format, getMessages, NUMBER_LOCALE, rich, type Locale } from "@/components/i18n";
 import { LauncherLink, LauncherMeta } from "@/components/launcher-download";
-import { GITHUB_URL, RUST_WIKI_URL } from "@/components/links";
+import { RUST_WIKI_URL } from "@/components/links";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
@@ -21,7 +22,7 @@ function Dot({ className = "mx-2" }: { className?: string }) {
 export async function Hero({ locale }: { locale: Locale }) {
   const { common, home } = getMessages(locale);
   const t = home.hero;
-  const [feed, downloads] = await Promise.all([getReleaseFeed(), getLauncherDownloads()]);
+  const [feed, downloads, host] = await Promise.all([getReleaseFeed(), getLauncherDownloads(), getCodeHost()]);
   const launcher = downloadBuild(feed);
   return (
     <section className="relative isolate flex min-h-svh flex-col overflow-hidden">
@@ -76,16 +77,14 @@ export async function Hero({ locale }: { locale: Locale }) {
               <DownloadIcon className="size-[18px]" />
               {t.download}
             </LauncherLink>
-            {/* In mirror mode GitHub isn't serving visitors, so this link may be a 404 (as while GitHub hides the project). */}
-            {feed?.source !== "mirror" && (
-              <a
-                href={GITHUB_URL}
-                className="inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] bg-white/[0.08] px-5 text-[15px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/[0.14]"
-              >
-                <GitHubIcon className="size-[17px]" />
-                {t.github}
-              </a>
-            )}
+            {/* On GitLab while GitHub hides Horizon (code-host.ts). */}
+            <a
+              href={codeUrl(REPO_URL, host)}
+              className="inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] bg-white/[0.08] px-5 text-[15px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/[0.14]"
+            >
+              <CodeHostIcon host={host} className="size-[17px]" />
+              {t.github}
+            </a>
           </div>
 
           <div className="rise mt-5 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-white/50" style={delay(300)}>

@@ -184,6 +184,19 @@ export function GitHubIcon(props: IconProps) {
   );
 }
 
+export function GitLabIcon(props: IconProps) {
+  return (
+    <LineIcon {...props}>
+      <path d="M21.8 13.08c.17.64.26.95.16 1.24-.1.29-.36.49-.87.9l-7.84 6.08c-.6.47-.9.7-1.25.7s-.65-.23-1.25-.7l-7.84-6.08c-.51-.41-.77-.61-.87-.9-.1-.29-.01-.6.16-1.24L5.23 2l2.86 6.65c.25.6.38.9.64 1.07.25.16.58.16 1.23.16h4.09c.65 0 .97 0 1.23-.16.25-.17.38-.47.64-1.07L18.77 2z" />
+    </LineIcon>
+  );
+}
+
+// The mark of the host Horizon's repositories are on (code-host.ts).
+export function CodeHostIcon({ host, ...props }: IconProps & { host: "github" | "gitlab" }) {
+  return host === "github" ? <GitHubIcon {...props} /> : <GitLabIcon {...props} />;
+}
+
 export function WindowsIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>

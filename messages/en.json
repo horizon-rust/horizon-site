@@ -57,7 +57,7 @@
       "titleAccent": "rebuilt in Rust.",
       "lead": "The Minecraft: Java Edition 26.3 client and its game logic, rewritten in Rust and checked against the vanilla game by differential harnesses.",
       "download": "Download the launcher",
-      "github": "View on GitHub",
+      "github": "View the source",
       "launcher": "Launcher {version}",
       "downloadsTitle": "Downloads of the launcher from GitHub, all versions, updates included",
       "downloads": "<n>{n}</n> downloads"
@@ -103,7 +103,7 @@
     "community": {
       "eyebrow": "Community",
       "title": "Built in the open.",
-      "lead": "Every change lands on GitHub in public. Come ask questions, report bugs or send a pull request.",
+      "lead": "Every change is made in public. Come ask questions, report bugs or send a pull request.",
       "links": {
         "discord": {
           "title": "Discord",
@@ -141,7 +141,7 @@
       "claude": "…and<claude/>Claude too",
       "titleFallback": "Built by its contributors.",
       "lead": "The Horizon Team and everyone with merged pull requests or reviews in {repo} (the mod fork's included), most first.",
-      "all": "All contributors on GitHub",
+      "all": "All contributors",
       "work": "{prs} pull requests · {reviews} reviews",
       "webDeveloper": "Website",
       "teamTitle": "Horizon Team",
@@ -240,8 +240,9 @@
     "allOnGitHub": "All releases on GitHub",
     "changelog": "Changelog",
     "latest": "The latest {n} releases.",
-    "latestFallback": "Releases are on GitHub.",
-    "unreachable": "GitHub couldn't be reached just now. Every release is listed on <link>the releases page on GitHub</link>.",
+    "latestFallback": "Releases",
+    "unreachable": "The releases couldn't be loaded, and the download mirror is down just now. Ask for help on <link>Discord</link>.",
+    "downloadsDown": "Downloads are unavailable just now: GitHub isn't serving the release files and the download mirror is down. The release notes below still work. Ask for help on <link>Discord</link>.",
     "kinds": {
       "horizon": "Horizon",
       "launcher": "Launcher",

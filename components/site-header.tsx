@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
-import { GitHubIcon, HorizonMark, MenuIcon, XIcon } from "@/components/icons";
+import { codeHostName, codeUrl, REPO_URL, type CodeHost } from "@/components/code-host";
+import { CodeHostIcon, HorizonMark, MenuIcon, XIcon } from "@/components/icons";
 import type { LauncherBuild } from "@/components/github-releases";
 import type { Messages } from "@/components/i18n";
 import { format, localePath, type Locale } from "@/components/i18n-text";
 import { LauncherLink } from "@/components/launcher-download";
-import { GITHUB_URL } from "@/components/links";
 import { useUnseenCount } from "@/components/release-seen";
 
 type NavKey = keyof Messages["header"]["nav"];
@@ -33,8 +33,8 @@ const subscribe = (onChange: () => void) => {
   return () => window.removeEventListener("scroll", onChange);
 };
 
-// `github: false` hides the repository links (site-shell.tsx: while downloads come from the mirror).
-type SiteHeaderProps = { locale: Locale; t: Messages["header"]; releaseIds?: number[]; launcher?: LauncherBuild | null; shop?: boolean; github?: boolean };
+// Without `host` (site-shell.tsx's fallback, before the release feed is known) the repository links are left out.
+type SiteHeaderProps = { locale: Locale; t: Messages["header"]; releaseIds?: number[]; launcher?: LauncherBuild | null; shop?: boolean; host?: CodeHost };
 
 // The current path is runtime data: read outside <Suspense> it stops Next.js from rendering pages that aren't
 // prerendered (CLIENT_HOOK_DYNAMIC). The fallback is the same header with no link marked as current.
@@ -50,7 +50,7 @@ function SiteHeaderAtPath(props: SiteHeaderProps) {
   return <SiteHeaderView {...props} pathname={usePathname()} />;
 }
 
-function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, shop = false, github = true, pathname }: SiteHeaderProps & { pathname: string }) {
+function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, shop = false, host, pathname }: SiteHeaderProps & { pathname: string }) {
   const nav = (shop ? [...NAV, SHOP] : NAV).map((item) => ({ ...item, href: localePath(locale, item.href) }));
   const scrolled = useSyncExternalStore(
     subscribe,
@@ -111,13 +111,13 @@ function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, shop = fa
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5">
-          {github && (
+          {host && (
             <a
-              href={GITHUB_URL}
+              href={codeUrl(REPO_URL, host)}
               className="hidden h-9 items-center gap-2 px-3 text-sm text-white/65 transition-colors hover:text-white sm:inline-flex"
             >
-              <GitHubIcon className="size-4" />
-              GitHub
+              <CodeHostIcon host={host} className="size-4" />
+              {codeHostName(host)}
             </a>
           )}
           <LauncherLink
@@ -162,11 +162,11 @@ function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, shop = fa
                 </Link>
               </li>
             ))}
-            {github && (
+            {host && (
               <li>
-                <a href={GITHUB_URL} className="flex h-12 items-center gap-2.5 rounded-lg px-3 text-[17px] text-white/75 transition-colors hover:bg-white/[0.05]">
-                  <GitHubIcon className="size-4" />
-                  GitHub
+                <a href={codeUrl(REPO_URL, host)} className="flex h-12 items-center gap-2.5 rounded-lg px-3 text-[17px] text-white/75 transition-colors hover:bg-white/[0.05]">
+                  <CodeHostIcon host={host} className="size-4" />
+                  {codeHostName(host)}
                 </a>
               </li>
             )}

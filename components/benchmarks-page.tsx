@@ -5,6 +5,8 @@ import { getBenchmarks, type BenchMachine, type Distance, type GameRun } from "@
 import { BenchEstimator } from "@/components/bench-estimator";
 import { BenchExplorer } from "@/components/bench-explorer";
 import { benchNumbers } from "@/components/bench-format";
+import { codeUrl, REPO_URL } from "@/components/code-host";
+import { getCodeHost } from "@/components/github-releases";
 import { CopyCommand } from "@/components/hub-tools";
 import { FrameTrace } from "@/components/frame-trace";
 import { format, getMessages, NUMBER_LOCALE, rich, type Locale, type Messages } from "@/components/i18n";
@@ -59,7 +61,7 @@ const COMMAND = "horizon-client --benchmark standard --render-distance 12";
 export async function BenchmarksPage({ locale }: { locale: Locale }) {
   const t = getMessages(locale).benchmarks;
   const n = benchNumbers(NUMBER_LOCALE[locale]);
-  const { machines, rows } = await getBenchmarks(locale);
+  const [{ machines, rows }, host] = await Promise.all([getBenchmarks(locale), getCodeHost()]);
   const lost = losses(machines, t, n);
   // Machines can be measured on different days (the ThinkPad's runs are older than the others'): give the span.
   const days = machines.map((m) => m.measured).filter(Boolean).sort();
@@ -166,7 +168,7 @@ export async function BenchmarksPage({ locale }: { locale: Locale }) {
               <p>
                 {rich(t.method.p3, {
                   link: (text) => (
-                    <a href="https://github.com/horizon-rust/horizon/blob/main/docs/benchmark.md" className="text-[#c4b5ff] underline underline-offset-4 hover:text-white">
+                    <a href={codeUrl(`${REPO_URL}/blob/main/docs/benchmark.md`, host)} className="text-[#c4b5ff] underline underline-offset-4 hover:text-white">
                       {text}
                     </a>
                   ),

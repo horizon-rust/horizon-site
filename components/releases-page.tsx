@@ -1,5 +1,8 @@
 import type { CSSProperties } from "react";
-import { getReleaseFeed, RELEASES_URL, type Release, type ReleaseKind, type ReleaseSource } from "@/components/github-releases";
+import { codeHtml, type CodeHost } from "@/components/code-host";
+import { getCodeHost, getReleaseFeed, RELEASES_URL, type Release, type ReleaseKind, type ReleaseSource } from "@/components/github-releases";
+import { releasePagesOf } from "@/components/release-feed";
+import { DISCORD_URL } from "@/components/links";
 import { HorizonScene } from "@/components/horizon-scene";
 import { format, getMessages, NUMBER_LOCALE, rich, type Locale, type Messages } from "@/components/i18n";
 import { DownloadIcon, ExternalLinkIcon, GitHubIcon, MoonIcon } from "@/components/icons";
@@ -71,11 +74,11 @@ function ReleaseSummary({ release, locale, t }: { release: Release; locale: Loca
   );
 }
 
-function ReleaseBody({ release, source, t, newTab }: { release: Release; source: ReleaseSource; t: T; newTab: string }) {
+function ReleaseBody({ release, source, host, t, newTab }: { release: Release; source: ReleaseSource; host: CodeHost; t: T; newTab: string }) {
   return (
     <>
       {release.notesHtml ? (
-        <div className="release-notes" dangerouslySetInnerHTML={{ __html: release.notesHtml }} />
+        <div className="release-notes" dangerouslySetInnerHTML={{ __html: codeHtml(release.notesHtml, host) }} />
       ) : release.notes ? (
         <p className="text-[15px] whitespace-pre-line text-white/70">{release.notes}</p>
       ) : (
@@ -102,7 +105,8 @@ function ReleaseBody({ release, source, t, newTab }: { release: Release; source:
         </div>
       )}
 
-      {source !== "mirror" && (
+      {/* GitHub's release pages, only while GitHub serves Horizon (release-feed.ts). */}
+      {releasePagesOf({ source }) === "github" && (
         <a
           href={release.url}
           target="_blank"
@@ -122,9 +126,10 @@ function ReleaseBody({ release, source, t, newTab }: { release: Release; source:
 // GitHub has them (English).
 export async function ReleasesPage({ locale }: { locale: Locale }) {
   const { common, releases: t } = getMessages(locale);
-  const feed = await getReleaseFeed();
+  const [feed, host] = await Promise.all([getReleaseFeed(), getCodeHost()]);
   const releases = feed?.releases ?? null;
   const mirror = feed?.source === "mirror";
+  const pages = releasePagesOf(feed);
 
   return (
     <main>
@@ -136,7 +141,7 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
           <div className="max-w-2xl">
             <p className="rise flex items-center text-sm font-medium text-white/60" style={delay(0)}>
               {t.eyebrow}
-              {!mirror && (
+              {pages === "github" && (
                 <>
                   <Dot />
                   <span className="inline-flex items-center gap-2">
@@ -156,6 +161,17 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
             <p className="rise mt-6 max-w-xl text-lg leading-relaxed text-white/70" style={delay(160)}>
               {mirror ? t.leadMirror : t.lead}
             </p>
+            {pages === "notes" && (
+              <p className="rise mt-4 max-w-xl text-[15px] leading-relaxed text-white/60" style={delay(200)}>
+                {rich(t.downloadsDown, {
+                  link: (chunks) => (
+                    <a href={DISCORD_URL} className="text-[#a98fff] underline underline-offset-4">
+                      {chunks}
+                    </a>
+                  ),
+                })}
+              </p>
+            )}
             <div className="rise mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" style={delay(240)}>
               <a
                 href="#all-releases"
@@ -163,7 +179,7 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
               >
                 {t.browse}
               </a>
-              {!mirror && (
+              {pages === "github" && (
                 <a
                   href={RELEASES_URL}
                   target="_blank"
@@ -198,7 +214,7 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
                 {releases.map((r) => (
                   <li key={r.id} data-kind={r.kind} className="border-b border-white/[0.08]">
                     <ReleaseItem id={r.id} t={t.list} summary={<ReleaseSummary release={r} locale={locale} t={t} />}>
-                      <ReleaseBody release={r} source={feed?.source ?? "github"} t={t} newTab={common.newTab} />
+                      <ReleaseBody release={r} source={feed?.source ?? "github"} host={host} t={t} newTab={common.newTab} />
                     </ReleaseItem>
                   </li>
                 ))}
@@ -208,7 +224,7 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/60">
               {rich(t.unreachable, {
                 link: (chunks) => (
-                  <a href={RELEASES_URL} className="text-[#a98fff] underline underline-offset-4">
+                  <a href={DISCORD_URL} className="text-[#a98fff] underline underline-offset-4">
                     {chunks}
                   </a>
                 ),

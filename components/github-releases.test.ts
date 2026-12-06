@@ -427,6 +427,6 @@ test("launchers.json builds stay out of the hub's journal: no slot taken, no mer
   );
   const merged = { n: 123, title: "Install from the mirror", kind: "pr" as const, state: "merged" as const, draft: false, user: "u", labels: [], assigned: false, fixes: [], at: "2026-11-30T00:00:00Z", url: "" };
   const alone = journalFrom(real, [merged], roadmap);
-  assert.ok(alone.some((e) => e.id === "next-release" && e.changes.some((c) => c.prs.includes(123))));
+  assert.ok(alone.some((e) => e.id === "next-release" && e.changes.some((c) => c.refs.some((r) => r.n === 123))));
   assert.deepEqual(journalFrom([...builds, ...real], [merged], roadmap), alone);
 });

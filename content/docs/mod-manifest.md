@@ -32,7 +32,7 @@ Unknown keys are refused, so a typo is an error, not something silently ignored.
 
 ## Code mods
 
-A **native mod** adds a `[native]` table: the Minecraft version and the exact Horizon build the mod is made for. `cargo horizon-mod new --template native` writes it, and `cargo horizon-mod update` moves it to a newer build. Native mods can also declare injections and other native tables ([Injections](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/concepts/injections.md), [the native route](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/concepts/native-route.md)).
+A **native mod** adds a `[native]` table: the Minecraft version and the exact Horizon build the mod is made for. `cargo horizon-mod new --template native` writes it, and `cargo horizon-mod update` moves it to a newer build. Native mods can also declare other native tables ([the native route](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/concepts/native-route.md)).
 
 A **WebAssembly mod** has a `[wasm]` table instead, with `mod.wasm`'s hash and the Rust it was built with. `cargo horizon-mod build --wasm` writes it; never edit it by hand. Its build is pinned in `Cargo.toml`, under `[package.metadata.horizon] sdk`.
 

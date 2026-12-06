@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { codeHtml, codeUrl, parseRef, refHref, refKey, refText, REPO_URL, type CodeHost, type Ref, type RefKinds } from "@/components/code-host";
 import type { Contributor } from "@/components/contributors";
 import { DiscordIcon, ExternalLinkIcon, GitHubIcon } from "@/components/icons";
 import {
@@ -9,12 +10,10 @@ import {
   devMarkdown,
   fileUrl,
   inline,
-  issueNumber,
-  issueUrl,
   journalAnchor,
   linkState,
   progress,
-  REPO,
+  liveOf,
   type BoardCard,
   type ColumnId,
   type HubIssue,
@@ -27,17 +26,19 @@ import { DISCORD_URL } from "@/components/links";
 import type { OrgPerson, OrgTier } from "@/components/org-chart";
 
 type Live = Map<number, HubIssue>;
+// What the hub knows of its #n (code-host.ts RefKinds).
+type Prs = RefKinds;
 
-function Md({ text, className = "", links = true }: { text: string; className?: string; links?: boolean }) {
-  const html = links ? inline(text) : inline(text).replace(/<a href="[^"]*">([\s\S]*?)<\/a>/g, "$1");
+function Md({ text, host, className = "", links = true }: { text: string; host: CodeHost; className?: string; links?: boolean }) {
+  const html = links ? codeHtml(inline(text), host) : inline(text).replace(/<a href="[^"]*">([\s\S]*?)<\/a>/g, "$1");
   return <span className={`hub-md ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-function Detail({ plain, dev, className = "", links = true }: { plain: string; dev: string; className?: string; links?: boolean }) {
+function Detail({ plain, dev, host, className = "", links = true }: { plain: string; dev: string; host: CodeHost; className?: string; links?: boolean }) {
   return (
     <>
-      <Md text={plain} links={links} className={`hub-plain block ${className}`} />
-      <Md text={dev} links={links} className={`hub-dev block ${className}`} />
+      <Md text={plain} host={host} links={links} className={`hub-plain block ${className}`} />
+      <Md text={dev} host={host} links={links} className={`hub-dev block ${className}`} />
     </>
   );
 }
@@ -91,7 +92,7 @@ function ItemRows({ items, meta, href }: { items: RoadmapItem[]; meta: (item: Ro
             <span className="pt-0.5 text-xs font-medium text-white/35 tabular-nums">{number2(i)}</span>
             <span>
               <span className="block text-[16px] font-medium text-white transition-colors group-hover:text-[#c9bbff]">{item.title}</span>
-              <Detail plain={item.plain} dev={item.dev} links={false} className="mt-1.5 text-[15px] leading-relaxed text-pretty text-white/60" />
+              <Detail plain={item.plain} dev={item.dev} host="github" links={false} className="mt-1.5 text-[15px] leading-relaxed text-pretty text-white/60" />
             </span>
             <span className="col-start-2 text-sm text-white/45 sm:col-start-3 sm:text-right">{meta(item)}</span>
           </a>
@@ -101,14 +102,14 @@ function ItemRows({ items, meta, href }: { items: RoadmapItem[]; meta: (item: Ro
   );
 }
 
-export function OverviewPanel({ roadmap, live }: { roadmap: Roadmap; live: Live }) {
+export function OverviewPanel({ roadmap, live, host }: { roadmap: Roadmap; live: Live; host: CodeHost }) {
   const o = roadmap.overview;
   const focus = roadmap.items.filter((i) => i.focus);
   const next = roadmap.items.filter((i) => i.status === "next");
   const shipped = roadmap.items.filter((i) => i.status === "shipped").slice(0, 3);
   return (
     <Panel id="overview">
-      <Detail plain={o.today_plain} dev={o.today_dev} className="max-w-3xl text-xl leading-relaxed text-pretty text-white/80" />
+      <Detail plain={o.today_plain} dev={o.today_dev} host={host} className="max-w-3xl text-xl leading-relaxed text-pretty text-white/80" />
       <div className="mt-14">
         <Block title="Being done now">
           <ItemRows items={focus} meta={(x) => progress(x, live)} />
@@ -120,7 +121,7 @@ export function OverviewPanel({ roadmap, live }: { roadmap: Roadmap; live: Live 
           <ItemRows items={shipped} meta={(x) => (x.shipped_in ? `In ${x.shipped_in}` : "")} />
         </Block>
         <Block title="How to help">
-          <Detail plain={o.help_plain} dev={o.help_dev} className="mt-4 max-w-3xl text-[15px] leading-relaxed text-pretty text-white/65" />
+          <Detail plain={o.help_plain} dev={o.help_dev} host={host} className="mt-4 max-w-3xl text-[15px] leading-relaxed text-pretty text-white/65" />
           <p className="mt-6 flex flex-wrap gap-2">
             <a href="#contribute" className={BUTTON_PRIMARY}>
               Contribute
@@ -158,28 +159,39 @@ const LINK_TONE: Record<string, string> = {
   dropped: "bg-white/[0.04] text-white/35 line-through",
 };
 
-function LinkChip({ link, live }: { link: string; live: Live }) {
-  const n = issueNumber(link);
-  if (!n) {
-    const url = link.startsWith("https://") ? link : fileUrl(link);
+function LinkChip({ link, live, prs, host }: { link: string; live: Live; prs: Prs; host: CodeHost }) {
+  const ref = parseRef(link);
+  if (!ref) {
+    const url = codeUrl(link.startsWith("https://") ? link : fileUrl(link), host);
     return (
       <a href={url} className={`${CHIP} bg-white/[0.05] font-mono text-white/60 hover:text-white`}>
         {link.replace(/^https:\/\//, "")}
       </a>
     );
   }
-  const issue = live.get(n);
+  const issue = liveOf(ref, live);
   const state = linkState(issue);
-  const title = issue ? `${issue.kind === "pr" ? "Pull request" : "Issue"} #${n}: ${issue.title}` : `#${n}`;
-  return (
-    <a href={issueUrl(n)} title={title} className={`${CHIP} gap-1.5 ${LINK_TONE[state ?? "open"]} hover:brightness-125`}>
-      #{n}
+  const title = issue ? `${issue.kind === "pr" ? "Pull request" : "Issue"} #${ref.n}: ${issue.title}` : refText(ref);
+  const href = refHref(ref, host, prs);
+  const body = (
+    <>
+      {refText(ref)}
       {state && <span className="font-normal opacity-75">{state}</span>}
+    </>
+  );
+  const className = `${CHIP} gap-1.5 ${LINK_TONE[state ?? "open"]}`;
+  return href ? (
+    <a href={href} title={title} className={`${className} hover:brightness-125`}>
+      {body}
     </a>
+  ) : (
+    <span title={title} className={className}>
+      {body}
+    </span>
   );
 }
 
-function RoadmapCard({ item, roadmap, live }: { item: RoadmapItem; roadmap: Roadmap; live: Live }) {
+function RoadmapCard({ item, roadmap, live, prs, host }: { item: RoadmapItem; roadmap: Roadmap; live: Live; prs: Prs; host: CodeHost }) {
   const done = item.status === "shipped";
   const state = done ? "" : progress(item, live);
   return (
@@ -190,12 +202,12 @@ function RoadmapCard({ item, roadmap, live }: { item: RoadmapItem; roadmap: Road
         {item.ongoing && <span className="text-xs font-medium text-amber-200/80">Ongoing</span>}
       </p>
       <h3 className="mt-3 text-[17px] font-medium text-white">{item.title}</h3>
-      <Detail plain={item.plain} dev={devMarkdown(item)} className="mt-2 text-[15px] leading-relaxed text-pretty text-white/65" />
+      <Detail plain={item.plain} dev={devMarkdown(item, host, prs)} host={host} className="mt-2 text-[15px] leading-relaxed text-pretty text-white/65" />
       {state && <p className="mt-3 text-sm font-medium text-[#c9bbff]">{state}</p>}
       {(item.links?.length ?? 0) > 0 && (
         <p className="mt-4 flex flex-wrap gap-1.5">
           {[...new Set(item.links)].map((l) => (
-            <LinkChip key={l} link={l} live={live} />
+            <LinkChip key={l} link={l} live={live} prs={prs} host={host} />
           ))}
         </p>
       )}
@@ -203,7 +215,7 @@ function RoadmapCard({ item, roadmap, live }: { item: RoadmapItem; roadmap: Road
   );
 }
 
-export function RoadmapPanel({ roadmap, live, liveKnown }: { roadmap: Roadmap; live: Live; liveKnown: boolean }) {
+export function RoadmapPanel({ roadmap, live, prs, liveKnown, host }: { roadmap: Roadmap; live: Live; prs: Prs; liveKnown: boolean; host: CodeHost }) {
   const order = new Map(roadmap.areas.map((a, i) => [a.id, i]));
   return (
     <Panel id="roadmap">
@@ -219,7 +231,7 @@ export function RoadmapPanel({ roadmap, live, liveKnown }: { roadmap: Roadmap; l
             </div>
             <div className="mt-5 grid gap-3 md:grid-cols-2">
               {items.map((item) => (
-                <RoadmapCard key={item.id} item={item} roadmap={roadmap} live={live} />
+                <RoadmapCard key={item.id} item={item} roadmap={roadmap} live={live} prs={prs} host={host} />
               ))}
             </div>
           </section>
@@ -227,11 +239,11 @@ export function RoadmapPanel({ roadmap, live, liveKnown }: { roadmap: Roadmap; l
       })}
       <p className="mt-12 max-w-3xl text-sm leading-relaxed text-white/45">
         The roadmap lives in the repository:{" "}
-        <a href={fileUrl("ROADMAP.md")} className="text-white/70 underline underline-offset-4 hover:text-white">
+        <a href={codeUrl(fileUrl("ROADMAP.md"), host)} className="text-white/70 underline underline-offset-4 hover:text-white">
           ROADMAP.md
         </a>
         , generated from{" "}
-        <a href={fileUrl("roadmap/roadmap.toml")} className="text-white/70 underline underline-offset-4 hover:text-white">
+        <a href={codeUrl(fileUrl("roadmap/roadmap.toml"), host)} className="text-white/70 underline underline-offset-4 hover:text-white">
           roadmap/roadmap.toml
         </a>
         . Pull requests carry the <code className="text-white/70">roadmap:&lt;id&gt;</code> label of their item.
@@ -243,12 +255,12 @@ export function RoadmapPanel({ roadmap, live, liveKnown }: { roadmap: Roadmap; l
 
 const SHOWN = 12;
 
-function Card({ card, roadmap }: { card: BoardCard; roadmap: Roadmap }) {
+function Card({ card, roadmap, host }: { card: BoardCard; roadmap: Roadmap; host: CodeHost }) {
   const item = card.item ? roadmap.items.find((i) => i.id === card.item) : null;
   const search = [card.n, card.title, card.user, item?.title ?? "", ...card.prs].join(" ").toLowerCase();
   return (
     <li data-board-card data-item={card.item ?? ""} data-search={search}>
-      <a href={card.url} className="block rounded-lg bg-white/[0.04] p-3 transition-colors hover:bg-white/[0.08]">
+      <a href={codeUrl(card.url, host)} className="block rounded-lg bg-white/[0.04] p-3 transition-colors hover:bg-white/[0.08]">
         <span className="block text-xs text-white/45 tabular-nums">
           {card.kind === "pr" ? "PR" : "Issue"} #{card.n}
           {card.prs.length > 0 && ` · ${card.prs.map((n) => `PR #${n}`).join(", ")}`}
@@ -270,7 +282,7 @@ function boardItems(columns: Record<ColumnId, BoardCard[]>, roadmap: Roadmap) {
   return roadmap.items.filter((i) => used.has(i.id)).map((i) => ({ id: i.id, title: i.title }));
 }
 
-export function BoardPanel({ columns, roadmap }: { columns: Record<ColumnId, BoardCard[]> | null; roadmap: Roadmap }) {
+export function BoardPanel({ columns, roadmap, host }: { columns: Record<ColumnId, BoardCard[]> | null; roadmap: Roadmap; host: CodeHost }) {
   return (
     <Panel id="board">
       <p className="max-w-3xl text-[15px] leading-relaxed text-white/60">
@@ -293,7 +305,7 @@ export function BoardPanel({ columns, roadmap }: { columns: Record<ColumnId, Boa
                 <p className="mt-1 text-xs leading-relaxed text-white/45">{about}</p>
                 <ol className="mt-4 space-y-2">
                   {cards.slice(0, SHOWN).map((c) => (
-                    <Card key={c.n} card={c} roadmap={roadmap} />
+                    <Card key={c.n} card={c} roadmap={roadmap} host={host} />
                   ))}
                 </ol>
                 {cards.length > SHOWN && (
@@ -303,7 +315,7 @@ export function BoardPanel({ columns, roadmap }: { columns: Record<ColumnId, Boa
                     </summary>
                     <ol className="space-y-2">
                       {cards.slice(SHOWN).map((c) => (
-                        <Card key={c.n} card={c} roadmap={roadmap} />
+                        <Card key={c.n} card={c} roadmap={roadmap} host={host} />
                       ))}
                     </ol>
                   </details>
@@ -316,7 +328,7 @@ export function BoardPanel({ columns, roadmap }: { columns: Record<ColumnId, Boa
       ) : (
         <p className="mt-6 text-[15px] text-white/60">
           GitHub couldn&apos;t be reached just now; the{" "}
-          <a href={`https://github.com/${REPO}/issues`} className="text-[#a98fff] underline underline-offset-4">
+          <a href={codeUrl(`${REPO_URL}/issues`, host)} className="text-[#a98fff] underline underline-offset-4">
             issues
           </a>{" "}
           are all there.
@@ -333,14 +345,22 @@ const KIND: Record<JournalEntry["kind"], { label: string; tone: string }> = {
   week: { label: "This week", tone: "bg-amber-300/15 text-amber-100" },
 };
 
-const refs = (prs: number[]) =>
-  [...new Set(prs)].map((n) => (
-    <a key={n} href={issueUrl(n)} className="ml-1.5 text-xs text-white/40 tabular-nums hover:text-white">
-      #{n}
-    </a>
-  ));
+// A change's #n and !n: release notes cite pull requests and the issues they fix alike.
+const refs = (list: Ref[], prs: Prs, host: CodeHost) =>
+  [...new Map(list.map((r) => [refKey(r), r])).values()].map((r) => {
+    const href = refHref(r, host, prs);
+    return href ? (
+      <a key={refKey(r)} href={href} className="ml-1.5 text-xs text-white/40 tabular-nums hover:text-white">
+        {refText(r)}
+      </a>
+    ) : (
+      <span key={refKey(r)} className="ml-1.5 text-xs text-white/40 tabular-nums">
+        {refText(r)}
+      </span>
+    );
+  });
 
-function Changes({ entry, roadmap }: { entry: JournalEntry; roadmap: Roadmap }) {
+function Changes({ entry, roadmap, prs, host }: { entry: JournalEntry; roadmap: Roadmap; prs: Prs; host: CodeHost }) {
   if (!entry.changes.length) return null;
   const added = entry.changes.filter((c) => c.section !== "fixed");
   const fixes = entry.changes.length - added.length;
@@ -354,7 +374,7 @@ function Changes({ entry, roadmap }: { entry: JournalEntry; roadmap: Roadmap }) 
           <ul className="list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-white/65 marker:text-white/30">
             {added.map((c, i) => (
               <li key={i}>
-                <Md text={c.text} className="inline" />
+                <Md text={c.text} host={host} className="inline" />
               </li>
             ))}
           </ul>
@@ -383,8 +403,8 @@ function Changes({ entry, roadmap }: { entry: JournalEntry; roadmap: Roadmap }) 
               <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-white/65 marker:text-white/30">
                 {groups.get(id)!.map((c, i) => (
                   <li key={i}>
-                    <Md text={c.text} className="inline" />
-                    {refs(c.prs)}
+                    <Md text={c.text} host={host} className="inline" />
+                    {refs(c.refs, prs, host)}
                   </li>
                 ))}
               </ul>
@@ -396,7 +416,7 @@ function Changes({ entry, roadmap }: { entry: JournalEntry; roadmap: Roadmap }) 
   );
 }
 
-export function JournalPanel({ entries, roadmap }: { entries: JournalEntry[]; roadmap: Roadmap }) {
+export function JournalPanel({ entries, roadmap, prs, host }: { entries: JournalEntry[]; roadmap: Roadmap; prs: Prs; host: CodeHost }) {
   return (
     <Panel id="journal">
       <p className="max-w-3xl text-[15px] leading-relaxed text-white/60">
@@ -421,12 +441,12 @@ export function JournalPanel({ entries, roadmap }: { entries: JournalEntry[]; ro
                 </time>
               </p>
               <h3 className="mt-2.5 text-[17px] font-medium text-white">
-                <a href={e.url} className="hover:text-[#c9bbff]">
+                <a href={codeUrl(e.url, host)} className="hover:text-[#c9bbff]">
                   {e.title}
                 </a>
               </h3>
               {e.kind === "week" && e.plain && e.dev && (
-                <Detail plain={e.plain} dev={e.dev} className="mt-2 max-w-3xl text-[15px] leading-relaxed text-pretty text-white/65" />
+                <Detail plain={e.plain} dev={e.dev} host={host} className="mt-2 max-w-3xl text-[15px] leading-relaxed text-pretty text-white/65" />
               )}
               {e.kind === "merged" && e.plain && <p className="hub-plain mt-2 text-[15px] text-white/60">{e.plain}</p>}
               {shipped.length > 0 && (
@@ -442,7 +462,7 @@ export function JournalPanel({ entries, roadmap }: { entries: JournalEntry[]; ro
                   ))}
                 </p>
               )}
-              <Changes entry={e} roadmap={roadmap} />
+              <Changes entry={e} roadmap={roadmap} prs={prs} host={host} />
             </article>
           );
         })}
@@ -464,7 +484,7 @@ const WAYS = [
   {
     title: "Take a task",
     body: "Pick a good first task or an open issue. On Discord, /claim 1234 tells everyone you are on issue 1234, so nobody starts the same work; /unclaim frees it.",
-    actions: [{ label: "Open issues", href: `https://github.com/${REPO}/issues` }],
+    actions: [{ label: "Open issues", href: `${REPO_URL}/issues` }],
   },
   {
     title: "Bring your AI agent",
@@ -485,28 +505,29 @@ const RULES = [
   ["Never commit Mojang's files.", "No game jars, assets, decompiled code or prepared resources, and nothing taken from other mods' code."],
 ];
 
-function TaskRows({ items, live }: { items: RoadmapItem[]; live: Live }) {
+function TaskRows({ items, live, prs, host }: { items: RoadmapItem[]; live: Live; prs: Prs; host: CodeHost }) {
   return (
     <ol className="mt-5 border-t border-white/[0.08]">
       {items.map((item, i) => {
-        const first = (item.links ?? []).map(issueNumber).find(Boolean) ?? null;
-        const issue = first ? live.get(first) : undefined;
+        const first = (item.links ?? []).map(parseRef).find(Boolean) ?? null;
+        const issue = liveOf(first, live);
+        const href = first && refHref(first, host, prs);
         const taken = issue ? issue.assigned || issue.state !== "open" || issue.labels.some((l) => /^(in progress|claimed)$/i.test(l)) : false;
         return (
           <li key={item.id} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 gap-y-3 border-b border-white/[0.08] py-5 sm:grid-cols-[2rem_minmax(0,1fr)_auto]">
             <span className="pt-0.5 text-xs font-medium text-white/35 tabular-nums">{number2(i)}</span>
-            <a href={first ? issueUrl(first) : `#${item.id}`} className="group rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#a98fff]">
+            <a href={href || `#${item.id}`} className="group rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#a98fff]">
               <span className="block text-[16px] font-medium text-white transition-colors group-hover:text-[#c9bbff]">{item.title}</span>
-              <Detail plain={item.plain} dev={item.dev} links={false} className="mt-1.5 text-[15px] leading-relaxed text-pretty text-white/60" />
+              <Detail plain={item.plain} dev={item.dev} host="github" links={false} className="mt-1.5 text-[15px] leading-relaxed text-pretty text-white/60" />
             </a>
             <span className="col-start-2 flex flex-wrap items-center gap-2 sm:col-start-3 sm:flex-col sm:items-end">
               {first && (
-                <a href={issueUrl(first)} className="text-sm text-white/45 tabular-nums hover:text-white">
-                  #{first}
+                <a href={href || `#${item.id}`} className="text-sm text-white/45 tabular-nums hover:text-white">
+                  {refText(first)}
                   {taken && <span className="ml-1.5 text-amber-200/80">{issue?.state === "open" ? "claimed" : "closed"}</span>}
                 </a>
               )}
-              {first && !taken && <CopyCommand command={`/claim ${first}`} label={`Copy /claim ${first} for Discord`} />}
+              {first && !first.mr && !taken && <CopyCommand command={`/claim ${first.n}`} label={`Copy /claim ${first.n} for Discord`} />}
             </span>
           </li>
         );
@@ -519,12 +540,16 @@ export function ContributePanel({
   roadmap,
   contributors,
   live,
+  prs,
   version,
+  host,
 }: {
   roadmap: Roadmap;
   contributors: Contributor[] | null;
   live: Live;
+  prs: Prs;
   version: string;
+  host: CodeHost;
 }) {
   const wanted = roadmap.items.filter((i) => i.status === "help-wanted");
   return (
@@ -537,7 +562,7 @@ export function ContributePanel({
         <p className="hub-dev mt-2 max-w-3xl text-[15px] text-white/60">
           Each links its issue; the technical text says where in the code and in vanilla to start. /claim on Discord marks it as yours, /unclaim frees it.
         </p>
-        <TaskRows items={wanted} live={live} />
+        <TaskRows items={wanted} live={live} prs={prs} host={host} />
       </Block>
 
       <Block title="Ways to help">
@@ -557,7 +582,7 @@ export function ContributePanel({
                       {a.label}
                     </a>
                   ) : (
-                    <Out key={a.label} href={a.href} className={SMALL_BUTTON}>
+                    <Out key={a.label} href={codeUrl(a.href, host)} className={SMALL_BUTTON}>
                       {a.label}
                     </Out>
                   ),
@@ -570,10 +595,10 @@ export function ContributePanel({
 
       <Block title="Report a bug" id="report">
         <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-white/60">
-          One bug per report: something that breaks, or doesn&apos;t play like vanilla. Fill this in and it opens as a ready issue on GitHub for you to
+          One bug per report: something that breaks, or doesn&apos;t play like vanilla. Fill this in and it opens as a ready issue for you to
           check and send, with the steps in the order the maintainers need them.
         </p>
-        <BugReport version={version} />
+        <BugReport version={version} host={host} />
       </Block>
 
       <Block title="The rules">
@@ -591,7 +616,7 @@ export function ContributePanel({
           <Link href="/docs/how-horizon-is-built" className={BUTTON}>
             How Horizon is built
           </Link>
-          <Out href={fileUrl("CONTRIBUTING.md")} className={BUTTON}>
+          <Out href={codeUrl(fileUrl("CONTRIBUTING.md"), host)} className={BUTTON}>
             CONTRIBUTING.md
           </Out>
         </p>

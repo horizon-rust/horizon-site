@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getCodeHost } from "@/components/github-releases";
 import { ModSubmitForm } from "@/components/mod-submit-form";
 import { getMods } from "@/components/mods-data";
 import { https } from "@/components/mods-logic";
@@ -14,7 +15,8 @@ export const metadata = pageMetadata({
 const LINK = "text-[#c4b5ff] underline decoration-[#c4b5ff]/40 underline-offset-4 transition-colors hover:text-white";
 
 export default async function SubmitPage() {
-  const known = ((await getMods()) ?? []).map((p) => ({ id: p.id, kind: p.kind, name: p.name, icon: https(p.icon) }));
+  const [mods, host] = await Promise.all([getMods(), getCodeHost()]);
+  const known = (mods ?? []).map((p) => ({ id: p.id, kind: p.kind, name: p.name, icon: https(p.icon) }));
   return (
     <main className="mx-auto w-full max-w-3xl px-6 pt-32 pb-24 sm:pt-36 lg:px-10">
       <Link href="/mods" className="text-sm font-medium text-white/60 transition-colors hover:text-white">
@@ -37,7 +39,7 @@ export default async function SubmitPage() {
         starts from the beginning.
       </p>
       <div className="mt-10">
-        <ModSubmitForm known={known} />
+        <ModSubmitForm known={known} host={host} />
       </div>
     </main>
   );

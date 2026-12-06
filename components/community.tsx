@@ -1,8 +1,9 @@
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import { getMessages, rich, type Locale, type Messages } from "@/components/i18n";
-import { DiscordIcon, DollarIcon, GitHubIcon, ShieldIcon } from "@/components/icons";
-import { BUILD_URL, DISCORD_URL, GITHUB_URL, SPONSOR_URL } from "@/components/links";
+import { codeUrl, REPO_URL, type CodeHost } from "@/components/code-host";
+import { DiscordIcon, DollarIcon, GitHubIcon, GitLabIcon, ShieldIcon } from "@/components/icons";
+import { BUILD_URL, DISCORD_URL, SPONSOR_URL } from "@/components/links";
 import { PixelAurora } from "@/components/pixel-aurora";
 
 const GLASS = {
@@ -33,14 +34,14 @@ type Card = {
   tone: typeof GLASS;
 };
 
-const LINKS: Card[] = [
+const links = (host: CodeHost): Card[] => [
   { key: "discord", href: DISCORD_URL, icon: DiscordIcon, tone: DISCORD },
   { key: "sponsor", href: SPONSOR_URL, icon: DollarIcon, tone: GLASS },
-  { key: "source", href: GITHUB_URL, icon: GitHubIcon, tone: LIGHT },
+  { key: "source", href: codeUrl(REPO_URL, host), icon: host === "github" ? GitHubIcon : GitLabIcon, tone: LIGHT },
   { key: "build", href: BUILD_URL, icon: ShieldIcon, tone: GLASS },
 ];
 
-export function Community({ locale }: { locale: Locale }) {
+export function Community({ locale, host }: { locale: Locale; host: CodeHost }) {
   const t = getMessages(locale).home.community;
   return (
     <section
@@ -65,7 +66,7 @@ export function Community({ locale }: { locale: Locale }) {
         </div>
 
         <ul className="mt-8 grid gap-3 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
-          {LINKS.map(({ key, href, icon: Icon, tone }) => (
+          {links(host).map(({ key, href, icon: Icon, tone }) => (
             <li key={key} className="flex">
               <a
                 href={href}

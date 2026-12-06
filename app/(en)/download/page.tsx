@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { DownloadStart } from "@/components/download-start";
 import { downloadBuild, getReleaseFeed, RELEASES_URL, type LauncherTarget } from "@/components/github-releases";
+import { releasePagesOf } from "@/components/release-feed";
 import { AppleIcon, DownloadIcon, LinuxIcon, WindowsIcon } from "@/components/icons";
 import { megabytes, TARGET_LABELS } from "@/components/launcher-platform";
 import { LINK, NOT_OFFICIAL, Out } from "@/components/legal";
 import { getMessages } from "@/components/i18n";
-import { DOWNLOAD_URL } from "@/components/links";
+import { DISCORD_URL, DOWNLOAD_URL } from "@/components/links";
 import { pageMetadata } from "@/components/site";
 
 export const metadata = pageMetadata({
@@ -25,6 +26,9 @@ const TARGETS: { target: LauncherTarget; icon: typeof WindowsIcon }[] = [
 export default async function DownloadPage() {
   const feed = await getReleaseFeed();
   const launcher = downloadBuild(feed);
+  // GitHub's release pages are linked only while GitHub serves Horizon; otherwise /releases lists the mirror's files,
+  // and with no feed at all the community is the place to ask.
+  const pages = releasePagesOf(feed);
   return (
     <main>
       <article className="mx-auto w-full max-w-3xl px-6 pt-32 pb-20 text-[16px] leading-relaxed text-pretty text-white/70 sm:pt-40 sm:pb-28 lg:px-10">
@@ -64,7 +68,16 @@ export default async function DownloadPage() {
                 );
               })}
             </ul>
-          ) : feed?.source === "mirror" ? (
+          ) : pages === "none" ? (
+            <p className="mt-4">
+              The download mirror is down just now. Ask for help on <Out href={DISCORD_URL}>Discord</Out>.
+            </p>
+          ) : pages === "notes" ? (
+            <p className="mt-4">
+              Downloads are unavailable just now: GitHub isn&apos;t serving the release files and the download mirror is down.
+              Ask for help on <Out href={DISCORD_URL}>Discord</Out>.
+            </p>
+          ) : pages === "site" ? (
             <p className="mt-4">
               The launcher files are on{" "}
               <Link href="/releases" className={LINK}>
@@ -75,7 +88,15 @@ export default async function DownloadPage() {
           ) : (
             <p className="mt-4">They are all on GitHub, linked below.</p>
           )}
-          {feed?.source === "mirror" ? (
+          {pages === "none" ? null : pages === "notes" ? (
+            <p className="mt-4">
+              What changed in each version:{" "}
+              <Link href="/releases" className={LINK}>
+                the release notes
+              </Link>
+              .
+            </p>
+          ) : pages === "site" ? (
             <p className="mt-4">
               Checksums and older versions:{" "}
               <Link href="/releases" className={LINK}>

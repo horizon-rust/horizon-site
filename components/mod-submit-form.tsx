@@ -14,12 +14,12 @@ import {
   parseTags,
   type Shot,
 } from "@/components/mod-page-fields";
-import { CATEGORIES, KIND_NAMES, KINDS, type ModProject } from "@/components/mods-logic";
+import { codeUrl, type CodeHost } from "@/components/code-host";
+import { CATEGORIES, KIND_NAMES, KINDS, REGISTRY, type ModProject } from "@/components/mods-logic";
 import { AREA, CARD, Field, GHOST_SM, INPUT, LINK, PRIMARY, SECONDARY_SM } from "@/components/staff/ui";
 import { zipKind } from "@/components/zip-kind";
 
 const API = "/api/mods";
-const REGISTRY = "https://github.com/horizon-rust/horizon-mods";
 const INDEX = "https://horizon-rust.github.io/horizon-mods/index.json";
 const MAX_FILE = 64 << 20;
 // Each extension and the kinds it can be. A .zip is one of three: the form reads its folders, or asks.
@@ -55,7 +55,7 @@ function Hint({ children }: { children: ReactNode }) {
 
 const code = "font-mono text-[#e7e1ff]";
 
-export function ModSubmitForm({ known }: { known: KnownProject[] }) {
+export function ModSubmitForm({ known, host }: { known: KnownProject[]; host: CodeHost }) {
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [closed, setClosed] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
@@ -266,7 +266,7 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
     auth = (
       <p className="text-[15px] text-white/65">
         The form isn&apos;t open right now. You can{" "}
-        <a href={REGISTRY} className={LINK}>
+        <a href={codeUrl(REGISTRY, host)} className={LINK}>
           open a pull request by hand
         </a>
         .
@@ -301,7 +301,7 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
         The form can&apos;t take <code className={code}>.hmod</code> files made with the new SDK, or newer shader packs, yet.
         Open a pull request on horizon-mods instead, with the file&apos;s GitHub release download link in its description; the
         registry stages it for the checks:{" "}
-        <a href="https://github.com/horizon-rust/horizon-mods#submit" className={LINK}>
+        <a href={codeUrl(`${REGISTRY}#submit`, host)} className={LINK}>
           Submit with a pull request
         </a>
         .

@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { GitHubIcon, HorizonMark, MicrosoftIcon, MojangIcon, RustIcon } from "@/components/icons";
+import { codeUrl, REPO_URL, type CodeHost } from "@/components/code-host";
+import { CodeHostIcon, HorizonMark, MicrosoftIcon, MojangIcon, RustIcon } from "@/components/icons";
 import { getMessages, LOCALES, rich, type Locale } from "@/components/i18n";
 import { localePath } from "@/components/i18n-text";
 import { LanguageSwitch } from "@/components/language-switch";
-import { GITHUB_URL, SPONSOR_URL } from "@/components/links";
+import { SPONSOR_URL } from "@/components/links";
 
 // Mojang's guidelines want these reachable from every page.
 const LEGAL = [
@@ -37,9 +38,11 @@ function Heading({ children }: { children: ReactNode }) {
   return <h2 className="text-sm font-medium text-white/80">{children}</h2>;
 }
 
-// `github: false` hides the repository link (site-shell.tsx: while downloads come from the mirror).
-export function SiteFooter({ locale, github = true }: { locale: Locale; github?: boolean }) {
+// Without `host` (site-shell.tsx's fallback, before the release feed is known) the repository link is left out; the
+// licence links, the LGPL's source offer, go to GitLab then, which serves the code either way.
+export function SiteFooter({ locale, host }: { locale: Locale; host?: CodeHost }) {
   const { common, footer: t } = getMessages(locale);
+  const repo = (path = "") => codeUrl(`${REPO_URL}${path}`, host ?? "gitlab");
   const out = (href: string) =>
     function OutLink(chunks: string) {
       return (
@@ -80,13 +83,13 @@ export function SiteFooter({ locale, github = true }: { locale: Locale; github?:
           <div>
             <Heading>{t.licencesTitle}</Heading>
             <p className="mt-3">
-              {rich(t.licences, { lgpl: out(`${GITHUB_URL}/blob/main/LICENSE`), mit: out(`${GITHUB_URL}/blob/main/LICENSES/MIT.txt`), ofl: out("https://openfontlicense.org") })}
+              {rich(t.licences, { lgpl: out(repo("/blob/main/LICENSE")), mit: out(repo("/blob/main/LICENSES/MIT.txt")), ofl: out("https://openfontlicense.org") })}
             </p>
           </div>
           <div>
             <Heading>{t.privacyTitle}</Heading>
             <p className="mt-3">
-              {rich(t.privacy, { github: out(GITHUB_PRIVACY_URL), telemetry: out(`${GITHUB_URL}/blob/main/docs/telemetry.md`) })}
+              {rich(t.privacy, { github: out(GITHUB_PRIVACY_URL), telemetry: out(repo("/blob/main/docs/telemetry.md")) })}
             </p>
             <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
               {LEGAL.map(({ href, key }) => (
@@ -143,10 +146,10 @@ export function SiteFooter({ locale, github = true }: { locale: Locale; github?:
               languages={LOCALES.filter((l) => l !== locale).map((l) => ({ locale: l, name: getMessages(l).languageName }))}
               className="transition-colors hover:text-white"
             />
-            {github && (
-              <a href={GITHUB_URL} className="inline-flex items-center gap-2 transition-colors hover:text-white">
-                <GitHubIcon className="size-4" />
-                {GITHUB_URL.replace("https://github.com/", "")}
+            {host && (
+              <a href={repo()} className="inline-flex items-center gap-2 transition-colors hover:text-white">
+                <CodeHostIcon host={host} className="size-4" />
+                horizon-rust/horizon
               </a>
             )}
           </div>

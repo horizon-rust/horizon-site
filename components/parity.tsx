@@ -1,6 +1,6 @@
 import { CheckIcon, ChevronDownIcon, ExternalLinkIcon } from "@/components/icons";
 import { format, getMessages, rich, type Locale, type Messages } from "@/components/i18n";
-import { GITHUB_URL } from "@/components/links";
+import { codeUrl, REPO_URL, type CodeHost } from "@/components/code-host";
 
 const HARNESSES = 281;
 const AUDITED = "2026-10-13";
@@ -55,7 +55,7 @@ function Dot() {
 const LINK =
   "text-white/75 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-white/60";
 
-export function Parity({ locale }: { locale: Locale }) {
+export function Parity({ locale, host }: { locale: Locale; host: CodeHost }) {
   const { common, home } = getMessages(locale);
   const t = home.parity;
   return (
@@ -88,7 +88,7 @@ export function Parity({ locale }: { locale: Locale }) {
                 date: () => <time dateTime={AUDITED}>{AUDITED}</time>,
                 dot: () => <Dot />,
                 link: (chunks) => (
-                  <a href={`${GITHUB_URL}/issues`} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1 ${LINK}`}>
+                  <a href={codeUrl(`${REPO_URL}/issues`, host)} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1 ${LINK}`}>
                     {chunks}
                     <ExternalLinkIcon className="size-3.5" />
                     <span className="sr-only">{common.newTab}</span>

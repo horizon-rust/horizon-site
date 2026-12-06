@@ -2,11 +2,11 @@
 
 Horizon is open source and takes pull requests. The one rule that shapes everything: **it plays exactly like vanilla.** Wherever vanilla has a feature, vanilla is the specification.
 
-Questions and ideas are welcome on [Discord](https://discord.gg/HcTeMZxe5E). Bugs and feature requests go in [GitHub issues](https://github.com/horizon-rust/horizon/issues). If you want to take something on, say so in its issue so nobody else starts the same work.
+Questions and ideas are welcome on [Discord](https://discord.gg/HcTeMZxe5E). Bugs and feature requests go in [the issue tracker](https://github.com/horizon-rust/horizon/issues). If you want to take something on, say so in its issue so nobody else starts the same work.
 
 ## The repository
 
-[github.com/horizon-rust/horizon](https://github.com/horizon-rust/horizon) holds the game and the launcher, plus the tools, tests and docs that build, check and release them. This website is built in a separate repository; its API pages come from the game's `docs/api/`.
+[horizon-rust/horizon](https://github.com/horizon-rust/horizon) holds the game and the launcher, plus the tools, tests and docs that build, check and release them. This website is built in a separate repository; its API pages come from the game's `docs/api/`.
 
 - `crates/` is the game, as Rust crates: the client, the server, the world and protocol code, the mod system, the design tokens and more.
 - `launcher/` is the launcher, a GPUI app with its own Cargo workspace.

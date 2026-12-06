@@ -1,5 +1,7 @@
 import { getDocs, type Doc } from "@/components/docs-data";
-import { DISCORD_URL, GITHUB_URL, SPONSOR_URL } from "@/components/links";
+import { codeUrl, REPO_URL } from "@/components/code-host";
+import { getCodeHost } from "@/components/github-releases";
+import { DISCORD_URL, SPONSOR_URL } from "@/components/links";
 import { absolute, SITE_URL } from "@/components/site";
 
 const PAGES = [
@@ -12,7 +14,7 @@ const PAGES = [
 ];
 
 export async function GET() {
-  const docs = await getDocs();
+  const [docs, host] = await Promise.all([getDocs(), getCodeHost()]);
   const groups = new Map<string, Doc[]>();
   for (const doc of docs) groups.set(doc.group, [...(groups.get(doc.group) ?? []), doc]);
 
@@ -26,7 +28,7 @@ export async function GET() {
     "- It reads the same worlds, plays by the same rules and generates the same terrain as the Java game. Differential harnesses feed the same inputs to Horizon and to vanilla and compare the results.",
     "- Forge, NeoForge, Fabric and Quilt mods do not run in it. It has its own mod system, and the launcher can carry over the content of some Java mods.",
     "- Players sign in with a Microsoft account that owns Java Edition, and it joins servers that check accounts (online mode) as vanilla does. Vanilla 26.3 clients can join a Horizon server.",
-    `- Founded by Ludovic Marie and built by the Horizon Team and its contributors, governed by the Horizon Council and supported via Open Collective (fiscally hosted by Open Source Collective): ${SPONSOR_URL}. Source code: ${GITHUB_URL}. Community: ${DISCORD_URL}.`,
+    `- Founded by Ludovic Marie and built by the Horizon Team and its contributors, governed by the Horizon Council and supported via Open Collective (fiscally hosted by Open Source Collective): ${SPONSOR_URL}. Source code: ${codeUrl(REPO_URL, host)}. Community: ${DISCORD_URL}.`,
     "",
     "## Pages",
     "",

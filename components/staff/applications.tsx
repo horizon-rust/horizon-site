@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { use, useState, type FormEvent } from "react";
+import { codeUrl } from "@/components/code-host";
 import { api, left, safeGithubUrl, when, type Application, type Choice, type Dashboard, type People } from "@/components/staff/api";
-import { AREA, BADGE, Empty, Field, GHOST_SM, Guard, LINK, Lines, PRIMARY, SECONDARY, Status } from "@/components/staff/ui";
+import { AREA, BADGE, CodeHostContext, Empty, Field, GHOST_SM, Guard, LINK, Lines, PRIMARY, SECONDARY, Status } from "@/components/staff/ui";
 
 export const ROLE: Record<string, string> = { mod: "Mod", support: "Support", team: "Horizon Team" };
 export const CHOICE: Record<Choice, string> = { for: "For", against: "Against", abstain: "Abstain" };
@@ -70,11 +71,14 @@ export async function ownerAct(dashboard: Dashboard, id: string, action: string,
   return true;
 }
 
+// A contributor's GitHub pull requests: Horizon's own open on the host in use (code-host.ts).
 function Prs({ prs }: { prs?: { url: string; title: string; number: number }[] }) {
+  const host = use(CodeHostContext);
   return (
     <>
       {(prs ?? []).map((p, i) => {
-        const href = safeGithubUrl(p.url);
+        const url = safeGithubUrl(p.url);
+        const href = url && codeUrl(url, host);
         return (
           <span key={`${p.number}-${i}`}>
             {i > 0 && " · "}

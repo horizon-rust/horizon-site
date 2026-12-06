@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getLauncherBuild, getReleases, type Release } from "@/components/github-releases";
+import { codeUrl } from "@/components/code-host";
+import { getCodeHost, getLauncherBuild, getReleases, type Release } from "@/components/github-releases";
 import { LauncherApp } from "@/components/launcher/launcher-app";
 import { FALLBACK, type Change, type LauncherData, type ModEntry, type Nightly, type Note } from "@/components/launcher/launcher-data";
 import { getMods } from "@/components/mods-data";
@@ -87,7 +88,7 @@ function modsFrom(projects: ModProject[]): ModEntry[] {
 }
 
 export default async function LauncherPage() {
-  const [releases, build, projects] = await Promise.all([getReleases(), getLauncherBuild(), getMods()]);
+  const [releases, build, projects, host] = await Promise.all([getReleases(), getLauncherBuild(), getMods(), getCodeHost()]);
   const nightlies = releases ? nightliesFrom(releases) : [];
   const notes = releases ? notesFrom(releases) : [];
   const mods = projects ? modsFrom(projects) : [];
@@ -95,8 +96,8 @@ export default async function LauncherPage() {
   const data: LauncherData = {
     launcherVersion: build?.version ?? FALLBACK.launcherVersion,
     currentLauncher: launchers.length > 1 ? launchers[Math.min(6, launchers.length - 1)].tag.replace(/^launcher@/, "") : FALLBACK.currentLauncher,
-    nightlies: nightlies.length ? nightlies : FALLBACK.nightlies,
-    notes: notes.length ? notes : FALLBACK.notes,
+    nightlies: (nightlies.length ? nightlies : FALLBACK.nightlies).map((n) => ({ ...n, url: codeUrl(n.url, host) })),
+    notes: (notes.length ? notes : FALLBACK.notes).map((n) => ({ ...n, url: codeUrl(n.url, host) })),
     mods: mods.length ? mods : FALLBACK.mods,
   };
   return <LauncherApp data={data} />;
