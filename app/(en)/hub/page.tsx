@@ -1,8 +1,9 @@
 import type { CSSProperties } from "react";
 import { getContributors } from "@/components/contributors";
-import { getReleases } from "@/components/github-releases";
-import { getBoard, getHubIssues, getRoadmap } from "@/components/hub-data";
-import { journalAnchor, journalFrom, REPO } from "@/components/hub-logic";
+import { codeUrl, kindsOf, needsLookup } from "@/components/code-host";
+import { getCodeHost, getReleases } from "@/components/github-releases";
+import { getBoard, getGitLabMergeRequests, getHubIssues, getRoadmap } from "@/components/hub-data";
+import { fileUrl, hubNumbers, journalAnchor, journalFrom, prsOf } from "@/components/hub-logic";
 import { BoardPanel, ContributePanel, JournalPanel, OverviewPanel, PeoplePanel, RoadmapPanel } from "@/components/hub-panels";
 import { getOrgChart } from "@/components/org-chart";
 import { HubShell } from "@/components/hub-shell";
@@ -19,17 +20,25 @@ export const metadata = pageMetadata({
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
 export default async function HubPage() {
-  const [roadmap, issues, board, releases, contributors, people] = await Promise.all([
+  const [roadmap, issues, board, releases, contributors, people, host] = await Promise.all([
     getRoadmap(),
     getHubIssues(),
     getBoard(),
     getReleases(),
     getContributors(),
     getOrgChart(),
+    getCodeHost(),
   ]);
   const live = new Map((issues ?? []).map((i) => [i.n, i]));
+  // GitHub links an issue number to its pull request by itself; GitLab doesn't, so ask it which GitHub-era numbers the
+  // live list doesn't know are merge requests (code-host.ts LAST_GITHUB_HASH_NUMBER).
+  const cited = roadmap ? journalFrom(releases ?? [], issues ?? [], roadmap).flatMap((e) => e.changes.flatMap((c) => c.refs.filter(needsLookup).map((r) => r.n))) : [];
+  const numbers = roadmap ? [...new Set([...hubNumbers(roadmap), ...cited])].sort((a, b) => a - b) : [];
+  const unknown = host === "gitlab" ? numbers.filter((n) => !live.has(n)) : [];
+  const lookup = unknown.length ? await getGitLabMergeRequests(unknown) : { mrs: [], checked: [] };
+  const prs = kindsOf(unknown, lookup, prsOf(issues ?? []));
   const areas = roadmap ? roadmap.areas.filter((a) => roadmap.items.some((i) => i.area === a.id)) : [];
-  const journal = roadmap ? journalFrom(releases ?? [], issues ?? [], roadmap) : [];
+  const journal = roadmap ? journalFrom(releases ?? [], issues ?? [], roadmap, host, prs) : [];
 
   const anchors: Record<string, string> = { "hub-contributors": "contribute", report: "contribute" };
   for (const t of people ?? []) anchors[`people-${t.key}`] = "people";
@@ -71,18 +80,18 @@ export default async function HubPage() {
 
       {roadmap ? (
         <HubShell areas={areas} anchors={anchors} items={searchable}>
-          <OverviewPanel roadmap={roadmap} live={live} />
-          <RoadmapPanel roadmap={roadmap} live={live} liveKnown={issues !== null} />
-          <BoardPanel columns={board} roadmap={roadmap} />
-          <JournalPanel entries={journal} roadmap={roadmap} />
-          <ContributePanel roadmap={roadmap} contributors={contributors} live={live} version={version} />
+          <OverviewPanel roadmap={roadmap} live={live} host={host} />
+          <RoadmapPanel roadmap={roadmap} live={live} prs={prs} liveKnown={issues !== null} host={host} />
+          <BoardPanel columns={board} roadmap={roadmap} host={host} />
+          <JournalPanel entries={journal} roadmap={roadmap} prs={prs} host={host} />
+          <ContributePanel roadmap={roadmap} contributors={contributors} live={live} prs={prs} version={version} host={host} />
           <PeoplePanel tiers={people} />
         </HubShell>
       ) : (
         <div className="mx-auto w-full max-w-6xl px-6 pb-24 lg:px-10">
           <p className="max-w-xl text-[15px] leading-relaxed text-white/60">
             The roadmap couldn&apos;t be loaded from GitHub just now. It&apos;s in the repository as{" "}
-            <a href={`https://github.com/${REPO}/blob/main/ROADMAP.md`} className="text-[#a98fff] underline underline-offset-4">
+            <a href={codeUrl(fileUrl("ROADMAP.md"), host)} className="text-[#a98fff] underline underline-offset-4">
               ROADMAP.md
             </a>
             .

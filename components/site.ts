@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { getMessages, OG_LOCALE, type Locale } from "@/components/i18n";
-import { DISCORD_URL, GITHUB_URL, SPONSOR_URL } from "@/components/links";
+import { GITHUB_ORG, GITLAB_ORG, REPO_URL } from "@/components/code-host";
+import { DISCORD_URL, SPONSOR_URL } from "@/components/links";
 import en from "@/messages/en.json";
 
 export const SITE_URL = (process.env.SITE_URL || "https://playhorizon.dev").replace(/\/+$/, "");
@@ -23,7 +24,8 @@ export const KEYWORDS = [
 ];
 export const OPERATING_SYSTEMS = "Windows x64 or ARM64, macOS 12 or later on Apple Silicon or Intel, Linux x86-64";
 export const AUTHOR = { "@type": "Organization", name: "Horizon Team", url: SITE_URL } as const;
-export const SAME_AS = [GITHUB_URL, "https://github.com/horizon-rust", DISCORD_URL, SPONSOR_URL];
+// Who Horizon is, for search engines: both code hosts, whichever the links use (code-host.ts).
+export const SAME_AS = [REPO_URL, GITHUB_ORG, GITLAB_ORG, DISCORD_URL, SPONSOR_URL];
 
 export const absolute = (path: string) => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 

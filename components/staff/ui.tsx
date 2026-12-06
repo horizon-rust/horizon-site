@@ -1,7 +1,12 @@
 "use client";
 
-import { Component, useRef, type KeyboardEvent, type ReactNode } from "react";
-import { safeLink } from "@/components/staff/api";
+import { Component, createContext, use, useCallback, useRef, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { needsLookup, NO_KINDS, type CodeHost } from "@/components/code-host";
+import { linkRef, safeLink } from "@/components/staff/api";
+import { refKinds } from "@/components/staff/ref-kinds";
+
+// Where links into Horizon's repositories go (code-host.ts): StaffApp provides it from the server's choice.
+export const CodeHostContext = createContext<CodeHost>("github");
 
 export const FIELD =
   "w-full rounded-lg bg-white/[0.06] px-3.5 text-[15px] text-white placeholder:text-white/35 outline-none transition-colors focus:bg-white/[0.09] focus-visible:ring-2 focus-visible:ring-[#a98fff]";
@@ -27,7 +32,16 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 }
 
 export function LinkText({ link }: { link?: string | null }) {
-  const safe = safeLink(link);
+  const host = use(CodeHostContext);
+  const ref = linkRef(link);
+  // A GitHub-era #n (or GitHub's issue URL) on GitLab is an issue or a merge request: GitLab says which (ref-kinds.ts); until then it is text.
+  const asked = host === "gitlab" && ref && needsLookup(ref) ? ref.n : null;
+  const kinds = useSyncExternalStore(
+    refKinds.subscribe,
+    useCallback(() => (asked === null ? NO_KINDS : refKinds.get(asked)), [asked]),
+    () => undefined,
+  );
+  const safe = safeLink(link, host, asked === null ? NO_KINDS : (kinds ?? { mrs: new Set(), unresolved: new Set([asked]) }));
   if (!safe) return null;
   return safe.href ? (
     <a href={safe.href} rel="noreferrer" className={LINK}>

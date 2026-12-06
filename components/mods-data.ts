@@ -1,4 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { codeHostName, gitlabFolderFiles, TREE_PAGES, type CodeHost } from "@/components/code-host";
+import { getCodeHost } from "@/components/github-releases";
 import { githubFetch } from "@/components/github-api";
 import { rawMainUrl, TAGS } from "@/components/github-fresh";
 import { loadModsFeed, modsMirrorInit, registryEntry, type ModsFeed } from "@/components/mods-feed";
@@ -102,11 +104,15 @@ export async function getSubmissions(login: string): Promise<Submission[] | null
 }
 
 export async function getModPolicy(): Promise<string | null> {
+  return modPolicyFrom(await getCodeHost());
+}
+
+async function modPolicyFrom(host: CodeHost): Promise<string | null> {
   "use cache";
   cacheTag(TAGS.mods);
   try {
-    const res = await fetch(await rawMainUrl("horizon-rust/horizon-mods", "MOD-POLICY.md"), { signal: AbortSignal.timeout(15_000) });
-    if (!res.ok) throw new Error(`GitHub responded ${res.status} ${res.statusText}`);
+    const res = await fetch(await rawMainUrl("horizon-rust/horizon-mods", "MOD-POLICY.md", host), { signal: AbortSignal.timeout(15_000) });
+    if (!res.ok) throw new Error(`${codeHostName(host)} responded ${res.status} ${res.statusText}`);
     const text = await res.text();
     cacheLife({ stale: 900, revalidate: 3600, expire: 86400 });
     return text;
@@ -114,5 +120,26 @@ export async function getModPolicy(): Promise<string | null> {
     console.error("Couldn't load the mod policy:", error);
     cacheLife("minutes");
     return null;
+  }
+}
+
+// The registry entries (mods/<id>.toml) on GitLab's horizon-mods main: a mod page links its entry and report form on
+// GitLab only when its entry is there. Empty when GitLab doesn't answer or the listing is cut short (TREE_PAGES), which
+// leaves those links out.
+export async function getGitLabModEntries(): Promise<string[]> {
+  "use cache";
+  cacheTag(TAGS.mods);
+  try {
+    const { names, complete } = await gitlabFolderFiles("horizon-mods", "mods");
+    cacheLife({ stale: 900, revalidate: 3600, expire: 86400 });
+    if (!complete) {
+      console.error(`GitLab's registry listing has more than ${TREE_PAGES} pages; mod pages leave out their entry links`);
+      return [];
+    }
+    return names.filter((n) => n.endsWith(".toml")).map((n) => n.slice(0, -5));
+  } catch (error) {
+    console.error("Couldn't list GitLab's registry entries:", error);
+    cacheLife("minutes");
+    return [];
   }
 }

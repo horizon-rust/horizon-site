@@ -3,7 +3,8 @@ import { cacheLife } from "next/cache";
 import { readContributorsFile, type ContributorsFile } from "@/components/contributors-data";
 import { format, getMessages, NUMBER_LOCALE, rich, type Locale } from "@/components/i18n";
 import { ClaudeIcon, ExternalLinkIcon } from "@/components/icons";
-import { GITHUB_URL } from "@/components/links";
+import { codeUrl, REPO_URL } from "@/components/code-host";
+import { getCodeHost } from "@/components/github-releases";
 import snapshot from "@/data/contributors-snapshot.json";
 
 const REPO = "horizon-rust/horizon";
@@ -63,7 +64,7 @@ export async function Contributors({ locale }: { locale: Locale }) {
   const t = home.contributors;
   const fmt = (n: number) => n.toLocaleString(NUMBER_LOCALE[locale]);
   const workOf = (c: Contributor) => format(t.work, { prs: fmt(c.prs), reviews: fmt(c.reviews) });
-  const contributors = await getContributors();
+  const [contributors, host] = await Promise.all([getContributors(), getCodeHost()]);
   const knownLogins = new Set(contributors.map((c) => c.login.toLowerCase()));
   const extraTeamCount = HORIZON_TEAM.filter((m) => !knownLogins.has(m.login.toLowerCase())).length;
   const featured = contributors.slice(0, FEATURED);
@@ -100,7 +101,7 @@ export async function Contributors({ locale }: { locale: Locale }) {
             </p>
           </div>
           <a
-            href={`${GITHUB_URL}/graphs/contributors`}
+            href={codeUrl(`${REPO_URL}/graphs/contributors`, host)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-medium text-[#a98fff] underline decoration-[#a98fff]/40 underline-offset-4 transition-colors hover:text-[#c4b5ff] hover:decoration-[#c4b5ff]"

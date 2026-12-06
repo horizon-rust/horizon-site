@@ -3,7 +3,10 @@
 // italic and links. Everything is escaped first, so its output never carries raw HTML.
 // Shared by build.mjs (Node) and main.js (browser).
 
-const REPO_BLOB = "https://github.com/horizon-rust/horizon/blob/main/";
+import { REPO_URL } from "../../components/code-host.ts";
+
+// A GitHub URL: the site passes rendered HTML through codeHtml (components/code-host.ts) for the host in use.
+const REPO_BLOB = `${REPO_URL}/blob/main/`;
 
 export function escape(text) {
   return String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

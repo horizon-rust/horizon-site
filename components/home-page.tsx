@@ -2,11 +2,12 @@ import { About } from "@/components/about";
 import { Community } from "@/components/community";
 import { Contributors } from "@/components/contributors";
 import { Gallery } from "@/components/gallery";
-import { getReleases } from "@/components/github-releases";
+import { GITLAB_ORG, REPO_URL } from "@/components/code-host";
+import { getCodeHost, getReleases } from "@/components/github-releases";
 import { Hero } from "@/components/hero";
 import { getMessages, type Locale } from "@/components/i18n";
 import { JsonLd } from "@/components/json-ld";
-import { DOWNLOAD_URL, GITHUB_URL } from "@/components/links";
+import { DOWNLOAD_URL } from "@/components/links";
 import { Parity } from "@/components/parity";
 import {
   absolute,
@@ -27,7 +28,7 @@ const SCREENSHOTS = ["/media/nether.webp", "/media/village-800.webp", "/media/ni
 // The home page in each language: app/(en)/page.tsx and app/es/page.tsx.
 export async function HomePage({ locale }: { locale: Locale }) {
   const { meta } = getMessages(locale);
-  const releases = await getReleases();
+  const [releases, host] = await Promise.all([getReleases(), getCodeHost()]);
   const game = releases?.find((r) => r.kind === "horizon");
 
   return (
@@ -74,7 +75,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
               license: "https://opensource.org/license/mit",
               author: AUTHOR,
               publisher: { "@id": ORGANIZATION_ID },
-              sameAs: [GITHUB_URL],
+              sameAs: [REPO_URL, `${GITLAB_ORG}/horizon`],
             },
           ],
         }}
@@ -82,10 +83,10 @@ export async function HomePage({ locale }: { locale: Locale }) {
       <Hero locale={locale} />
       <About locale={locale} />
       <Sponsor locale={locale} />
-      <Community locale={locale} />
+      <Community locale={locale} host={host} />
       <Gallery locale={locale} />
       <Contributors locale={locale} />
-      <Parity locale={locale} />
+      <Parity locale={locale} host={host} />
     </main>
   );
 }

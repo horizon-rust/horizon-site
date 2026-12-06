@@ -5,8 +5,7 @@
 // launcher's.
 import { markdown, inline, escape } from "./markdown.js";
 import { isLauncher, isNightly, launcherVersion, newestFirst } from "./versions.js";
-
-const REPO = "horizon-rust/horizon";
+import { REPO_URL } from "../../components/code-host.ts";
 
 export const channel = (r) => (isLauncher(r.tag_name) ? "Launcher" : "Game");
 const anchor = (r) => `release-${r.tag_name.replace(/[^\w.-]/g, "-")}`;
@@ -159,4 +158,4 @@ export function releasesPageHtml(list, { open = 3 } = {}) {
   return sorted.map((r, i) => releaseHtml(r, i < open)).join("\n");
 }
 
-export const releasesUrl = `https://github.com/${REPO}/releases`;
+export const releasesUrl = `${REPO_URL}/releases`;

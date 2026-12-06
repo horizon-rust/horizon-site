@@ -1,6 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { rawMainUrl, TAGS } from "@/components/github-fresh";
 import { githubFetch } from "@/components/github-api";
+import { codeHostName, type CodeHost } from "@/components/code-host";
+import { getCodeHost } from "@/components/github-releases";
 import { journalJson, slimIssue } from "@/vendor/horizon-site/hub.js";
 import { isGame } from "@/vendor/horizon-site/versions.js";
 
@@ -25,11 +27,15 @@ async function github(path: string) {
 }
 
 export async function roadmapText(): Promise<string | null> {
+  return roadmapTextFrom(await getCodeHost());
+}
+
+async function roadmapTextFrom(host: CodeHost): Promise<string | null> {
   "use cache";
   cacheTag(TAGS.main);
   try {
-    const res = await fetch(await rawMainUrl(REPO, "roadmap/roadmap.json"), { signal: AbortSignal.timeout(TIMEOUT) });
-    if (!res.ok) throw new Error(`roadmap.json: ${res.status} from GitHub`);
+    const res = await fetch(await rawMainUrl(REPO, "roadmap/roadmap.json", host), { signal: AbortSignal.timeout(TIMEOUT) });
+    if (!res.ok) throw new Error(`roadmap.json: ${res.status} from ${codeHostName(host)}`);
     const text = await res.text();
     JSON.parse(text);
     cacheLife(FEED_LIFE);

@@ -1,3 +1,5 @@
+import { codeUrl, GITLAB_ORG, lineHash, parseRef, refHref, REPO_URL, type CodeHost, type Ref, type RefKinds } from "../code-host.ts";
+
 export type Dashboard = "team" | "mod";
 export type Who = { name: string; user: string; dashboards: Dashboard[]; csrf: string };
 export type People = Record<string, string>;
@@ -166,12 +168,34 @@ export function left(ms: number, now = Date.now()) {
   return h < 48 ? `${h} h` : `${Math.round(h / 24)} days`;
 }
 
-export function safeLink(link?: string | null): { href?: string; label: string } | null {
+// A saved link that names one issue or pull request of horizon-rust/horizon: #n, !n, horizon-rust/horizon!n, or GitHub's
+// issue or pull request URL (GitHub's own reference: an issues/N URL may be a pull request, which GitHub redirects to).
+export function linkRef(link?: string | null): Ref | null {
+  const s = String(link || "").trim();
+  const url = /^https:\/\/github\.com\/horizon-rust\/horizon\/(issues|pull)\/(\d+)\/?(?:[?#][^\s"'<>]*)?$/.exec(s);
+  if (url) return Number(url[2]) > 0 ? { n: Number(url[2]), mr: url[1] === "pull", github: true } : null;
+  return parseRef(s);
+}
+
+// Links into Horizon's repositories go to the host in use (code-host.ts); the label keeps what was typed. A reference
+// (linkRef) comes back as `ref`, linked by `kinds` (ref-kinds.ts for a GitHub-era #n on GitLab); without `kinds` an
+// unresolved one has no href.
+export function safeLink(link?: string | null, host: CodeHost = "github", kinds?: RefKinds): { href?: string; label: string; ref?: Ref } | null {
   const s = String(link || "").trim();
   if (!s) return null;
-  if (/^#\d+$/.test(s)) return { href: `https://github.com/horizon-rust/horizon/issues/${s.slice(1)}`, label: s };
-  if (/^https:\/\/(github\.com|playhorizon\.dev)\/[^\s"'<>]*$/.test(s)) return { href: s, label: s.replace(/^https:\/\//, "") };
-  if (/^[A-Za-z0-9_./-]+$/.test(s) && !s.includes("..") && !s.startsWith("/")) return { href: `https://github.com/horizon-rust/horizon/blob/main/${s}`, label: s };
+  const ref = linkRef(s);
+  if (ref) {
+    // A GitHub URL opens as saved on GitHub. On GitLab it opens the item the lookup found, keeping its anchor (a
+    // comment, a line range as GitLab writes it) like codeUrl; GitHub's query strings have no GitLab meaning.
+    const github = /^https:\/\//.test(s);
+    if (github && host === "github") return { href: s, label: s.slice(8), ref };
+    const href = refHref(ref, host, kinds);
+    const hash = github ? lineHash(/#.*$/.exec(s)?.[0] ?? "") : "";
+    return { href: href ? href + hash : undefined, label: github ? s.slice(8) : s, ref };
+  }
+  if (/^https:\/\/(github\.com|playhorizon\.dev)\/[^\s"'<>]*$/.test(s)) return { href: codeUrl(s, host), label: s.replace(/^https:\/\//, "") };
+  if (s.startsWith(`${GITLAB_ORG}/`) && /^[^\s"'<>]*$/.test(s)) return { href: s, label: s.replace(/^https:\/\//, "") };
+  if (/^[A-Za-z0-9_./-]+$/.test(s) && !s.includes("..") && !s.startsWith("/")) return { href: codeUrl(`${REPO_URL}/blob/main/${s}`, host), label: s };
   return { label: s };
 }
 

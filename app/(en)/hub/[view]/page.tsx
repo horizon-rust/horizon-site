@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getCodeHost } from "@/components/github-releases";
 import { StaffApp } from "@/components/staff/staff-app";
 
 // The staff's pages inside the hub: /hub/team, /hub/mod, /hub/sign-in, /hub/setup (the link Kira DMs), /hub/staff-help.
@@ -19,5 +20,5 @@ export function generateStaticParams() {
 export default async function StaffPage({ params }: { params: Promise<{ view: string }> }) {
   const { view } = await params;
   if (!STAFF_VIEWS.includes(view)) notFound();
-  return <StaffApp view={view} />;
+  return <StaffApp view={view} host={await getCodeHost()} />;
 }

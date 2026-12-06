@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { codeHtml, codeUrl, type CodeHost } from "@/components/code-host";
 import { markdown } from "@/components/docs-markdown";
 import { DocsProse } from "@/components/docs-page-tools";
 import { ShieldIcon } from "@/components/icons";
@@ -11,7 +12,8 @@ import { ModDownload } from "@/components/mod-download";
 import { ModEditLink } from "@/components/mod-edit-link";
 import { ModGallery } from "@/components/mod-gallery";
 import { ModRating } from "@/components/mod-rating";
-import { getMod, getModRatings, getMods, getModsFeed } from "@/components/mods-data";
+import { getCodeHost } from "@/components/github-releases";
+import { getGitLabModEntries, getMod, getModRatings, getMods, getModsFeed } from "@/components/mods-data";
 import { isOfficialIn } from "@/components/mods-feed";
 import { ModsMirrorNotice } from "@/components/mods-page";
 import {
@@ -226,7 +228,8 @@ function FileFacts({ p }: { p: ModProject }) {
   );
 }
 
-function Publisher({ p }: { p: ModProject }) {
+// Owners are GitHub accounts; the horizon-rust organisation itself goes to the host in use (code-host.ts).
+function Publisher({ p, host }: { p: ModProject; host: CodeHost }) {
   const people = owners(p);
   return (
     <div className="rounded-2xl bg-[#18112c] p-5 sm:p-6">
@@ -237,7 +240,7 @@ function Publisher({ p }: { p: ModProject }) {
             <dt className="text-white/45">Published by</dt>
             <dd className="mt-1.5 flex flex-wrap gap-x-3 gap-y-2">
               {people.map((o) => (
-                <a key={o} href={`https://github.com/${o}`} className="inline-flex items-center gap-2 font-medium text-white/85 transition-colors hover:text-white">
+                <a key={o} href={codeUrl(`https://github.com/${o}`, host)} className="inline-flex items-center gap-2 font-medium text-white/85 transition-colors hover:text-white">
                   <Image src={`https://avatars.githubusercontent.com/${o}?s=48`} alt="" width={24} height={24} unoptimized className="size-6 rounded-[6px]" />@{o}
                 </a>
               ))}
@@ -265,13 +268,14 @@ function Publisher({ p }: { p: ModProject }) {
   );
 }
 
-// On the mirror's copy, the registry's GitHub pages don't answer either: its entry and the report form are left out
-// (and a source in the registry's organization, by mirrorProjects).
-function Links({ p, mirror }: { p: ModProject; mirror: boolean }) {
+// The registry's entry and report form: on GitHub unless the list is the mirror's copy (GitHub's pages don't answer
+// then), on GitLab when the entry is on its main (`entry`). A source in the registry's organization is left out of the
+// mirror's copy by mirrorProjects.
+function Links({ p, entry, host }: { p: ModProject; entry: boolean; host: CodeHost }) {
   const links = [
-    https(p.source) && { href: https(p.source), label: "Source code" },
-    !mirror && { href: `${REGISTRY}/blob/main/mods/${p.id}.toml`, label: "Its entry in the registry" },
-    !mirror && { href: `${REGISTRY}/issues/new?template=report.yml&title=${encodeURIComponent(p.id)}`, label: "Report it" },
+    https(p.source) && { href: codeUrl(https(p.source)!, host), label: "Source code" },
+    entry && { href: codeUrl(`${REGISTRY}/blob/main/mods/${p.id}.toml`, host), label: "Its entry in the registry" },
+    entry && { href: codeUrl(`${REGISTRY}/issues/new?template=report.yml&title=${encodeURIComponent(p.id)}`, host), label: "Report it" },
   ].filter((l): l is { href: string; label: string } => Boolean(l));
   return (
     <ul className="space-y-1 px-1 text-[14px]">
@@ -291,7 +295,8 @@ function Links({ p, mirror }: { p: ModProject; mirror: boolean }) {
 
 async function ModContent({ params }: Pick<PageProps<"/mods/[id]">, "params">) {
   const { id } = await params;
-  const [feed, ratings] = await Promise.all([getModsFeed(), getModRatings()]);
+  const [feed, ratings, host] = await Promise.all([getModsFeed(), getModRatings(), getCodeHost()]);
+  const gitlabEntries = host === "gitlab" ? await getGitLabModEntries() : [];
   const p = feed?.projects.find((x) => x.id === id);
   if (!p) notFound();
   // The mirror's copy is shown as plain text: its descriptions and changelogs aren't rendered as Markdown.
@@ -369,7 +374,7 @@ async function ModContent({ params }: Pick<PageProps<"/mods/[id]">, "params">) {
                 {mirror ? (
                   <p className="text-[16px] leading-relaxed whitespace-pre-line text-white/75">{p.description}</p>
                 ) : (
-                  <DocsProse html={markdown(p.description)} />
+                  <DocsProse html={codeHtml(markdown(p.description), host)} />
                 )}
               </div>
             )}
@@ -445,7 +450,7 @@ async function ModContent({ params }: Pick<PageProps<"/mods/[id]">, "params">) {
                     )}
                     {x.changelog && (
                       <div className="mt-2 text-[15px]">
-                        {mirror ? <p className="whitespace-pre-line text-white/70">{x.changelog}</p> : <DocsProse html={markdown(x.changelog)} />}
+                        {mirror ? <p className="whitespace-pre-line text-white/70">{x.changelog}</p> : <DocsProse html={codeHtml(markdown(x.changelog), host)} />}
                       </div>
                     )}
                   </li>
@@ -466,9 +471,9 @@ async function ModContent({ params }: Pick<PageProps<"/mods/[id]">, "params">) {
               byHand={byHand(p.kind)}
             />
             <FileFacts p={p} />
-            <Publisher p={p} />
+            <Publisher p={p} host={host} />
             <ModRating id={p.id} owners={owners(p)} />
-            <Links p={p} mirror={mirror} />
+            <Links p={p} entry={host === "github" ? !mirror : gitlabEntries.includes(p.id)} host={host} />
           </aside>
         </div>
       </section>

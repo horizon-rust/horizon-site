@@ -1,5 +1,4 @@
 export const DOWNLOAD_URL = "/docs/install";
-export const GITHUB_URL = "https://github.com/horizon-rust/horizon";
 export const WINDOWS_URL = "/docs/install#download-the-launcher";
 export const LINUX_URL = "/docs/install#download-the-launcher";
 export const CONTRIBUTORS_URL = "#contributors";

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { use, useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { codeHostName, codeUrl } from "@/components/code-host";
 import { Applications } from "@/components/staff/applications";
 import { APPLICATIONS_ON } from "@/components/staff/flags";
 import {
@@ -28,6 +29,7 @@ import {
   AREA,
   BADGE,
   CARD,
+  CodeHostContext,
   Empty,
   Field,
   GHOST_SM,
@@ -207,7 +209,10 @@ function KanbanCard({ c, ctx }: { c: Card; ctx: Ctx }) {
 }
 
 function WorkBoardCard({ k }: { k: WorkCard }) {
-  const href = safeGithubUrl(k.url);
+  // Kira's cards carry GitHub's own issue or pull request URL; it opens on the host in use (code-host.ts).
+  const host = use(CodeHostContext);
+  const url = safeGithubUrl(k.url);
+  const href = url && codeUrl(url, host);
   const inner = (
     <>
       <span className="block text-[14px] text-white/85">{k.title}</span>
@@ -390,7 +395,9 @@ function TeamItemCard({ it, ctx }: { it: TeamItem; ctx: Ctx }) {
       setStatus((err as Error).message);
     }
   };
-  const edit = safeGithubUrl(snippet?.edit);
+  const host = use(CodeHostContext);
+  const github = safeGithubUrl(snippet?.edit);
+  const edit = github && codeUrl(github, host);
   return (
     <article id={`item-${it.id}`} className={CARD}>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/50">
@@ -447,7 +454,7 @@ function TeamItemCard({ it, ctx }: { it: TeamItem; ctx: Ctx }) {
             </button>
             {edit && (
               <a href={edit} rel="noreferrer" className={GHOST_SM}>
-                Edit roadmap.toml on GitHub
+                Edit roadmap.toml on {codeHostName(host)}
               </a>
             )}
           </p>

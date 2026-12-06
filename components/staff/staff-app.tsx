@@ -8,7 +8,8 @@ import { ApiError, api, rememberStaff, setCsrf, type Dashboard, type Who } from 
 import { APPLICATIONS_ON } from "@/components/staff/flags";
 import { ModDashboard } from "@/components/staff/mod";
 import { TeamDashboard } from "@/components/staff/team";
-import { CARD, Field, GHOST_SM, INPUT, LINK, PRIMARY, SECONDARY_SM, Status } from "@/components/staff/ui";
+import type { CodeHost } from "@/components/code-host";
+import { CARD, CodeHostContext, Field, GHOST_SM, INPUT, LINK, PRIMARY, SECONDARY_SM, Status } from "@/components/staff/ui";
 
 const NAMES = STAFF_TABS;
 const TITLES: Record<string, [string, string]> = {
@@ -332,7 +333,7 @@ function Signed({ view, who, onSignedOut }: { view: Dashboard; who: Who; onSigne
   );
 }
 
-export function StaffApp({ view }: { view: string }) {
+export function StaffApp({ view, host }: { view: string; host: CodeHost }) {
   const router = useRouter();
   const [who, setWho] = useState<Who | null | undefined>(undefined);
   const [message, setMessage] = useState("");
@@ -394,12 +395,14 @@ export function StaffApp({ view }: { view: string }) {
   else body = <Signed view={view} who={who} onSignedOut={signOut} />;
 
   return (
-    <main>
-      <div className="mx-auto w-full max-w-6xl px-6 pt-32 pb-8 sm:pt-36 lg:px-10">
-        <Header view={view} message={message} />
-      </div>
-      <HubStaffBar dashboards={who ? who.dashboards : hinted} current={view} />
-      <div className="mx-auto w-full max-w-6xl px-6 pt-10 pb-24 lg:px-10">{body}</div>
-    </main>
+    <CodeHostContext value={host}>
+      <main>
+        <div className="mx-auto w-full max-w-6xl px-6 pt-32 pb-8 sm:pt-36 lg:px-10">
+          <Header view={view} message={message} />
+        </div>
+        <HubStaffBar dashboards={who ? who.dashboards : hinted} current={view} />
+        <div className="mx-auto w-full max-w-6xl px-6 pt-10 pb-24 lg:px-10">{body}</div>
+      </main>
+    </CodeHostContext>
   );
 }

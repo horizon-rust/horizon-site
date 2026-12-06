@@ -21,6 +21,14 @@ export type Release = {
 export type ReleaseSource = "github" | "mirror" | "github-degraded";
 export type ReleaseFeed = { source: ReleaseSource; releases: Release[] };
 
+// Where /download and /releases send visitors for release files: GitHub's release pages while the feed reads GitHub,
+// the site's own /releases list while it reads the mirror, only the release notes on /releases while GitHub lists
+// releases whose files don't download and the mirror is down (github-degraded: /releases shows no files then), and the
+// community when there is no feed at all: then /download and /releases would only point at each other.
+export type ReleasePages = "github" | "site" | "notes" | "none";
+export const releasePagesOf = (feed: Pick<ReleaseFeed, "source"> | null | undefined): ReleasePages =>
+  !feed ? "none" : feed.source === "github" ? "github" : feed.source === "mirror" ? "site" : "notes";
+
 export type DesktopOs = "windows" | "macos" | "linux";
 // A system's own launcher build: the OS, or an OS on its other processor (Intel Macs, Windows on ARM).
 export type LauncherTarget = DesktopOs | "macos-x64" | "windows-arm64";
