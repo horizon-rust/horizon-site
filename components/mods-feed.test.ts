@@ -127,6 +127,36 @@ test("only the registry's exact link forms are mapped; anything else is dropped,
   assert.equal(mirrorFile({ name: "a b.zip", url: `${FILES}t%40x/a%20b.zip` }, MIRROR.releases), `${MIRROR.releases}t%40x/a%20b.zip`);
 });
 
+test("both catalogues suppress the revoked rftoolsstorage hash and offer the older version", async () => {
+  const hash = "48a860378bfafddcf78e4e5d6fcc2eb055de475bfd91713aa0bcfe4600546776";
+  const storage = project("rftoolsstorage");
+  storage.versions = [
+    { version: "0.2.5", game: "26.3", file: { name: "rftoolsstorage.hmod", url: `${FILES}rftoolsstorage-0.2.5/rftoolsstorage.hmod`, size: 10, sha256: hash } },
+    { version: "0.2.1", game: "26.3", file: { name: "rftoolsstorage.hmod", url: `${FILES}rftoolsstorage-0.2.1/rftoolsstorage.hmod`, size: 9, sha256: "32f0505ef59a5eb1aa476578430a024bb02e9913edca853cf342bd5d9320a0f6" } },
+  ];
+  const other = project("same_bytes");
+  other.versions[0].file.sha256 = hash;
+  const index = {
+    ...INDEX,
+    projects: [storage, project("galaxy_sky"), other],
+    revoked: [{ id: "rftoolsstorage", sha256: hash.toUpperCase() }, { id: "galaxy_sky" }],
+  };
+
+  for (const [source, github, downloadBase] of [
+    ["github", json(index), FILES],
+    ["mirror", status(404), MIRROR.releases],
+  ] as const) {
+    const feed = await loadModsFeed({ ...base, github, mirror: json(index) });
+    assert.equal(feed?.source, source);
+    assert.deepEqual(feed.projects.map((p) => p.id), ["rftoolsstorage", "same_bytes"]);
+    assert.deepEqual(feed.projects[0].versions.map((v) => v.version), ["0.2.1"]);
+    assert.equal(feed.projects[0].versions[0].file.url, `${downloadBase}rftoolsstorage-0.2.1/rftoolsstorage.hmod`);
+    assert.deepEqual(registryEntry(feed, "rftoolsstorage")?.versions.map((v) => v.version), ["0.2.1"]);
+    assert.equal(feed.projects[1].versions.length, 2);
+    assert.equal(registryEntry(feed, "galaxy_sky"), null);
+  }
+});
+
 test("a malformed project or version on the mirror loses its links or is dropped, never the whole list", async () => {
   const broken = { ...project("broken"), screenshots: "nope", versions: [{ version: "1", file: { name: "x.zip" } }, null] };
   const feed = await loadModsFeed({ ...base, github: status(404), mirror: json({ ...INDEX, projects: [broken, project("galaxy_sky")] }) });

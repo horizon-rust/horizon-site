@@ -17,9 +17,9 @@ export const MODS_INDEX_MAX_BYTES = 4 << 20;
 
 export function readIndex(index: unknown): ModProject[] | null {
   if (!index || typeof index !== "object") return null;
-  const { schema, projects } = index as { schema?: number; projects?: unknown };
+  const { schema, projects, revoked } = index as { schema?: number; projects?: unknown; revoked?: unknown };
   if (typeof schema !== "number" || schema > SCHEMA || !Array.isArray(projects)) return null;
-  return projects.filter(
+  const listed = projects.filter(
     (p): p is ModProject =>
       p &&
       typeof p === "object" &&
@@ -31,6 +31,28 @@ export function readIndex(index: unknown): ModProject[] | null {
       p.versions.length > 0 &&
       typeof p.versions[0]?.file?.name === "string",
   );
+  if (!Array.isArray(revoked) || revoked.length === 0) return listed;
+
+  // The registry can retain a taken-down version in a project's history.
+  const takenDown = new Map<string, Set<string | null>>();
+  for (const entry of revoked) {
+    if (!entry || typeof entry !== "object" || typeof entry.id !== "string") continue;
+    const hash = entry.sha256;
+    if (hash != null && (typeof hash !== "string" || !/^[a-f0-9]{64}$/i.test(hash))) continue;
+    const hashes = takenDown.get(entry.id) ?? new Set<string | null>();
+    hashes.add(hash?.toLowerCase() ?? null);
+    takenDown.set(entry.id, hashes);
+  }
+  return listed.flatMap((project) => {
+    const hashes = takenDown.get(project.id);
+    if (!hashes) return [project];
+    if (hashes.has(null)) return [];
+    const versions = project.versions.filter((version) => {
+      const hash = version?.file?.sha256;
+      return typeof hash !== "string" || !hashes.has(hash.toLowerCase());
+    });
+    return versions.length ? [{ ...project, versions }] : [];
+  });
 }
 
 // The decoded path segments of `url` under `prefix`, or null. The text as written is checked before any URL parser
