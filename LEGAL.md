@@ -92,6 +92,6 @@ owner chose for their GitHub account. Bots are left out.
 ## Performance viewer
 
 The code under `app/perf/`, `app/api/perf/` and `lib/perf/`, the WebAssembly reader and the Horizon icon under
-`public/perf/` are Horizon's own MIT code and artwork from [horizon-rust/horizon](https://gitlab.com/horizon-rust/horizon).
+`public/perf/` are Horizon's own MIT code and artwork from [horizon-rust/horizon](https://github.com/horizon-rust/horizon).
 The reader's source revision is recorded in `vendor/perf/manifest.json`. The Geist and Geist Mono fonts in
 `public/perf/fonts/` keep their SIL Open Font License, in `OFL-Geist.txt` beside them.

@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { TAGS } from "@/components/github-fresh";
 import { githubFetch } from "@/components/github-api";
-import { codeHostFromProbe, codeHostOf, REPO_URL, type CodeHost } from "@/components/code-host";
+import { REPO_URL, type CodeHost } from "@/components/code-host";
 import { downloadBuild, launchersInit, loadReleaseFeed, mirrorInit, probeInit, RELEASE_LIMIT, type LauncherBuild, type Release, type ReleaseFeed } from "@/components/release-feed";
 
 const REPO = "horizon-rust/horizon";
@@ -44,28 +44,10 @@ export async function getReleaseFeed(): Promise<ReleaseFeed | null> {
   return feed;
 }
 
-// Where links to Horizon's repositories go (code-host.ts): GitHub while github.com shows Horizon's repository, GitLab
-// while GitHub hides it. One HEAD of the repository page (not GitHub's API, so it costs none of its unauthenticated
-// budget) every ten minutes, so the links switch back within minutes of GitHub showing Horizon again. With no answer
-// the release feed decides, and the answer is kept only briefly.
+// Where links to Horizon's repositories go: GitHub, Horizon's home again since 2026-12-10 (GitLab now only mirrors
+// main). The pages still take a host, so codeUrl's GitLab rewrite stays at hand should GitHub hide the organisation again.
 export async function getCodeHost(): Promise<CodeHost> {
-  "use cache";
-  cacheTag(TAGS.main);
-  let status: number | null = null;
-  try {
-    const res = await fetch(REPO_URL, { method: "HEAD", redirect: "manual", headers: { "User-Agent": "playhorizon.dev" }, signal: AbortSignal.timeout(10_000) });
-    status = res.status;
-  } catch (error) {
-    console.error(`Couldn't reach ${REPO_URL}:`, error);
-  }
-  const host = codeHostFromProbe(status);
-  if (host) {
-    cacheLife({ stale: 300, revalidate: 600, expire: 86400 });
-    return host;
-  }
-  if (status !== null) console.error(`${REPO_URL} answered ${status}; the release feed decides the code host`);
-  cacheLife("minutes");
-  return codeHostOf((await getReleaseFeed())?.source);
+  return "github";
 }
 
 export async function getReleases(): Promise<Release[] | null> {

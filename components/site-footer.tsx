@@ -39,10 +39,10 @@ function Heading({ children }: { children: ReactNode }) {
 }
 
 // Without `host` (site-shell.tsx's fallback, before the release feed is known) the repository link is left out; the
-// licence links, the LGPL's source offer, go to GitLab then, which serves the code either way.
+// licence links, the LGPL's source offer, still go to GitHub.
 export function SiteFooter({ locale, host }: { locale: Locale; host?: CodeHost }) {
   const { common, footer: t } = getMessages(locale);
-  const repo = (path = "") => codeUrl(`${REPO_URL}${path}`, host ?? "gitlab");
+  const repo = (path = "") => codeUrl(`${REPO_URL}${path}`, host ?? "github");
   const out = (href: string) =>
     function OutLink(chunks: string) {
       return (

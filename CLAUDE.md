@@ -1,7 +1,7 @@
 # horizon-site: playhorizon.dev
 
 The website of Horizon (Minecraft: Java Edition 26.3 rewritten in Rust). The game, the launcher and their developer
-docs are in [horizon-rust/horizon](https://gitlab.com/horizon-rust/horizon), called "the game's repository" below.
+docs are in [horizon-rust/horizon](https://github.com/horizon-rust/horizon), called "the game's repository" below.
 [README.md](README.md) has the layout, the data sources, Kira's feeds and the environment; this page is the short map
 for agents.
 

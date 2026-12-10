@@ -77,7 +77,6 @@ export async function Hero({ locale }: { locale: Locale }) {
               <DownloadIcon className="size-[18px]" />
               {t.download}
             </LauncherLink>
-            {/* On GitLab while GitHub hides Horizon (code-host.ts). */}
             <a
               href={codeUrl(REPO_URL, host)}
               className="inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] bg-white/[0.08] px-5 text-[15px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/[0.14]"

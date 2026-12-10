@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  codeHostFromProbe,
   codeHostName,
-  codeHostOf,
   codeHtml,
   codeUrl,
   gitlabFolderFiles,
@@ -30,21 +28,9 @@ import { createRefKinds } from "./staff/ref-kinds.ts";
 const GH = "https://github.com/horizon-rust";
 const GL = "https://gitlab.com/horizon-rust";
 
-test("GitLab is used unless the release feed reads GitHub", () => {
-  assert.equal(codeHostOf("github"), "github");
-  assert.equal(codeHostOf("mirror"), "gitlab");
-  assert.equal(codeHostOf("github-degraded"), "gitlab");
-  assert.equal(codeHostOf(null), "gitlab");
-  assert.equal(codeHostOf(undefined), "gitlab");
+test("host names", () => {
   assert.equal(codeHostName("github"), "GitHub");
   assert.equal(codeHostName("gitlab"), "GitLab");
-});
-
-test("the repository probe: GitHub's page means GitHub, its 404 GitLab, anything else no answer", () => {
-  assert.equal(codeHostFromProbe(200), "github");
-  assert.equal(codeHostFromProbe(301), "github");
-  assert.equal(codeHostFromProbe(404), "gitlab");
-  for (const status of [null, 403, 429, 500, 503]) assert.equal(codeHostFromProbe(status), null);
 });
 
 test("while GitHub shows Horizon, links stay on GitHub", () => {

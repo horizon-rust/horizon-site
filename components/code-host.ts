@@ -1,8 +1,7 @@
-// Where links to Horizon's repositories point. The site writes them as GitHub URLs; codeUrl rewrites them for the host
-// in use. While GitHub hides the horizon-rust organisation (every repository answers 404), the same repositories are
-// public on GitLab, so links go there. Kept free of Next's APIs and of "@/" imports, so `npm test` and client
-// components can use it; getCodeHost (github-releases.ts) is the server's live choice.
-import type { ReleaseSource } from "./release-feed.ts";
+// Where links to Horizon's repositories point. The site writes them as GitHub URLs, and GitHub is where they go
+// (getCodeHost, github-releases.ts). codeUrl can still rewrite them for GitLab, which mirrors the repositories, should
+// GitHub hide the horizon-rust organisation again. Kept free of Next's APIs and of "@/" imports, so `npm test` and
+// client components can use it.
 
 export type CodeHost = "github" | "gitlab";
 
@@ -10,17 +9,6 @@ export const GITHUB_ORG = "https://github.com/horizon-rust";
 export const GITLAB_ORG = "https://gitlab.com/horizon-rust";
 export const REPO_URL = `${GITHUB_ORG}/horizon`;
 export const MODS_REPO_URL = `${GITHUB_ORG}/horizon-mods`;
-
-// The release feed's view of GitHub: it uses GitHub only when a release file downloads without a token
-// (release-feed.ts). Any other answer (the mirror, GitHub's list without working files, nothing at all) means GitHub
-// may hide Horizon. getCodeHost falls back to it when the repository probe gets no answer.
-export const codeHostOf = (source: ReleaseSource | null | undefined): CodeHost => (source === "github" ? "github" : "gitlab");
-
-// The code host from a HEAD of github.com/horizon-rust/horizon (getCodeHost): GitHub serves the page (or redirects
-// it) while it shows Horizon and answers 404 while it hides the organisation. Anything else (a rate limit, an error,
-// no answer) tells nothing: null.
-export const codeHostFromProbe = (status: number | null): CodeHost | null =>
-  status === null ? null : status >= 200 && status < 400 ? "github" : status === 404 ? "gitlab" : null;
 
 export const codeHostName = (host: CodeHost) => (host === "github" ? "GitHub" : "GitLab");
 

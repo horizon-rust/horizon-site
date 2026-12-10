@@ -1,7 +1,7 @@
 # Horizon's website
 
 Live at **https://playhorizon.dev**. The game, the launcher and their developer docs are in
-[horizon-rust/horizon](https://gitlab.com/horizon-rust/horizon); this repository is only the site.
+[horizon-rust/horizon](https://github.com/horizon-rust/horizon); this repository is only the site.
 
 The site is a Next.js 16 app (App Router with Cache Components, React 19, Tailwind CSS 4), designed and developed by
 Anthony S of [DezerX](https://dezerx.com).
@@ -11,7 +11,7 @@ Anthony S of [DezerX](https://dezerx.com).
 You need Node 22 or newer.
 
 ```sh
-git clone https://gitlab.com/horizon-rust/horizon-site && cd horizon-site
+git clone https://github.com/horizon-rust/horizon-site && cd horizon-site
 npm ci
 npm run dev                      # http://localhost:3000
 npm run build && npm start       # the production build, as the host runs it
