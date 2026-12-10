@@ -315,7 +315,11 @@ export async function firstOk(urls: readonly string[], read: (url: string) => Pr
   for (const url of urls) {
     try {
       const res = await read(url);
-      if (res.ok) return res;
+      if (res.ok) {
+        void answer?.body?.cancel();
+        return res;
+      }
+      void answer?.body?.cancel();
       answer = res;
     } catch (error) {
       failure = error;
@@ -324,3 +328,7 @@ export async function firstOk(urls: readonly string[], read: (url: string) => Pr
   if (answer) return answer;
   throw failure;
 }
+
+// The code host whose raw file `res` is: GitLab for gitlab.com, else GitHub. A main-branch file read through firstOk
+// may come from GitLab's mirror while the site's host is GitHub; its loader then keeps it only briefly.
+export const answeredBy = (res: Response): CodeHost => (/^https:\/\/gitlab\.com\//.test(res.url) ? "gitlab" : "github");

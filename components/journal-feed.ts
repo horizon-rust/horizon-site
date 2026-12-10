@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { fetchMainFile, TAGS } from "@/components/github-fresh";
 import { githubFetch } from "@/components/github-api";
-import { codeHostName, type CodeHost } from "@/components/code-host";
+import { answeredBy, codeHostName, type CodeHost } from "@/components/code-host";
 import { getCodeHost } from "@/components/github-releases";
 import { journalJson, slimIssue } from "@/vendor/horizon-site/hub.js";
 import { isGame } from "@/vendor/horizon-site/versions.js";
@@ -47,10 +47,10 @@ async function roadmapTextFrom(host: CodeHost): Promise<string | null> {
   cacheTag(TAGS.main);
   try {
     const res = await fetchMainFile(REPO, "roadmap/roadmap.json", host, TIMEOUT);
-    if (!res.ok) throw new Error(`roadmap.json: ${res.status} from ${codeHostName(host)}`);
+    if (!res.ok) throw new Error(`roadmap.json: ${res.status} from ${codeHostName(answeredBy(res))}`);
     const text = await res.text();
     JSON.parse(text);
-    cacheLife(FEED_LIFE);
+    cacheLife(answeredBy(res) === host ? FEED_LIFE : FAILED_LIFE);
     return text;
   } catch (error) {
     console.error("Couldn't load the roadmap:", error);

@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { fetchMainFile, TAGS } from "@/components/github-fresh";
-import { codeHostName, gitlabMergeRequests, type CodeHost } from "@/components/code-host";
+import { answeredBy, codeHostName, gitlabMergeRequests, type CodeHost } from "@/components/code-host";
 import { getCodeHost } from "@/components/github-releases";
 import { githubFetch } from "@/components/github-api";
 import { boardFrom, REPO, slimIssue, type HubIssue, type Roadmap } from "@/components/hub-logic";
@@ -16,9 +16,9 @@ async function roadmapFrom(host: CodeHost): Promise<Roadmap | null> {
   cacheTag(TAGS.main);
   try {
     const res = await fetchMainFile(REPO, "roadmap/roadmap.json", host);
-    if (!res.ok) throw new Error(`${codeHostName(host)} responded ${res.status} ${res.statusText}`);
+    if (!res.ok) throw new Error(`${codeHostName(answeredBy(res))} responded ${res.status} ${res.statusText}`);
     const roadmap: Roadmap = await res.json();
-    cacheLife(FRESH);
+    cacheLife(answeredBy(res) === host ? FRESH : "minutes");
     return roadmap;
   } catch (error) {
     console.error(`Couldn't load the roadmap for ${REPO}:`, error);

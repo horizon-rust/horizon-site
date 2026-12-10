@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { codeHostName, gitlabFolderFiles, TREE_PAGES, type CodeHost } from "@/components/code-host";
+import { answeredBy, codeHostName, gitlabFolderFiles, TREE_PAGES, type CodeHost } from "@/components/code-host";
 import { getCodeHost } from "@/components/github-releases";
 import { githubFetch } from "@/components/github-api";
 import { fetchMainFile, TAGS } from "@/components/github-fresh";
@@ -112,9 +112,9 @@ async function modPolicyFrom(host: CodeHost): Promise<string | null> {
   cacheTag(TAGS.mods);
   try {
     const res = await fetchMainFile("horizon-rust/horizon-mods", "MOD-POLICY.md", host);
-    if (!res.ok) throw new Error(`${codeHostName(host)} responded ${res.status} ${res.statusText}`);
+    if (!res.ok) throw new Error(`${codeHostName(answeredBy(res))} responded ${res.status} ${res.statusText}`);
     const text = await res.text();
-    cacheLife({ stale: 900, revalidate: 3600, expire: 86400 });
+    cacheLife(answeredBy(res) === host ? { stale: 900, revalidate: 3600, expire: 86400 } : "minutes");
     return text;
   } catch (error) {
     console.error("Couldn't load the mod policy:", error);
