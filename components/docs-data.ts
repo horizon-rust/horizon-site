@@ -2,9 +2,9 @@ import { readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { cacheLife, cacheTag } from "next/cache";
-import { codeHostName, REPO_URL, type CodeHost } from "@/components/code-host";
+import { answeredBy, codeHostName, REPO_URL, type CodeHost } from "@/components/code-host";
 import { getCodeHost } from "@/components/github-releases";
-import { rawMainUrl, TAGS } from "@/components/github-fresh";
+import { fetchMainFile, TAGS } from "@/components/github-fresh";
 import { inline, markdown, plainText, type DocHeading } from "@/components/docs-markdown";
 
 const REPO = "horizon-rust/horizon";
@@ -63,10 +63,11 @@ function imageSize(src: string) {
   }
 }
 
+// The file's text, and whether it came from another host than `host` (GitLab's mirror while GitHub fails).
 async function repoFile(path: string, host: CodeHost) {
-  const res = await fetch(await rawMainUrl(REPO, path, host), { signal: AbortSignal.timeout(15000) });
-  if (!res.ok) throw new Error(`${path}: ${codeHostName(host)} responded ${res.status}`);
-  return res.text();
+  const res = await fetchMainFile(REPO, path, host);
+  if (!res.ok) throw new Error(`${path}: ${codeHostName(answeredBy(res))} responded ${res.status}`);
+  return { text: await res.text(), fallback: answeredBy(res) !== host };
 }
 
 function apiLinks(text: string, from: string, slugs: Set<string>) {
@@ -84,7 +85,7 @@ function apiLinks(text: string, from: string, slugs: Set<string>) {
 
 async function parityNumbers(host: CodeHost) {
   try {
-    const readme = await repoFile("README.md", host);
+    const { text: readme } = await repoFile("README.md", host);
     const harnesses = readme.match(/all (\d[\d,]*) (?:parity )?harnesses/)?.[1];
     return { harnesses: harnesses ?? "281" };
   } catch {
@@ -116,7 +117,11 @@ async function docsFrom(host: CodeHost): Promise<Doc[]> {
         const path = docPath(slug);
         let text: string;
         try {
-          text = api ? await repoFile(source, host) : await readFile(join(CONTENT, `${slug}.md`), "utf8");
+          if (api) {
+            const file = await repoFile(source, host);
+            text = file.text;
+            if (file.fallback) failed = true; // GitLab's copy: kept only briefly, as after a failure
+          } else text = await readFile(join(CONTENT, `${slug}.md`), "utf8");
         } catch (error) {
           console.error(`Couldn't load ${source}:`, error);
           failed = true;

@@ -304,3 +304,31 @@ export async function gitlabFolderFiles(repo: string, path: string, fetchFn: typ
   }
   return { names: names.sort(), complete: !next };
 }
+
+// The first of `urls` that `read` answers with a 2xx. Used for main-branch files: GitHub's raw file, then GitLab's when
+// GitHub errors or doesn't answer (rawMainFile), so the docs, roadmap and mod policy don't depend on GitHub being up.
+// When none answers 2xx, the last answer comes back (callers report its status); when none answers at all, the last
+// error is thrown.
+export async function firstOk(urls: readonly string[], read: (url: string) => Promise<Response>): Promise<Response> {
+  let answer: Response | null = null;
+  let failure: unknown = new Error("no address to read");
+  for (const url of urls) {
+    try {
+      const res = await read(url);
+      if (res.ok) {
+        void answer?.body?.cancel();
+        return res;
+      }
+      void answer?.body?.cancel();
+      answer = res;
+    } catch (error) {
+      failure = error;
+    }
+  }
+  if (answer) return answer;
+  throw failure;
+}
+
+// The code host whose raw file `res` is: GitLab for gitlab.com, else GitHub. A main-branch file read through firstOk
+// may come from GitLab's mirror while the site's host is GitHub; its loader then keeps it only briefly.
+export const answeredBy = (res: Response): CodeHost => (/^https:\/\/gitlab\.com\//.test(res.url) ? "gitlab" : "github");

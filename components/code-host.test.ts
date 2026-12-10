@@ -5,6 +5,7 @@ import {
   codeHostName,
   codeHtml,
   codeUrl,
+  firstOk,
   gitlabFolderFiles,
   gitlabMergeRequests,
   kindsOf,
@@ -520,4 +521,22 @@ test("registry entries: GitLab's keyset pages are followed, folders and other ho
   assert.deepEqual(await gitlabFolderFiles("horizon-mods", "mods", fetchFn), { names: ["abelha_skull.toml", "zoom.toml"], complete: true });
   assert.equal(new URL(calls[0]).searchParams.get("path"), "mods");
   await assert.rejects(gitlabFolderFiles("horizon-mods", "mods", (async () => new Response("", { status: 500 })) as typeof fetch), /GitLab responded 500/);
+});
+
+test("firstOk reads GitLab's copy when GitHub fails, and keeps GitHub's when it answers", async () => {
+  const asked: string[] = [];
+  const read = (answers: Record<string, number | "down">) => async (url: string) => {
+    asked.push(url);
+    const a = answers[url];
+    if (a === "down") throw new Error("timeout");
+    return new Response(url, { status: a });
+  };
+  const urls = ["https://raw.githubusercontent.com/x", "https://gitlab.com/x"];
+  assert.equal(await (await firstOk(urls, read({ [urls[0]]: "down", [urls[1]]: 200 }))).text(), urls[1]);
+  assert.equal((await firstOk(urls, read({ [urls[0]]: 503, [urls[1]]: 200 }))).status, 200);
+  asked.length = 0;
+  assert.equal(await (await firstOk(urls, read({ [urls[0]]: 200, [urls[1]]: 200 }))).text(), urls[0]);
+  assert.deepEqual(asked, [urls[0]]);
+  assert.equal((await firstOk(urls, read({ [urls[0]]: "down", [urls[1]]: 404 }))).status, 404);
+  await assert.rejects(() => firstOk(urls, read({ [urls[0]]: "down", [urls[1]]: "down" })), /timeout/);
 });

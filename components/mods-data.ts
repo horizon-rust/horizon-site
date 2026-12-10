@@ -1,8 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { codeHostName, gitlabFolderFiles, TREE_PAGES, type CodeHost } from "@/components/code-host";
+import { answeredBy, codeHostName, gitlabFolderFiles, TREE_PAGES, type CodeHost } from "@/components/code-host";
 import { getCodeHost } from "@/components/github-releases";
 import { githubFetch } from "@/components/github-api";
-import { rawMainUrl, TAGS } from "@/components/github-fresh";
+import { fetchMainFile, TAGS } from "@/components/github-fresh";
 import { loadModsFeed, modsMirrorInit, registryEntry, type ModsFeed } from "@/components/mods-feed";
 import type { ModProject, Ratings } from "@/components/mods-logic";
 
@@ -111,10 +111,11 @@ async function modPolicyFrom(host: CodeHost): Promise<string | null> {
   "use cache";
   cacheTag(TAGS.mods);
   try {
-    const res = await fetch(await rawMainUrl("horizon-rust/horizon-mods", "MOD-POLICY.md", host), { signal: AbortSignal.timeout(15_000) });
-    if (!res.ok) throw new Error(`${codeHostName(host)} responded ${res.status} ${res.statusText}`);
+    const res = await fetchMainFile("horizon-rust/horizon-mods", "MOD-POLICY.md", host);
+    if (!res.ok) throw new Error(`${codeHostName(answeredBy(res))} responded ${res.status} ${res.statusText}`);
     const text = await res.text();
-    cacheLife({ stale: 900, revalidate: 3600, expire: 86400 });
+    if (answeredBy(res) === host) cacheLife({ stale: 900, revalidate: 3600, expire: 86400 });
+    else cacheLife("minutes");
     return text;
   } catch (error) {
     console.error("Couldn't load the mod policy:", error);

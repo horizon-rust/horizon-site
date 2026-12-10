@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { rawUrl, type CodeHost } from "@/components/code-host";
+import { firstOk, rawUrl, type CodeHost } from "@/components/code-host";
 import { githubFetch } from "@/components/github-api";
 
 // What the site reads from GitHub, by cache tag. Kira calls POST /api/revalidate with these tags when GitHub's
@@ -39,4 +39,12 @@ export async function mainSha(repo: string): Promise<string> {
 export async function rawMainUrl(repo: string, path: string, host: CodeHost): Promise<string> {
   const name = repo.replace(/^horizon-rust\//, "");
   return rawUrl(name, host === "github" ? await mainSha(repo) : "main", path, host);
+}
+
+// A file of a repository's main, read from `host`; when that is GitHub and it fails or doesn't answer, from GitLab's
+// mirror instead.
+export async function fetchMainFile(repo: string, path: string, host: CodeHost, timeoutMs = 15_000): Promise<Response> {
+  const urls = [await rawMainUrl(repo, path, host)];
+  if (host === "github") urls.push(await rawMainUrl(repo, path, "gitlab"));
+  return firstOk(urls, (url) => fetch(url, { signal: AbortSignal.timeout(timeoutMs) }));
 }
