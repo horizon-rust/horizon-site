@@ -114,7 +114,8 @@ async function modPolicyFrom(host: CodeHost): Promise<string | null> {
     const res = await fetchMainFile("horizon-rust/horizon-mods", "MOD-POLICY.md", host);
     if (!res.ok) throw new Error(`${codeHostName(answeredBy(res))} responded ${res.status} ${res.statusText}`);
     const text = await res.text();
-    cacheLife(answeredBy(res) === host ? { stale: 900, revalidate: 3600, expire: 86400 } : "minutes");
+    if (answeredBy(res) === host) cacheLife({ stale: 900, revalidate: 3600, expire: 86400 });
+    else cacheLife("minutes");
     return text;
   } catch (error) {
     console.error("Couldn't load the mod policy:", error);

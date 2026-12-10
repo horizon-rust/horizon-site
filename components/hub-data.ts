@@ -18,7 +18,8 @@ async function roadmapFrom(host: CodeHost): Promise<Roadmap | null> {
     const res = await fetchMainFile(REPO, "roadmap/roadmap.json", host);
     if (!res.ok) throw new Error(`${codeHostName(answeredBy(res))} responded ${res.status} ${res.statusText}`);
     const roadmap: Roadmap = await res.json();
-    cacheLife(answeredBy(res) === host ? FRESH : "minutes");
+    if (answeredBy(res) === host) cacheLife(FRESH);
+    else cacheLife("minutes");
     return roadmap;
   } catch (error) {
     console.error(`Couldn't load the roadmap for ${REPO}:`, error);
