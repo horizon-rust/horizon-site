@@ -1,7 +1,7 @@
-// Where links to Horizon's repositories point. The site writes them as GitHub URLs, and GitHub is where they go
-// (getCodeHost, github-releases.ts). codeUrl can still rewrite them for GitLab, which mirrors the repositories, should
-// GitHub hide the horizon-rust organisation again. Kept free of Next's APIs and of "@/" imports, so `npm test` and
-// client components can use it.
+// Where links to Horizon's repositories point. The site writes them as GitHub URLs, and GitHub is where they go. If
+// GitHub hides the horizon-rust organisation again (every repository answers 404), codeUrl rewrites them for GitLab,
+// which mirrors the repositories. Kept free of Next's APIs and of "@/" imports, so `npm test` and client components
+// can use it; getCodeHost (github-releases.ts) is the server's live choice.
 
 export type CodeHost = "github" | "gitlab";
 
@@ -9,6 +9,12 @@ export const GITHUB_ORG = "https://github.com/horizon-rust";
 export const GITLAB_ORG = "https://gitlab.com/horizon-rust";
 export const REPO_URL = `${GITHUB_ORG}/horizon`;
 export const MODS_REPO_URL = `${GITHUB_ORG}/horizon-mods`;
+
+// The code host from a HEAD of github.com/horizon-rust/horizon (getCodeHost): GitHub serves the page (or redirects
+// it) while it shows Horizon and answers 404 while it hides the organisation. Anything else (a rate limit, an error,
+// no answer) tells nothing: null, and the links stay on GitHub.
+export const codeHostFromProbe = (status: number | null): CodeHost | null =>
+  status === null ? null : status >= 200 && status < 400 ? "github" : status === 404 ? "gitlab" : null;
 
 export const codeHostName = (host: CodeHost) => (host === "github" ? "GitHub" : "GitLab");
 
