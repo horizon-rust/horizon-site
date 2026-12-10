@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { rawMainUrl, TAGS } from "@/components/github-fresh";
+import { fetchMainFile, TAGS } from "@/components/github-fresh";
 import { githubFetch } from "@/components/github-api";
 import { codeHostName, type CodeHost } from "@/components/code-host";
 import { getCodeHost } from "@/components/github-releases";
@@ -46,7 +46,7 @@ async function roadmapTextFrom(host: CodeHost): Promise<string | null> {
   "use cache";
   cacheTag(TAGS.main);
   try {
-    const res = await fetch(await rawMainUrl(REPO, "roadmap/roadmap.json", host), { signal: AbortSignal.timeout(TIMEOUT) });
+    const res = await fetchMainFile(REPO, "roadmap/roadmap.json", host, TIMEOUT);
     if (!res.ok) throw new Error(`roadmap.json: ${res.status} from ${codeHostName(host)}`);
     const text = await res.text();
     JSON.parse(text);

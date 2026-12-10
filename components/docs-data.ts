@@ -4,7 +4,7 @@ import { join, posix } from "node:path";
 import { cacheLife, cacheTag } from "next/cache";
 import { codeHostName, REPO_URL, type CodeHost } from "@/components/code-host";
 import { getCodeHost } from "@/components/github-releases";
-import { rawMainUrl, TAGS } from "@/components/github-fresh";
+import { fetchMainFile, TAGS } from "@/components/github-fresh";
 import { inline, markdown, plainText, type DocHeading } from "@/components/docs-markdown";
 
 const REPO = "horizon-rust/horizon";
@@ -64,7 +64,7 @@ function imageSize(src: string) {
 }
 
 async function repoFile(path: string, host: CodeHost) {
-  const res = await fetch(await rawMainUrl(REPO, path, host), { signal: AbortSignal.timeout(15000) });
+  const res = await fetchMainFile(REPO, path, host);
   if (!res.ok) throw new Error(`${path}: ${codeHostName(host)} responded ${res.status}`);
   return res.text();
 }

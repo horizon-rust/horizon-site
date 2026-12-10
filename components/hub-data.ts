@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { rawMainUrl, TAGS } from "@/components/github-fresh";
+import { fetchMainFile, TAGS } from "@/components/github-fresh";
 import { codeHostName, gitlabMergeRequests, type CodeHost } from "@/components/code-host";
 import { getCodeHost } from "@/components/github-releases";
 import { githubFetch } from "@/components/github-api";
@@ -15,7 +15,7 @@ async function roadmapFrom(host: CodeHost): Promise<Roadmap | null> {
   "use cache";
   cacheTag(TAGS.main);
   try {
-    const res = await fetch(await rawMainUrl(REPO, "roadmap/roadmap.json", host));
+    const res = await fetchMainFile(REPO, "roadmap/roadmap.json", host);
     if (!res.ok) throw new Error(`${codeHostName(host)} responded ${res.status} ${res.statusText}`);
     const roadmap: Roadmap = await res.json();
     cacheLife(FRESH);
