@@ -242,7 +242,7 @@ async function currentIndex(
   const payload = JSON.parse(Buffer.from(String(list?.payload ?? ""), "base64").toString("utf8"));
   const sha = payload?.index?.sha256;
   const size = payload?.index?.size;
-  if (typeof sha !== "string" || !/^[0-9a-f]{64}$/.test(sha) || !Number.isSafeInteger(size) || size <= 0 || size > MODS_INDEX_MAX_BYTES) {
+  if (payload?.role !== "registry" || typeof sha !== "string" || !/^[0-9a-f]{64}$/.test(sha) || !Number.isSafeInteger(size) || size <= 0 || size > MODS_INDEX_MAX_BYTES) {
     throw new Error("the registry's list names no index this site reads");
   }
   const text = await readWithin((signal) => mirror(`${source.objects}${sha}`, signal), deadlineMs, "The registry's index");

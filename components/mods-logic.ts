@@ -64,9 +64,8 @@ export const REGISTRY_RELEASES = `${REGISTRY}/releases/download/`;
 // releases/<tag>/<file>. The one place to point the fallback elsewhere.
 export function modsMirror(base = "https://dl.playhorizon.dev/mods") {
   const root = base.replace(/\/+$/, "");
-  const host = root.replace(/\/[^/]*$/, "");
   return {
-    list: `${host}/dist/registry.json`,
+    list: new URL("../dist/registry.json", `${root}/`).href,
     objects: `${root}/objects/`,
     index: `${root}/pages/index.json`,
     pages: `${root}/pages/`,
