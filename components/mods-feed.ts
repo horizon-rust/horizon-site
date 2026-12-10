@@ -80,7 +80,8 @@ function segments(url: unknown, prefix: string, query: RegExp = /^$/): { parts: 
 const path = (parts: string[]) => parts.map(encodeURIComponent).join("/");
 
 // Each link the index carries, on the mirror: Pages icons and screenshots under <mirror>/pages/, release files under
-// <mirror>/releases/<tag>/<file>. Only those exact forms are mapped; anything else is dropped (no icon, no screenshot,
+// <mirror>/releases/<tag>/<file>; the current index already writes them there, and those pass as they are (the same
+// exact forms under the mirror's prefix). Only those exact forms are mapped; anything else is dropped (no icon, no screenshot,
 // no download link) rather than left pointing at GitHub. A source inside the registry's GitHub organization is dropped
 // too (no source link, no star link), as GitHub doesn't serve it either; sources elsewhere stay.
 export function mirrorSource(source: unknown): string | undefined {
@@ -95,19 +96,20 @@ export function mirrorSource(source: unknown): string | undefined {
 }
 
 export function mirrorIcon(p: ModProject, pages: string): string | undefined {
-  const s = segments(p.icon, REGISTRY_PAGES, /^(\?v=[0-9a-f]{1,64})?$/);
+  const version = /^(\?v=[0-9a-f]{1,64})?$/;
+  const s = segments(p.icon, REGISTRY_PAGES, version) ?? segments(p.icon, pages, version);
   return s && s.parts.length === 2 && s.parts[0] === "icons" && s.parts[1] === `${p.id}.png` ? `${pages}${path(s.parts)}${s.search}` : undefined;
 }
 
 export function mirrorScreenshot(url: string, id: string, pages: string): string | null {
-  const s = segments(url, REGISTRY_PAGES);
+  const s = segments(url, REGISTRY_PAGES) ?? segments(url, pages);
   return s && s.parts.length === 3 && s.parts[0] === "screenshots" && s.parts[1] === id && /^\d{1,3}\.(png|jpe?g|webp|gif)$/i.test(s.parts[2])
     ? `${pages}${path(s.parts)}`
     : null;
 }
 
 export function mirrorFile(file: { name?: unknown; url?: unknown } | undefined, releases: string): string {
-  const s = segments(file?.url, REGISTRY_RELEASES);
+  const s = segments(file?.url, REGISTRY_RELEASES) ?? segments(file?.url, releases);
   return s && s.parts.length === 2 && s.parts[1] === file?.name ? `${releases}${path(s.parts)}` : "";
 }
 
@@ -227,6 +229,29 @@ async function readWithin(get: (signal: AbortSignal) => Promise<Response>, ms: n
   }
 }
 
+// The index the registry's list on the mirror names: dist/registry.json's payload (base64 JSON) gives the index's SHA-256
+// and size, and the index is objects/<sha256>, checked against both. The list's signature isn't checked here: the site
+// only shows the index, as it shows the frozen copy from the same host; the launcher checks the signature before it
+// installs anything.
+async function currentIndex(
+  mirror: (url: string, signal: AbortSignal) => Promise<Response>,
+  source: ReturnType<typeof modsMirror>,
+  deadlineMs: number,
+): Promise<unknown> {
+  const list = JSON.parse(await readWithin((signal) => mirror(source.list, signal), deadlineMs, "The registry's list"));
+  const payload = JSON.parse(Buffer.from(String(list?.payload ?? ""), "base64").toString("utf8"));
+  const sha = payload?.index?.sha256;
+  const size = payload?.index?.size;
+  if (payload?.role !== "registry" || typeof sha !== "string" || !/^[0-9a-f]{64}$/.test(sha) || !Number.isSafeInteger(size) || size <= 0 || size > MODS_INDEX_MAX_BYTES) {
+    throw new Error("the registry's list names no index this site reads");
+  }
+  const text = await readWithin((signal) => mirror(`${source.objects}${sha}`, signal), deadlineMs, "The registry's index");
+  const bytes = new TextEncoder().encode(text);
+  const got = Buffer.from(await crypto.subtle.digest("SHA-256", bytes)).toString("hex");
+  if (bytes.length !== size || got !== sha) throw new Error(`the index object isn't the one the list names (${bytes.length} B, ${got})`);
+  return JSON.parse(text);
+}
+
 // GitHub Pages first, as before; when it fails (an error status, the network, an index this site doesn't read), the
 // mirror's copy. Never throws: null when neither answered.
 export async function loadModsFeed({
@@ -252,8 +277,15 @@ export async function loadModsFeed({
   } catch (error) {
     log("Couldn't load the mod registry, reading the mirror's copy:", error);
   }
+  let current: unknown = null;
   try {
-    const json: unknown = JSON.parse(await readWithin((signal) => mirror(mirrorSource.index, signal), deadlineMs, "The mirror"));
+    current = await currentIndex(mirror, mirrorSource, deadlineMs);
+  } catch (error) {
+    log(`Couldn't load the registry's current index named by ${mirrorSource.list}, reading the frozen copy:`, error);
+  }
+  try {
+    const json: unknown =
+      current ?? JSON.parse(await readWithin((signal) => mirror(mirrorSource.index, signal), deadlineMs, "The mirror"));
     // Malformed entries go before anything is derived from the copy (the list, the edit form's entry, the attribution),
     // so one can't shadow a valid entry with the same id.
     const registry = readIndex(json)?.filter(wellFormed);
