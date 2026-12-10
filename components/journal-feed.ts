@@ -13,6 +13,18 @@ const FAILED_LIFE = { stale: 30, revalidate: 60, expire: 300 };
 
 type RawRelease = { tag_name: string; draft: boolean; prerelease: boolean };
 type RawIssue = Record<string, unknown>;
+type JournalNode = {
+  number: number;
+  title: string;
+  state: "OPEN" | "CLOSED" | "MERGED";
+  url: string;
+  stateReason?: string | null;
+  isDraft?: boolean;
+  mergedAt?: string | null;
+  author?: { login: string } | null;
+  mergedBy?: { login: string } | null;
+  labels?: { nodes: { name: string }[] };
+};
 type Roadmap = { items: { links?: string[] }[] };
 
 const githubHeaders = (): Record<string, string> => ({
@@ -76,7 +88,8 @@ async function hubLive(roadmap: Roadmap) {
       signal: AbortSignal.timeout(TIMEOUT),
     });
     if (!res.ok) throw new Error(`GraphQL: ${res.status} from GitHub`);
-    const nodes = Object.values((await res.json()).data?.repository || {}).filter(Boolean) as Record<string, any>[];
+    const result: { data?: { repository?: Record<string, JournalNode | null> } } = await res.json();
+    const nodes = Object.values(result.data?.repository ?? {}).filter((node) => node !== null);
     list.push(
       ...nodes.map((x) =>
         slimIssue({
