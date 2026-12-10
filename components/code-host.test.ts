@@ -369,7 +369,23 @@ test("staff links: GitHub's issue and pull request URLs resolve like a GitHub-er
   assert.equal(safeLink(`${GH}/horizon/pull/21223`, "gitlab")?.href, `${GL}/horizon/-/merge_requests/21223`);
   assert.equal(safeLink(`${GH}/horizon/issues/21223`, "github")?.href, `${GH}/horizon/issues/21223`);
   assert.equal(safeLink(`${GH}/horizon/issues/21223`, "gitlab", kinds)?.label, "github.com/horizon-rust/horizon/issues/21223");
-  assert.ok(needsLookup(linkRef(`${GH}/horizon/issues/21300`)!));
+  assert.ok(needsLookup(linkRef(`${GH}/horizon/issues/21223`)!));
+});
+
+test("the two trackers keep separate targets after the import", () => {
+  const githubIssue = `${GH}/horizon/issues/21289?view=all#issuecomment-1`;
+  const githubPull = `${GH}/horizon/pull/21289/files`;
+  const gitlabIssue = `${GL}/horizon/-/issues/21289`;
+  const ref = linkRef(githubIssue)!;
+  assert.equal(needsLookup(ref), false);
+  assert.equal(refHref(ref, "gitlab"), `${GH}/horizon/issues/21289`);
+  assert.equal(codeUrl(githubIssue, "gitlab"), githubIssue);
+  assert.equal(codeUrl(githubPull, "gitlab"), githubPull);
+  assert.equal(safeLink(githubIssue, "gitlab")?.href, githubIssue);
+  assert.equal(safeLink("#21289", "github")?.href, gitlabIssue);
+  assert.equal(safeLink(gitlabIssue, "github")?.href, gitlabIssue);
+  assert.equal(codeUrl(`${GH}/horizon/issues/21270`, "gitlab"), `${GL}/horizon/-/merge_requests/21270`);
+  assert.equal(safeLink(`${GH}/horizon/issues/21270`, "gitlab")?.href, `${GL}/horizon/-/merge_requests/21270`);
 });
 
 test("staff links: a saved GitHub URL keeps its anchor, and its query only on GitHub", () => {

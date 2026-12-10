@@ -104,11 +104,16 @@ export function codeUrl(url: string, host: CodeHost): string {
     }
     case "issues":
       if (rest[0] === "new") return `${at}/issues/new${newIssue(repo, params)}`;
+      if (repo === "horizon" && n && rest.length === 1) {
+        if (Number(n) > LAST_GITHUB_NUMBER) return url;
+        if (Number(n) === LAST_GITHUB_NUMBER) return `${at}/merge_requests/${n}${hash}`;
+      }
       if (n && rest.length === 1) return `${at}/issues/${n}${hash}`;
       return rest.length ? url : `${at}/issues${issueSearch(params.get("q"))}`;
     // Pull requests came over as merge requests with the same numbers.
     case "pull":
       if (!n || rest.length > 2) return url;
+      if (repo === "horizon" && Number(n) > LAST_GITHUB_NUMBER) return url;
       if (rest.length === 1) return `${at}/merge_requests/${n}${hash}`;
       return rest[1] === "files" ? `${at}/merge_requests/${n}/diffs` : rest[1] === "commits" ? `${at}/merge_requests/${n}/commits` : url;
     case "pulls":
@@ -182,20 +187,19 @@ export const rawUrl = (repo: string, ref: string, path: string, host: CodeHost) 
 export const GITLAB_API = "https://gitlab.com/api/v4";
 export const MR_BATCH = 100;
 
-// The last number GitHub gave in horizon-rust/horizon. GitLab's import of the repository (`imported: true`,
+// The last horizon-rust/horizon number before the trackers diverged. GitLab's import of the repository (`imported: true`,
 // `imported_from: "gitlab_migration"` in its API) ends at merge request !21270 and issue #21269: the newest imported
 // items of GET /projects/horizon-rust%2Fhorizon/{merge_requests,issues}?state=all&order_by=created_at. GitLab numbers
 // its own merge requests from !21271 and its own issues from #21270, so from #21270 up an issue and a merge request
 // share each number. A `#N` up to here was written on GitHub, where issues and pull requests share one count, and only
 // GitLab's merge request list can tell which it is; a `#N` above it is a GitLab issue. #21270 is both GitHub's pull
-// request 21270 (GitLab !21270) and GitLab's issue #21270, which current work cites ("Part of #21270"): a bare #N is
-// GitHub's only up to LAST_GITHUB_HASH_NUMBER, so #21270 is GitLab's issue and the old pull request is `!21270`.
+// request 21270 (GitLab !21270) and GitLab's issue #21270, which historic work cites ("Part of #21270"). Bare numbers
+// keep that historical meaning; use a full URL for references created on GitHub after the import.
 export const LAST_GITHUB_NUMBER = 21270;
 export const LAST_GITHUB_HASH_NUMBER = 21269;
 
 // A reference to an issue or merge request of horizon-rust/horizon: `#N`, or `!N` (always a GitLab merge request).
-// `github` marks one taken from GitHub's own data (its pull request list, a github.com URL): it follows the host in use
-// like a GitHub-era #N, and `mr` then means a pull request.
+// `github` marks one taken from GitHub's own data (its pull request list, a github.com URL); `mr` then means a pull request.
 export type Ref = { n: number; mr: boolean; github?: boolean };
 export type RefKinds = {
   // Numbers known as merge requests or pull requests (GitHub's live list, GitLab's merge request list).
@@ -220,15 +224,15 @@ export const refsIn = (text: string): Ref[] => [...text.matchAll(REF_PATTERN)].m
 // is GitLab's, and so is a #N above that.
 const fromGitHub = (ref: Ref) => Boolean(ref.github) || (!ref.mr && ref.n <= LAST_GITHUB_HASH_NUMBER);
 
-// A GitHub issue-or-pull-request number whose kind only GitLab's merge request list can tell.
-export const needsLookup = (ref: Ref) => !ref.mr && fromGitHub(ref);
+// Only imported GitHub numbers can be found on GitLab.
+export const needsLookup = (ref: Ref) => !ref.mr && fromGitHub(ref) && ref.n < LAST_GITHUB_NUMBER;
 
 // Where a reference opens on `host`, or null when it can't be told (an unresolved GitHub-era #N on GitLab). GitHub's
-// numbers open on the host in use; GitLab's own (an explicit `!N`, a #N above LAST_GITHUB_HASH_NUMBER) exist on GitLab
-// and open there whichever host is in use.
+// imported numbers open on the host in use. Each forge's own numbers stay on their original host.
 export function refHref(ref: Ref, host: CodeHost, kinds: RefKinds = NO_KINDS): string | null {
   if (!fromGitHub(ref)) return `${GITLAB_ORG}/horizon/-/${ref.mr ? "merge_requests" : "issues"}/${ref.n}`;
-  const mr = ref.mr || kinds.mrs.has(ref.n);
+  if (ref.n > LAST_GITHUB_NUMBER) return `${REPO_URL}/${ref.mr ? "pull" : "issues"}/${ref.n}`;
+  const mr = ref.mr || ref.n === LAST_GITHUB_NUMBER || kinds.mrs.has(ref.n);
   if (host === "github") return `${REPO_URL}/${mr ? "pull" : "issues"}/${ref.n}`;
   if (!mr && kinds.unresolved.has(ref.n)) return null;
   return `${GITLAB_ORG}/horizon/-/${mr ? "merge_requests" : "issues"}/${ref.n}`;

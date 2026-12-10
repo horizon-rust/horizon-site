@@ -188,7 +188,7 @@ export function safeLink(link?: string | null, host: CodeHost = "github", kinds?
     // A GitHub URL opens as saved on GitHub. On GitLab it opens the item the lookup found, keeping its anchor (a
     // comment, a line range as GitLab writes it) like codeUrl; GitHub's query strings have no GitLab meaning.
     const github = /^https:\/\//.test(s);
-    if (github && host === "github") return { href: s, label: s.slice(8), ref };
+    if (github && codeUrl(s, host) === s) return { href: s, label: s.slice(8), ref };
     const href = refHref(ref, host, kinds);
     const hash = github ? lineHash(/#.*$/.exec(s)?.[0] ?? "") : "";
     return { href: href ? href + hash : undefined, label: github ? s.slice(8) : s, ref };
