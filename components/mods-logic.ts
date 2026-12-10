@@ -58,11 +58,20 @@ export const REGISTRY = MODS_REPO_URL;
 export const REGISTRY_PAGES = "https://horizon-rust.github.io/horizon-mods/";
 export const REGISTRY_RELEASES = `${REGISTRY}/releases/download/`;
 
-// Where the site reads the registry when GitHub Pages doesn't answer (mods-feed.ts): a copy of the Pages site under
-// pages/ and the release files under releases/<tag>/<file>. The one place to point the fallback elsewhere.
+// Where the site reads the registry when GitHub Pages doesn't answer (mods-feed.ts): the current index the registry's
+// signed list (`list`, dist/registry.json beside the mods folder) names under objects/<sha256>, else the frozen copy of
+// the Pages site's index of 12-01 (`index`); icons and screenshots under pages/, release files under
+// releases/<tag>/<file>. The one place to point the fallback elsewhere.
 export function modsMirror(base = "https://dl.playhorizon.dev/mods") {
   const root = base.replace(/\/+$/, "");
-  return { index: `${root}/pages/index.json`, pages: `${root}/pages/`, releases: `${root}/releases/` };
+  const host = root.replace(/\/[^/]*$/, "");
+  return {
+    list: `${host}/dist/registry.json`,
+    objects: `${root}/objects/`,
+    index: `${root}/pages/index.json`,
+    pages: `${root}/pages/`,
+    releases: `${root}/releases/`,
+  };
 }
 export const SUBMIT_URL = "/mods/submit";
 export const POLICY_URL = "/mods/policy";

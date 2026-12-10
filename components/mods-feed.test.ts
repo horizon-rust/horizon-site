@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import {
   editPreviews,
@@ -330,4 +331,41 @@ test("on the mirror, a source inside the registry's GitHub organization is dropp
   assert.equal(feed?.registry[0].source, inOrg.source);
   const fromPages = await loadModsFeed({ ...base, github: json({ ...INDEX, projects: [inOrg] }), mirror: status(503) });
   assert.equal(starsOf(fromPages!.projects[0]), 12);
+});
+
+test("the mirror serves the current index its signed list names, links on the mirror kept; a mismatch reads the frozen copy", async () => {
+  const onMirror = (p: ModProject): ModProject => ({
+    ...p,
+    icon: `${MIRROR.pages}icons/${p.id}.png?v=13ccc9337032`,
+    screenshots: [`${MIRROR.pages}screenshots/${p.id}/1.png`],
+    versions: p.versions.map((v) => ({ ...v, file: { ...v.file, url: `${MIRROR.releases}${p.id}-${v.version}/${v.file.name}` } })),
+  });
+  const current = JSON.stringify({ schema: 1, generated: "2026-12-02T12:00:00Z", projects: [onMirror(project("voice_chat"))] });
+  const sha = createHash("sha256").update(current).digest("hex");
+  const list = (index: { sha256: string; size: number }) =>
+    JSON.stringify({ payload: Buffer.from(JSON.stringify({ role: "registry", index })).toString("base64"), signatures: [] });
+  const serve = (files: Record<string, string>) => async (url: string) => (url in files ? new Response(files[url]) : new Response(null, { status: 404 }));
+
+  const feed = await loadModsFeed({
+    ...base,
+    github: status(503),
+    mirror: serve({ "https://dl.example.test/dist/registry.json": list({ sha256: sha, size: current.length }), [`${MIRROR.objects}${sha}`]: current, [MIRROR.index]: JSON.stringify(INDEX) }),
+  });
+  assert.equal(feed?.source, "mirror");
+  assert.equal(feed?.generated, "2026-12-02T12:00:00.000Z");
+  const p = feed?.projects[0];
+  assert.equal(p?.icon, `${MIRROR.pages}icons/voice_chat.png?v=13ccc9337032`);
+  assert.deepEqual(p?.screenshots, [`${MIRROR.pages}screenshots/voice_chat/1.png`]);
+  assert.equal(p?.versions[0].file.url, `${MIRROR.releases}voice_chat-1.1.0/voice_chat-1.1.0.zip`);
+
+  const tampered = current.replace("voice_chat-1.1.0.zip", "voice_chat-1.1.1.zip");
+  for (const files of [
+    { "https://dl.example.test/dist/registry.json": list({ sha256: sha, size: current.length }), [`${MIRROR.objects}${sha}`]: tampered },
+    { "https://dl.example.test/dist/registry.json": "{}" },
+    {},
+  ] as Record<string, string>[]) {
+    const frozen = await loadModsFeed({ ...base, github: status(503), mirror: serve({ ...files, [MIRROR.index]: JSON.stringify(INDEX) }) });
+    assert.equal(frozen?.generated, "2026-12-01T10:27:31.000Z");
+    assert.equal(frozen?.projects.length, 2);
+  }
 });
