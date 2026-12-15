@@ -14,7 +14,8 @@ if (fixture) {
   // "open": it is still open. "merged": it was merged after the cutoff, so it earns no pull request credit.
   const user = (n) => ({ __typename: "User", login: `person${n}`, id: `U_${n}`, databaseId: n });
   const none = { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [] };
-  const merged = fixture === "merged";
+  const merged = fixture === "merged" || fixture === "paged-authors";
+  const pagedAuthors = fixture === "paged-authors";
   const pr = {
     id: "PR_1",
     number: 1,
@@ -23,7 +24,14 @@ if (fixture) {
     mergedAt: merged ? "2026-11-17T00:00:00Z" : null,
     author: user(1),
     mergeCommit: merged
-      ? { id: "C_1", oid: "a".repeat(40), parents: { totalCount: 1 }, authors: { ...none, nodes: [{ user: user(1) }] } }
+      ? {
+          id: "C_1",
+          oid: "a".repeat(40),
+          parents: { totalCount: 1 },
+          authors: pagedAuthors
+            ? { pageInfo: { hasNextPage: true, endCursor: "A1" }, nodes: [{ user: user(1) }] }
+            : { ...none, nodes: [{ user: user(1) }] },
+        }
       : null,
     commits: none,
     reviews: { ...none, nodes: [{ author: user(2) }] },
@@ -31,9 +39,12 @@ if (fixture) {
   const page = (nodes) => ({ repository: { pullRequests: { pageInfo: { hasNextPage: false, endCursor: null }, nodes } } });
   globalThis.fetch = async (_url, { body }) => {
     const { query, variables } = JSON.parse(body);
+    assert.equal((query.match(/\{/g) || []).length, (query.match(/\}/g) || []).length, `unbalanced GraphQL query: ${query}`);
     const fork = variables?.owner === "arismoko";
     let data;
-    if (query.includes("states: [MERGED]")) data = page(fork && merged ? [pr] : []);
+    if (query.includes("... on Commit")) {
+      data = { node: { authors: { ...none, nodes: [{ user: user(3) }] } } };
+    } else if (query.includes("states: [MERGED]")) data = page((pagedAuthors ? !fork : fork) && merged ? [pr] : []);
     else if (query.includes("states: [OPEN, CLOSED]")) data = page(fork && !merged ? [pr] : []);
     else if (query.includes("nodes(ids:")) data = { nodes: variables.ids.map((id) => ({ login: `person${id.slice(2)}`, databaseId: Number(id.slice(2)) })) };
     else if (query.includes("search(")) {
@@ -68,5 +79,14 @@ if (fixture) {
     assert.deepEqual(run(warm, "open"), expected);
     assert.deepEqual(run(warm, "merged"), expected);
     assert.deepEqual(run(fresh, "merged"), expected);
+  });
+
+  test("commit author pagination sends balanced GraphQL and credits paged co-authors", (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "contributors-paged-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const got = run(dir, "paged-authors");
+    const byLogin = Object.fromEntries(got.map((c) => [c.login, c.prs]));
+    assert.equal(byLogin.person1, 1);
+    assert.equal(byLogin.person3, 1);
   });
 }
