@@ -1,6 +1,5 @@
-import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
-import { getMessages, rich, type Locale, type Messages } from "@/components/i18n";
+import { getMessages, type Locale, type Messages } from "@/components/i18n";
 import { codeUrl, REPO_URL, type CodeHost } from "@/components/code-host";
 import { DiscordIcon, DollarIcon, GitHubIcon, GitLabIcon, ShieldIcon } from "@/components/icons";
 import { BUILD_URL, DISCORD_URL, SPONSOR_URL } from "@/components/links";
@@ -81,16 +80,6 @@ export function Community({ locale, host }: { locale: Locale; host: CodeHost }) 
             </li>
           ))}
         </ul>
-
-        <p className="mt-6 text-sm text-white/60">
-          {rich(t.artists, {
-            link: (chunks) => (
-              <Link href="/artists" className="font-medium text-white/85 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-white/60">
-                {chunks}
-              </Link>
-            ),
-          })}
-        </p>
       </div>
     </section>
   );
