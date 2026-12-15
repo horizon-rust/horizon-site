@@ -49,8 +49,8 @@ export async function DocView({ doc, prev, next }: { doc: Doc; prev: Doc | null;
   const toc = doc.headings.filter((h) => h.level === 2);
   const showToc = toc.length >= 4;
   return (
-    <div className={showToc ? "xl:grid xl:grid-cols-[minmax(0,1fr)_11rem] xl:gap-10" : ""}>
-      <article id="main" className="min-w-0 max-w-[44rem]">
+    <div className={showToc ? "xl:grid xl:grid-cols-[minmax(0,1fr)_10rem] xl:gap-8" : ""}>
+      <article id="main" className="min-w-0 max-w-[48rem]">
         <nav aria-label="Breadcrumb" className="text-sm text-white/45">
           <Link href="/docs" className="hover:text-white">
             Docs
@@ -126,7 +126,7 @@ export async function DocView({ doc, prev, next }: { doc: Doc; prev: Doc | null;
 
 export function DocSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading the page" className="max-w-[44rem] motion-safe:animate-pulse">
+    <div aria-busy="true" aria-label="Loading the page" className="max-w-[48rem] motion-safe:animate-pulse">
       <div className="h-4 w-32 rounded bg-white/[0.06]" />
       <div className="mt-5 h-11 w-3/4 rounded-lg bg-white/[0.07]" />
       <div className="mt-6 space-y-3">
