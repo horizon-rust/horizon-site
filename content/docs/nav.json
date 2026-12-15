@@ -4,6 +4,7 @@
   { "group": "Hosting", "pages": ["hosting"] },
   { "group": "Going further", "pages": ["modpacks", "mods", "performance", "agents"] },
   { "group": "Make a mod", "pages": ["make-a-mod", "mod-manifest", "mod-code", "content-mods", "test-a-mod", "publish-a-mod"] },
+  { "group": "Tutorials", "pages": ["tutorials/index", "tutorials/01-setup", "tutorials/02-content-mod", "tutorials/03-native-mod", "tutorials/04-wasm-mod", "tutorials/05-hooks", "tutorials/06-parts", "tutorials/07-manifest", "tutorials/08-keys", "tutorials/09-storage", "tutorials/10-settings", "tutorials/11-attachments", "tutorials/12-testing", "tutorials/13-publish", "tutorials/14-troubleshoot"] },
   { "group": "Build on Horizon", "pages": ["apis", "api", "api/stability"] },
   { "group": "API reference", "pages": ["api/mod-index", "api/server", "api/server-reference", "api/agent-control", "api/launcher", "api/data-formats", "api/shaders"] },
   { "group": "Project", "pages": ["contributing", "translations", "faq"] }

@@ -1,6 +1,6 @@
 # Make a mod
 
-This guide takes you from nothing to a mod that other players can install. You need no Minecraft modding experience. The full reference is [the modding book](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/introduction.md) in Horizon's repository; these pages are the short version.
+This guide takes you from nothing to a mod that other players can install. You need no Minecraft modding experience. The full reference is [the modding book](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/introduction.md) in Horizon's repository; these pages are the short version, and [the tutorials](/docs/tutorials/index) walk you through the same path as fourteen guided lessons.
 
 ## Three kinds of mod, one file
 
@@ -79,4 +79,4 @@ A content mod: [Try it and share it](/docs/content-mods#try-it-and-share-it).
 
 If your mod needs a hook or an API that doesn't exist yet, [open an issue](https://github.com/horizon-rust/horizon/issues/new) on horizon-rust/horizon with a title that starts with `mod API:`, and say what the mod needs to do.
 
-Next: [the manifest](/docs/mod-manifest).
+Next: [the tutorials](/docs/tutorials/index), or jump to [the manifest](/docs/mod-manifest).
