@@ -39,8 +39,13 @@ const API_TITLES: Record<string, string> = {
   "api/shaders": "Shader API",
 };
 
-const isApi = (slug: string) => slug === "api" || slug.startsWith("api/");
-const apiSource = (slug: string) => `docs/api/${slug === "api" ? "README" : slug.slice(4)}.md`;
+const isRemote = (slug: string) => slug === "api" || slug.startsWith("api/") || slug.startsWith("tutorials/");
+const remoteSource = (slug: string) =>
+  slug === "api"
+    ? "docs/api/README.md"
+    : slug.startsWith("api/")
+      ? `docs/api/${slug.slice(4)}.md`
+      : `docs/modding/src/tutorials/${slug.slice("tutorials/".length)}.md`;
 export const docPath = (slug: string) => (slug === "index" ? "/docs" : `/docs/${slug}`);
 
 function webpSize(file: Buffer) {
@@ -83,6 +88,23 @@ function apiLinks(text: string, from: string, slugs: Set<string>) {
   });
 }
 
+// The tutorials live in the game's modding book (docs/modding/src/tutorials). Links from one lesson to
+// another become on-site links; links into the rest of the book keep pointing at the repository.
+function tutorialLinks(text: string, from: string) {
+  return text
+    .replace(/<\/?p class="lede">/g, "")
+    .replace(/\]\(([^)\s]+)\)/g, (all, url: string) => {
+      if (/^([a-z]+:|#|\/)/i.test(url)) return all;
+      const [file, id] = url.split("#");
+      const tail = id ? `#${id}` : "";
+      if (/^\d\d-[\w-]+\.md$/.test(file) || file === "index.md") {
+        return `](/docs/tutorials/${file.slice(0, -3)}${tail})`;
+      }
+      const path = posix.normalize(posix.join(posix.dirname(from), file));
+      return `](${REPO_URL}/blob/main/${path}${tail})`;
+    });
+}
+
 async function parityNumbers(host: CodeHost) {
   try {
     const { text: readme } = await repoFile("README.md", host);
@@ -112,12 +134,12 @@ async function docsFrom(host: CodeHost): Promise<Doc[]> {
   const docs = await Promise.all(
     nav.flatMap(({ group, pages }) =>
       pages.map(async (slug): Promise<Doc> => {
-        const api = isApi(slug);
-        const source = api ? apiSource(slug) : `docs/${slug}.md`;
+        const remote = isRemote(slug);
+        const source = remote ? remoteSource(slug) : `docs/${slug}.md`;
         const path = docPath(slug);
         let text: string;
         try {
-          if (api) {
+          if (remote) {
             const file = await repoFile(source, host);
             text = file.text;
             if (file.fallback) failed = true; // GitLab's copy: kept only briefly, as after a failure
@@ -137,12 +159,16 @@ async function docsFrom(host: CodeHost): Promise<Doc[]> {
             html: "",
             headings: [],
             source,
-            api,
+            api: remote,
             missing: true,
           };
         }
         text = text.replace(/\r\n?/g, "\n");
-        if (api) text = apiLinks(text.replace(/^<!--[\s\S]*?-->\n/, ""), source, slugs);
+        if (slug === "api" || slug.startsWith("api/")) {
+          text = apiLinks(text.replace(/^<!--[\s\S]*?-->\n/, ""), source, slugs);
+        } else if (slug.startsWith("tutorials/")) {
+          text = tutorialLinks(text, source);
+        }
         text = text.replaceAll("{{HARNESSES}}", harnesses);
         const m = text.match(/^# (.+)\n\n((?:[^\n]+\n)+)\n/);
         const title = m ? m[1].replace(/`/g, "").trim() : (API_TITLES[slug] ?? slug);
@@ -160,7 +186,7 @@ async function docsFrom(host: CodeHost): Promise<Doc[]> {
           html,
           headings,
           source,
-          api,
+          api: remote,
           missing: false,
         };
       }),
