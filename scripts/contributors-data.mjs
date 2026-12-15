@@ -131,7 +131,7 @@ async function commitAuthors(commit) {
   let page = commit.authors.pageInfo;
   while (page.hasNextPage) {
     const data = await graphql(
-      `query($id: ID!, $after: String) { node(id: $id) { ... on Commit { authors(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { user { ${USER} } } } } }`,
+      `query($id: ID!, $after: String) { node(id: $id) { ... on Commit { authors(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { user { ${USER} } } } } } }`,
       { id: commit.id, after: page.endCursor },
     );
     people.push(...data.node.authors.nodes.map((a) => remember(a.user)));
