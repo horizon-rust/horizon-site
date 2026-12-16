@@ -1,8 +1,8 @@
 {
   "languageName": "Español",
   "meta": {
-    "title": "Horizon: Minecraft Rust Edition, Java 26.3 reescrito en Rust",
-    "description": "Minecraft: Java Edition 26.3 reescrito en Rust. Gratis, de código abierto y comprobado frente a vanilla. Descarga el launcher de Horizon para Windows, macOS y Linux."
+    "title": "Horizon: Minecraft Rust Edition, Java {mcVersion} reescrito en Rust",
+    "description": "Minecraft: Java Edition {mcVersion} reescrito en Rust. Gratis, de código abierto y comprobado frente a vanilla. Descarga el launcher de Horizon para Windows, macOS y Linux."
   },
   "common": {
     "newTab": "(se abre en una pestaña nueva)",
@@ -56,7 +56,7 @@
       "writtenIn": "Escrito en <rust>Rust</rust>",
       "title": "El juego que conoces,",
       "titleAccent": "rehecho en Rust.",
-      "lead": "El cliente de Minecraft: Java Edition 26.3 y su lógica de juego, reescritos en Rust y comprobados frente al juego vanilla con pruebas diferenciales.",
+      "lead": "El cliente de Minecraft: Java Edition {mcVersion} y su lógica de juego, reescritos en Rust y comprobados frente al juego vanilla con pruebas diferenciales.",
       "download": "Descargar el launcher",
       "github": "Ver el código",
       "launcher": "Launcher {version}",
@@ -74,13 +74,13 @@
     "about": {
       "eyebrow": "Qué es",
       "title": "Mismas entradas, salidas idénticas.",
-      "lead": "Horizon, a veces llamado Minecraft Rust Edition, rehace Minecraft: Java Edition 26.3 en Rust, subsistema a subsistema, y somete cada pieza a las mismas entradas que el juego vanilla hasta que las salidas son idénticas.",
+      "lead": "Horizon, a veces llamado Minecraft Rust Edition, rehace Minecraft: Java Edition {mcVersion} en Rust, subsistema a subsistema, y somete cada pieza a las mismas entradas que el juego vanilla hasta que las salidas son idénticas.",
       "contributors": "Ver colaboradores",
       "imageAlt": "Un molino de Minecraft sobre un campo de lavanda",
       "points": {
         "copy": {
           "title": "Tu propia copia",
-          "body": "Instala Java Edition con el launcher oficial y juega a la 26.3 una vez. Horizon crea sus recursos a partir de esos archivos en tu equipo, y nunca descarga ni comparte archivos del juego."
+          "body": "Instala Java Edition con el launcher oficial y juega a la {mcVersion} una vez. Horizon crea sus recursos a partir de esos archivos en tu equipo, y nunca descarga ni comparte archivos del juego."
         },
         "native": {
           "title": "Nativo en tres plataformas",
@@ -95,9 +95,9 @@
     "smp": {
       "heroLabel": "SMP oficial",
       "eyebrow": "SMP oficial de Horizon",
-      "version": "Minecraft 26.3",
+      "version": "Minecraft {mcVersion}",
       "title": "Juega en nuestro servidor de supervivencia comunitario.",
-      "lead": "Nuestro SMP funciona sobre el propio servidor en Rust de Horizon. Cualquiera puede entrar con Horizon o cualquier cliente de Minecraft: Java Edition 26.3, sin mods necesarios.",
+      "lead": "Nuestro SMP funciona sobre el propio servidor en Rust de Horizon. Cualquiera puede entrar con Horizon o cualquier cliente de Minecraft: Java Edition {mcVersion}, sin mods necesarios.",
       "featuresLabel": "Características del servidor SMP",
       "features": {
         "survival": "Supervivencia",
@@ -105,7 +105,7 @@
         "claims": "Protección de terrenos",
         "auction": "Casa de subastas"
       },
-      "addressLabel": "Dirección del servidor · Java Edition 26.3",
+      "addressLabel": "Dirección del servidor · Java Edition {mcVersion}",
       "copy": "Copiar la IP del servidor {address}",
       "copyShort": "Copiar IP",
       "copied": "¡Copiado!",

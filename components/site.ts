@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { getMessages, OG_LOCALE, type Locale } from "@/components/i18n";
+import { format, getMessages, OG_LOCALE, type Locale } from "@/components/i18n";
 import { GITHUB_ORG, GITLAB_ORG, REPO_URL } from "@/components/code-host";
 import { DISCORD_URL, SPONSOR_URL } from "@/components/links";
 import en from "@/messages/en.json";
@@ -7,8 +7,9 @@ import en from "@/messages/en.json";
 export const SITE_URL = (process.env.SITE_URL || "https://playhorizon.dev").replace(/\/+$/, "");
 export const SITE_HOST = new URL(SITE_URL).host;
 export const SITE_NAME = "Horizon";
-export const SITE_TITLE = en.meta.title;
-export const SITE_DESCRIPTION = en.meta.description;
+export const MC_VERSION = "26.3";
+export const SITE_TITLE = format(en.meta.title, { mcVersion: MC_VERSION });
+export const SITE_DESCRIPTION = format(en.meta.description, { mcVersion: MC_VERSION });
 export const ALTERNATE_NAMES = ["Minecraft Rust Edition", "Horizon Minecraft", "Horizon launcher"];
 export const KEYWORDS = [
   "Minecraft Rust Edition",
@@ -17,7 +18,7 @@ export const KEYWORDS = [
   "Horizon Minecraft",
   "Horizon launcher",
   "Rust Minecraft client",
-  "Minecraft Java Edition 26.3",
+  `Minecraft Java Edition ${MC_VERSION}`,
   "Minecraft without Java",
   "Minecraft server in Rust",
   "open source Minecraft client",
@@ -37,7 +38,7 @@ export function fitDescription(text: string, max = 160) {
   return `${clean.slice(0, max - 1).replace(/[\s,;:]+\S*$/, "")}…`;
 }
 
-export const OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Horizon: Minecraft: Java Edition 26.3, rebuilt in Rust" };
+export const OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: `Horizon: Minecraft: Java Edition ${MC_VERSION}, rebuilt in Rust` };
 
 type PageSeo = {
   title: string;
@@ -74,7 +75,9 @@ export const APP_ID = `${SITE_URL}/#horizon`;
 
 // The root layouts' metadata (app/(en)/layout.tsx, app/es/layout.tsx, app/global-not-found.tsx).
 export function rootMetadata(locale: Locale): Metadata {
-  const { title, description } = getMessages(locale).meta;
+  const meta = getMessages(locale).meta;
+  const title = format(meta.title, { mcVersion: MC_VERSION });
+  const description = format(meta.description, { mcVersion: MC_VERSION });
   return {
     metadataBase: new URL(SITE_URL),
     title,

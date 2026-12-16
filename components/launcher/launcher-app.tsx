@@ -1,5 +1,6 @@
 "use client";
 
+import { MC_VERSION } from "@/components/site";
 import {
   ArrowDown01Icon,
   Copy01Icon,
@@ -96,7 +97,7 @@ function gameScript(instance: Instance, world: string | null, data: LauncherData
   return [
     { at: 0, line: `INFO horizon: ${nightly?.title ?? "Horizon"}` },
     { at: 0.06, line: "INFO horizon::gpu: Vulkan 1.3.296 · AMD Radeon RX 7800 XT (RADV NAVI32)" },
-    { at: 0.12, line: "INFO horizon::files: checking the prepared 26.3 files" },
+    { at: 0.12, line: `INFO horizon::files: checking the prepared ${MC_VERSION} files` },
     { at: 0.3, line: "INFO horizon::files: 4,812 textures and 1,906 models ready in 0.41 s" },
     { at: 0.44, line: mods.length ? `INFO horizon::mods: ${mods.length} loaded: ${mods.join(", ")}` : "INFO horizon::mods: none, playing vanilla" },
     { at: 0.58, line: "INFO horizon::audio: PipeWire · 48 kHz stereo" },
@@ -329,7 +330,7 @@ export function LauncherApp({ data }: { data: LauncherData }) {
         setInstalled((list) => (list.includes(newest.id) ? list : [...list, newest.id]));
         say(`Updated to ${newest.title}. Your worlds stay where they are.`);
       } else if (finished.kind === "prepare") {
-        say("Prepared for Minecraft 26.3 · 4,812 textures and 1,906 models");
+        say(`Prepared for Minecraft ${MC_VERSION} · 4,812 textures and 1,906 models`);
       } else {
         say("Every Minecraft file matches Mojang's hashes");
       }
@@ -516,7 +517,7 @@ export function LauncherApp({ data }: { data: LauncherData }) {
       name: draft.name,
       group: draft.group.trim() || undefined,
       edition: draft.kind === "horizon" ? ("rust" as const) : ("java" as const),
-      java: draft.kind === "horizon" ? "26.3" : draft.mc,
+      java: draft.kind === "horizon" ? MC_VERSION : draft.mc,
       loader,
       ...iconFields(draft.icon),
     };

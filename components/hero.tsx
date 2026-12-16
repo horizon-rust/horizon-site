@@ -9,6 +9,7 @@ import { downloadBuild, getCodeHost, getLauncherDownloads, getReleaseFeed } from
 import { format, getMessages, NUMBER_LOCALE, rich, type Locale } from "@/components/i18n";
 import { LauncherLink, LauncherMeta } from "@/components/launcher-download";
 import { RUST_WIKI_URL, SMP_ADDRESS } from "@/components/links";
+import { MC_VERSION } from "@/components/site";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
@@ -35,7 +36,7 @@ export async function Hero({ locale }: { locale: Locale }) {
           <p className="rise flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm font-medium text-white/60" style={delay(0)}>
             <span className="inline-flex items-center gap-2">
               <Image src="/minecraft.webp" alt="" width={64} height={71} className="h-[18px] w-auto" />
-              Minecraft: Java Edition 26.3
+              Minecraft: Java Edition {MC_VERSION}
             </span>
             <Dot className="hidden sm:inline" />
             <span className="inline-flex items-center gap-2">
@@ -67,7 +68,7 @@ export async function Hero({ locale }: { locale: Locale }) {
           </h1>
 
           <p className="rise mt-6 max-w-xl text-lg leading-relaxed text-white/70" style={delay(160)}>
-            {t.lead}
+            {format(t.lead, { mcVersion: MC_VERSION })}
           </p>
 
           <div className="rise mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" style={delay(240)}>
@@ -123,7 +124,19 @@ export async function Hero({ locale }: { locale: Locale }) {
             </p>
           )}
           <div className="rise mt-6" style={delay(340)}>
-            <CopyServerIp address={SMP_ADDRESS} t={home.smp} variant="pill" />
+            <CopyServerIp
+              address={SMP_ADDRESS}
+              t={{
+                heroLabel: home.smp.heroLabel,
+                addressLabel: format(home.smp.addressLabel, { mcVersion: MC_VERSION }),
+                copy: home.smp.copy,
+                copyShort: home.smp.copyShort,
+                copied: home.smp.copied,
+                copiedAnnouncement: home.smp.copiedAnnouncement,
+                selected: home.smp.selected,
+              }}
+              variant="pill"
+            />
           </div>
         </div>
 

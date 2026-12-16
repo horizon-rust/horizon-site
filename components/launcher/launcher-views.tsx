@@ -1,5 +1,6 @@
 "use client";
 
+import { MC_VERSION } from "@/components/site";
 import {
   ArrowDown01Icon,
   ArrowRight01Icon,
@@ -294,7 +295,7 @@ function PlayGroup({ api }: { api: Api }) {
   const command = `horizon-launcher play --instance ${instance.id}`;
   const items: MenuItem[] = [
     instance.edition === "rust"
-      ? { id: "prepare", label: "Prepare again", note: "Read 26.3's files from your own copy", locked: running || busy, run: () => api.startTask("prepare") }
+      ? { id: "prepare", label: "Prepare again", note: `Read ${MC_VERSION}'s files from your own copy`, locked: running || busy, run: () => api.startTask("prepare") }
       : { id: "verify", label: "Verify game files", note: `Check Minecraft ${instance.java} against Mojang's hashes`, locked: running || busy, run: () => api.startTask("verify") },
     ...(behind ? [{ id: "skip", label: "Play without updating", note: `Stay on Nightly · ${current?.build ?? ""}`, locked: running || busy, run: () => api.play() }] : []),
     { id: "shortcut", label: "Create a desktop shortcut", note: "Starts this instance in one click", run: () => api.say(`Created a shortcut for ${instance.name} on the desktop`) },
