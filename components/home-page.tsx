@@ -21,7 +21,6 @@ import {
   SITE_URL,
   WEBSITE_ID,
 } from "@/components/site";
-import { SmpServer } from "@/components/smp-server";
 import { Sponsor } from "@/components/sponsor";
 
 const SCREENSHOTS = ["/media/nether.webp", "/media/village-800.webp", "/media/night-800.webp", "/media/underwater.webp"];
@@ -83,7 +82,6 @@ export async function HomePage({ locale }: { locale: Locale }) {
       />
       <Hero locale={locale} />
       <About locale={locale} />
-      <SmpServer locale={locale} />
       <Sponsor locale={locale} />
       <Community locale={locale} host={host} />
       <Gallery locale={locale} />

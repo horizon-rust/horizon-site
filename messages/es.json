@@ -96,8 +96,8 @@
       "heroLabel": "SMP oficial",
       "eyebrow": "SMP oficial de Horizon",
       "version": "Minecraft 26.3",
-      "title": "Únete al <accent>SMP de Horizon.</accent>",
-      "lead": "Jugable con Horizon o cualquier cliente de Minecraft: Java Edition 26.3, sin mods necesarios. Entra directo en supervivencia comunitaria con economía, protección de terrenos y casa de subastas.",
+      "title": "Juega en nuestro servidor de supervivencia comunitario.",
+      "lead": "Nuestro SMP funciona sobre el propio servidor en Rust de Horizon. Cualquiera puede entrar con Horizon o cualquier cliente de Minecraft: Java Edition 26.3, sin mods necesarios.",
       "featuresLabel": "Características del servidor SMP",
       "features": {
         "survival": "Supervivencia",
@@ -110,10 +110,7 @@
       "copyShort": "Copiar IP",
       "copied": "¡Copiado!",
       "copiedAnnouncement": "{address} copiado al portapapeles",
-      "selected": "Seleccionado: pulsa Ctrl+C para copiar",
-      "discord": "Unirse a Discord",
-      "download": "Descargar Horizon",
-      "compatibilityNote": "Abierto para todos con Horizon o cualquier cliente vanilla de Minecraft: Java Edition 26.3."
+      "selected": "Seleccionado: pulsa Ctrl+C para copiar"
     },
     "sponsor": {
       "title": "Tu servidor<br/>de Minecraft, <accent>online 24/7.</accent>",
