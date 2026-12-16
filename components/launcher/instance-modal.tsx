@@ -13,6 +13,7 @@ import {
   type LoaderId,
 } from "@/components/launcher/launcher-data";
 import { Icon, ICON_BUTTON, MarkTile, PLAY, QUIET } from "@/components/launcher/launcher-ui";
+import { MC_VERSION } from "@/components/site";
 import { formatDay, InstanceIcon, LogoIcon, PixelIcon } from "@/components/launcher/launcher-views";
 
 export type Kind = "horizon" | "vanilla" | "modded";
@@ -52,7 +53,7 @@ export function defaultName(draft: Draft) {
 
 export function draftFrom(instance: Instance | null, data: LauncherData): Draft {
   const nightly = data.nightlies[0]?.id ?? "";
-  if (!instance) return { kind: "horizon", name: "", group: "", icon: "mark", nightly, start: "empty", mc: "26.3", loader: "fabric" };
+  if (!instance) return { kind: "horizon", name: "", group: "", icon: "mark", nightly, start: "empty", mc: MC_VERSION, loader: "fabric" };
   const logoKey = Object.keys(LOGOS).find((k) => LOGOS[k].src === instance.logo?.src);
   const loader = (LOADERS.find((l) => l.name === instance.loader)?.id ?? "fabric") as LoaderId;
   return {

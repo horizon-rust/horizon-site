@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { MC_VERSION } from "@/components/site";
 import {
   CategoriesField,
   DescriptionField,
@@ -389,7 +390,7 @@ export function ModSubmitForm({ known, host }: { known: KnownProject[]; host: Co
                 <input name="version" required pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,63}" placeholder="1.0.0" className={INPUT} />
               </Field>
               <Field label="For Minecraft">
-                <input name="game" required defaultValue="26.3" className={INPUT} />
+                <input name="game" required defaultValue={MC_VERSION} className={INPUT} />
               </Field>
             </div>
             <p className="-mt-1 text-[13px] text-white/45">The id is its manifest&apos;s id: a-z, 0-9 and _. A pack&apos;s is yours to pick.</p>

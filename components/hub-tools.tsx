@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { codeHostName, codeUrl, REPO_URL, type CodeHost } from "@/components/code-host";
 import { CheckIcon, ExternalLinkIcon } from "@/components/icons";
+import { MC_VERSION } from "@/components/site";
 
 
 function useCopied() {
@@ -144,7 +145,7 @@ export function BugReport({ version, host }: { version: string; host: CodeHost }
           <Field label="What happened?" hint="What you saw instead.">
             <textarea name="happened" required minLength={3} maxLength={2000} rows={3} className={`${FIELD} py-2.5 leading-relaxed`} />
           </Field>
-          <Field label="What did you expect?" hint="What vanilla 26.3 does.">
+          <Field label="What did you expect?" hint={`What vanilla ${MC_VERSION} does.`}>
             <textarea name="expected" required minLength={3} maxLength={2000} rows={3} className={`${FIELD} py-2.5 leading-relaxed`} />
           </Field>
         </div>

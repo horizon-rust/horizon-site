@@ -23,6 +23,7 @@ import {
 } from "@/components/hub-logic";
 import { BoardFilter, BugReport, CopyCommand, JournalFilter } from "@/components/hub-tools";
 import { DISCORD_URL } from "@/components/links";
+import { MC_VERSION } from "@/components/site";
 import type { OrgPerson, OrgTier } from "@/components/org-chart";
 
 type Live = Map<number, HubIssue>;
@@ -499,7 +500,7 @@ const WAYS = [
 ];
 
 const RULES = [
-  ["Vanilla is the specification.", "Wherever Minecraft 26.3 has the feature, Horizon does exactly what it does: read vanilla's code, then match it."],
+  ["Vanilla is the specification.", `Wherever Minecraft ${MC_VERSION} has the feature, Horizon does exactly what it does: read vanilla's code, then match it.`],
   ["Small pull requests, proven.", "One change each, under about 500 lines, with the block python3 tools/pr_ready.py prints: formatting, Clippy, tests and the harnesses your change can affect."],
   ["Say who wrote it.", "If an AI agent wrote or posts it, the pull request says so, and commits keep its co-author line."],
   ["Never commit Mojang's files.", "No game jars, assets, decompiled code or prepared resources, and nothing taken from other mods' code."],

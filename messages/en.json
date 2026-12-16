@@ -1,8 +1,8 @@
 {
   "languageName": "English",
   "meta": {
-    "title": "Horizon: Minecraft Rust Edition, Java 26.3 rewritten in Rust",
-    "description": "Minecraft: Java Edition 26.3 rewritten in Rust. Free, open source and tested against vanilla. Get the Horizon launcher for Windows, macOS and Linux."
+    "title": "Horizon: Minecraft Rust Edition, Java {mcVersion} rewritten in Rust",
+    "description": "Minecraft: Java Edition {mcVersion} rewritten in Rust. Free, open source and tested against vanilla. Get the Horizon launcher for Windows, macOS and Linux."
   },
   "common": {
     "newTab": "(opens in a new tab)",
@@ -56,7 +56,7 @@
       "writtenIn": "Written in <rust>Rust</rust>",
       "title": "The game you know,",
       "titleAccent": "rebuilt in Rust.",
-      "lead": "The Minecraft: Java Edition 26.3 client and its game logic, rewritten in Rust and checked against the vanilla game by differential harnesses.",
+      "lead": "The Minecraft: Java Edition {mcVersion} client and its game logic, rewritten in Rust and checked against the vanilla game by differential harnesses.",
       "download": "Download the launcher",
       "github": "View the source",
       "launcher": "Launcher {version}",
@@ -74,13 +74,13 @@
     "about": {
       "eyebrow": "What it is",
       "title": "Same inputs, identical outputs.",
-      "lead": "Horizon, sometimes called Minecraft Rust Edition, rebuilds Minecraft: Java Edition 26.3 in Rust, one subsystem at a time, and holds every piece to the same inputs as the vanilla game until the outputs are identical.",
+      "lead": "Horizon, sometimes called Minecraft Rust Edition, rebuilds Minecraft: Java Edition {mcVersion} in Rust, one subsystem at a time, and holds every piece to the same inputs as the vanilla game until the outputs are identical.",
       "contributors": "Visit contributors",
       "imageAlt": "A Minecraft windmill above a field of lavender",
       "points": {
         "copy": {
           "title": "Your own copy",
-          "body": "Install Java Edition with the official launcher and play 26.3 once. Horizon builds its resources from those files on your machine, and never downloads or shares game files."
+          "body": "Install Java Edition with the official launcher and play {mcVersion} once. Horizon builds its resources from those files on your machine, and never downloads or shares game files."
         },
         "native": {
           "title": "Native on three platforms",
@@ -95,9 +95,9 @@
     "smp": {
       "heroLabel": "Official SMP",
       "eyebrow": "Official Horizon SMP",
-      "version": "Minecraft 26.3",
+      "version": "Minecraft {mcVersion}",
       "title": "Play on our community survival server.",
-      "lead": "Our SMP runs on Horizon's own Rust server. Anyone can join with Horizon or any Minecraft: Java Edition 26.3 client, with no mods required.",
+      "lead": "Our SMP runs on Horizon's own Rust server. Anyone can join with Horizon or any Minecraft: Java Edition {mcVersion} client, with no mods required.",
       "featuresLabel": "SMP server features",
       "features": {
         "survival": "Survival",
@@ -105,7 +105,7 @@
         "claims": "Land claims",
         "auction": "Auction house"
       },
-      "addressLabel": "Server address · Java Edition 26.3",
+      "addressLabel": "Server address · Java Edition {mcVersion}",
       "copy": "Copy server IP {address}",
       "copyShort": "Copy IP",
       "copied": "Copied!",

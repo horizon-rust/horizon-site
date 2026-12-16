@@ -1,4 +1,5 @@
 import { REPO_URL } from "@/components/code-host";
+import { MC_VERSION } from "@/components/site";
 
 export type Change = { section: string; text: string };
 export type Nightly = { id: string; title: string; date: string; build: string; published: string; url: string; changes: Change[]; total: number };
@@ -92,7 +93,7 @@ export const LOADERS: { id: LoaderId; name: string; note: string }[] = [
 ];
 
 export const JAVA_VERSIONS = [
-  { id: "26.3", label: "Release 26.3", note: "Latest release" },
+  { id: MC_VERSION, label: `Release ${MC_VERSION}`, note: "Latest release" },
   { id: "26.2", label: "Release 26.2", note: "Release" },
   { id: "26.1", label: "Release 26.1", note: "Release" },
 ];
@@ -159,7 +160,7 @@ export function seedInstances(nightlies: Nightly[]): Instance[] {
       mark: true,
       edition: "rust",
       version: at(1),
-      java: "26.3",
+      java: MC_VERSION,
       mods: ["minimap", "zoom", "fps_overlay", "treefall", "lookat", "mousetricks", "shulker_peek"],
       played: "41 hours",
       last: "2 hours ago",
@@ -185,7 +186,7 @@ export function seedInstances(nightlies: Nightly[]): Instance[] {
       logo: LOGOS.grass,
       edition: "rust",
       version: at(0),
-      java: "26.3",
+      java: MC_VERSION,
       mods: ["veinminer", "carryblock", "biomecompass"],
       played: "3 hours",
       last: "Oct 31",
@@ -202,7 +203,7 @@ export function seedInstances(nightlies: Nightly[]): Instance[] {
       loader: "NeoForge",
       edition: "java",
       version: at(0),
-      java: "26.3",
+      java: MC_VERSION,
       mods: ["recipes", "jei"],
       played: "",
       last: "",
@@ -245,7 +246,7 @@ export type Server = {
 };
 
 export const BOOT_LINES = (stamp: string, world: string) => [
-  `[${stamp} INFO] Starting Horizon server for Minecraft 26.3`,
+  `[${stamp} INFO] Starting Horizon server for Minecraft ${MC_VERSION}`,
   `[${stamp} INFO] Loading properties`,
   `[${stamp} INFO] Default game type: SURVIVAL`,
   `[${stamp} INFO] Preparing level "${world}"`,
@@ -278,7 +279,7 @@ export const SEED_SERVERS: Server[] = [
     ram: 0.57,
     chatter: 0,
     console: [
-      "[19:02:11 INFO] Starting Horizon server for Minecraft 26.3",
+      `[19:02:11 INFO] Starting Horizon server for Minecraft ${MC_VERSION}`,
       "[19:02:11 INFO] Loading properties",
       "[19:02:12 INFO] Default game type: SURVIVAL",
       '[19:02:13 INFO] Preparing level "Savanna village"',

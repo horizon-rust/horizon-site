@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { ChipIcon, CodeIcon, DriveIcon, ExternalLinkIcon, HorizonLogo } from "@/components/icons";
-import { getMessages, type Locale } from "@/components/i18n";
+import { format, getMessages, type Locale } from "@/components/i18n";
 import { CONTRIBUTORS_URL } from "@/components/links";
+import { MC_VERSION } from "@/components/site";
 
 const POINTS = [
   { icon: DriveIcon, key: "copy" },
@@ -31,7 +32,7 @@ export function About({ locale }: { locale: Locale }) {
 
           <div className="reveal relative z-20 mt-5 lg:col-span-3 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:pt-8">
             <p className="text-lg leading-relaxed text-pretty text-white/65">
-              {t.lead}
+              {format(t.lead, { mcVersion: MC_VERSION })}
             </p>
             <a
               href={CONTRIBUTORS_URL}
@@ -73,7 +74,9 @@ export function About({ locale }: { locale: Locale }) {
                 <point.icon className="size-5 shrink-0" />
                 {t.points[point.key].title}
               </h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-pretty text-white/60">{t.points[point.key].body}</p>
+              <p className="mt-3 text-[15px] leading-relaxed text-pretty text-white/60">
+                {format(t.points[point.key].body, { mcVersion: MC_VERSION })}
+              </p>
             </li>
           ))}
         </ul>

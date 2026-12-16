@@ -5,7 +5,7 @@ import { Gallery } from "@/components/gallery";
 import { GITLAB_ORG, REPO_URL } from "@/components/code-host";
 import { getCodeHost, getReleases } from "@/components/github-releases";
 import { Hero } from "@/components/hero";
-import { getMessages, type Locale } from "@/components/i18n";
+import { format, getMessages, type Locale } from "@/components/i18n";
 import { JsonLd } from "@/components/json-ld";
 import { DOWNLOAD_URL } from "@/components/links";
 import { Parity } from "@/components/parity";
@@ -14,6 +14,7 @@ import {
   ALTERNATE_NAMES,
   APP_ID,
   AUTHOR,
+  MC_VERSION,
   OPERATING_SYSTEMS,
   ORGANIZATION_ID,
   SAME_AS,
@@ -28,6 +29,7 @@ const SCREENSHOTS = ["/media/nether.webp", "/media/village-800.webp", "/media/ni
 // The home page in each language: app/(en)/page.tsx and app/es/page.tsx.
 export async function HomePage({ locale }: { locale: Locale }) {
   const { meta } = getMessages(locale);
+  const description = format(meta.description, { mcVersion: MC_VERSION });
   const [releases, host] = await Promise.all([getReleases(), getCodeHost()]);
   const game = releases?.find((r) => r.kind === "horizon");
 
@@ -42,7 +44,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
               url: SITE_URL,
               name: SITE_NAME,
               alternateName: ALTERNATE_NAMES,
-              description: meta.description,
+              description,
               inLanguage: locale,
               publisher: { "@id": ORGANIZATION_ID },
             },
@@ -60,13 +62,13 @@ export async function HomePage({ locale }: { locale: Locale }) {
               "@id": APP_ID,
               name: SITE_NAME,
               alternateName: ALTERNATE_NAMES,
-              description: meta.description,
+              description,
               url: SITE_URL,
               applicationCategory: "GameApplication",
               applicationSubCategory: "Minecraft: Java Edition client",
               operatingSystem: OPERATING_SYSTEMS,
               softwareVersion: game?.tag.replace(/^\D+/, ""),
-              softwareRequirements: "A legally obtained copy of Minecraft: Java Edition 26.3",
+              softwareRequirements: `A legally obtained copy of Minecraft: Java Edition ${MC_VERSION}`,
               downloadUrl: absolute(DOWNLOAD_URL),
               releaseNotes: absolute("/releases"),
               screenshot: SCREENSHOTS.map(absolute),
