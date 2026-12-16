@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
+import { CopyServerIp } from "@/components/copy-server-ip";
 import { FrameRateComparison } from "@/components/frame-rate-comparison";
 import { HorizonScene } from "@/components/horizon-scene";
 import { codeUrl, REPO_URL } from "@/components/code-host";
@@ -7,7 +8,7 @@ import { AppleIcon, CodeHostIcon, DownloadIcon, LinuxIcon, RustIcon, WindowsIcon
 import { downloadBuild, getCodeHost, getLauncherDownloads, getReleaseFeed } from "@/components/github-releases";
 import { format, getMessages, NUMBER_LOCALE, rich, type Locale } from "@/components/i18n";
 import { LauncherLink, LauncherMeta } from "@/components/launcher-download";
-import { RUST_WIKI_URL } from "@/components/links";
+import { RUST_WIKI_URL, SMP_ADDRESS } from "@/components/links";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
@@ -121,6 +122,9 @@ export async function Hero({ locale }: { locale: Locale }) {
               {common.releaseMirror}
             </p>
           )}
+          <div className="rise mt-6" style={delay(340)}>
+            <CopyServerIp address={SMP_ADDRESS} t={home.smp} variant="pill" />
+          </div>
         </div>
 
         <FrameRateComparison t={home.frameRate} />

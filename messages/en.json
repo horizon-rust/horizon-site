@@ -11,6 +11,7 @@
   "header": {
     "nav": {
       "about": "About",
+      "smp": "SMP",
       "hub": "Hub",
       "benchmarks": "Benchmarks",
       "mods": "Mods",
@@ -90,6 +91,29 @@
           "body": "Horizon's code is under the GNU LGPL v3 or later. It contains no Minecraft code, assets or data; those belong to Mojang and Microsoft under the Minecraft EULA."
         }
       }
+    },
+    "smp": {
+      "heroLabel": "Official SMP",
+      "eyebrow": "Official Horizon SMP",
+      "version": "Minecraft 26.3",
+      "title": "Join the official <accent>Horizon SMP.</accent>",
+      "lead": "Playable with Horizon or any Minecraft: Java Edition 26.3 client — no mods required. Jump straight into community survival with an economy, land claims and an auction house.",
+      "featuresLabel": "SMP server features",
+      "features": {
+        "survival": "Survival",
+        "economy": "Economy",
+        "claims": "Land claims",
+        "auction": "Auction house"
+      },
+      "addressLabel": "Server address · Java Edition 26.3",
+      "copy": "Copy server IP {address}",
+      "copyShort": "Copy IP",
+      "copied": "Copied!",
+      "copiedAnnouncement": "Copied {address} to clipboard",
+      "selected": "Selected: press Ctrl+C to copy",
+      "discord": "Join Discord",
+      "download": "Download Horizon",
+      "compatibilityNote": "Open to everyone on Horizon or any vanilla Minecraft: Java Edition 26.3 client."
     },
     "sponsor": {
       "title": "Your Minecraft<br/>Server, <accent>24/7 Online.</accent>",
