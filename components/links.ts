@@ -7,3 +7,4 @@ export const SPONSOR_URL = "https://opencollective.com/horizonrust";
 export const BUILD_URL = "/docs/how-horizon-is-built";
 export const SCULK_URL = "https://my.sculkhosting.com/ref/horizon";
 export const RUST_WIKI_URL = "https://en.wikipedia.org/wiki/Rust_(programming_language)";
+export const SMP_ADDRESS = "play.playhorizon.dev";

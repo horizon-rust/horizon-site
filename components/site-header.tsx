@@ -15,6 +15,7 @@ type NavKey = keyof Messages["header"]["nav"];
 
 const NAV: { key: NavKey; href: string }[] = [
   { key: "about", href: "/#about" },
+  { key: "smp", href: "/#smp" },
   { key: "hub", href: "/hub" },
   { key: "benchmarks", href: "/benchmarks" },
   { key: "mods", href: "/mods" },
@@ -86,7 +87,7 @@ function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, shop = fa
         </Link>
 
         {/* With the shop's entry the row is one link longer: tighter gaps below xl keep Download inside 1024 px. */}
-        <nav aria-label={t.mainNav} className={`hidden items-center text-sm text-white/65 lg:flex ${shop ? "gap-5 xl:gap-8" : "gap-8"}`}>
+        <nav aria-label={t.mainNav} className={`hidden items-center text-sm text-white/65 lg:flex ${shop ? "gap-4 xl:gap-7" : "gap-6 xl:gap-7"}`}>
           {nav.map((item) => (
             <Link
               key={item.href}

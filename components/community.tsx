@@ -1,9 +1,12 @@
 import type { ComponentType, SVGProps } from "react";
+import { CopyServerIp } from "@/components/copy-server-ip";
 import { getMessages, type Locale, type Messages } from "@/components/i18n";
 import { codeUrl, REPO_URL, type CodeHost } from "@/components/code-host";
-import { DiscordIcon, DollarIcon, GitHubIcon, GitLabIcon, ShieldIcon } from "@/components/icons";
-import { BUILD_URL, DISCORD_URL, SPONSOR_URL } from "@/components/links";
+import { DiscordIcon, DollarIcon, GitHubIcon, GitLabIcon, HorizonMark, ShieldIcon } from "@/components/icons";
+import { BUILD_URL, DISCORD_URL, SMP_ADDRESS, SPONSOR_URL } from "@/components/links";
 import { PixelAurora } from "@/components/pixel-aurora";
+
+const SMP_FEATURES = ["survival", "economy", "claims", "auction"] as const;
 
 const GLASS = {
   card: "bg-white/[0.06] backdrop-blur-xl hover:bg-white/[0.1] focus-visible:ring-[#a98fff]",
@@ -41,7 +44,7 @@ const links = (host: CodeHost): Card[] => [
 ];
 
 export function Community({ locale, host }: { locale: Locale; host: CodeHost }) {
-  const t = getMessages(locale).home.community;
+  const { community: t, smp } = getMessages(locale).home;
   return (
     <section
       id="community"
@@ -80,6 +83,44 @@ export function Community({ locale, host }: { locale: Locale; host: CodeHost }) 
             </li>
           ))}
         </ul>
+
+        <div
+          id="smp"
+          className="mt-4 scroll-mt-24 rounded-xl border border-white/[0.1] bg-white/[0.06] p-6 backdrop-blur-xl sm:mt-5 sm:p-7"
+        >
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] lg:items-center lg:gap-10">
+            <div>
+              <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-white/70 sm:text-sm">
+                <HorizonMark className="size-4 shrink-0" />
+                <span>{smp.eyebrow}</span>
+                <span aria-hidden className="text-white/30">
+                  ·
+                </span>
+                <span className="text-[#c4b5ff]">{smp.version}</span>
+              </p>
+              <h3 className="mt-2.5 font-display text-xl font-semibold tracking-[-0.025em] text-white sm:text-2xl">
+                {smp.title}
+              </h3>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-pretty text-white/75 sm:text-[15px]">
+                {smp.lead}
+              </p>
+              <ul aria-label={smp.featuresLabel} className="mt-4 flex flex-wrap gap-2">
+                {SMP_FEATURES.map((key) => (
+                  <li
+                    key={key}
+                    className="rounded-lg border border-white/[0.08] bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-white/85"
+                  >
+                    {smp.features[key]}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <CopyServerIp address={SMP_ADDRESS} t={smp} variant="card" />
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

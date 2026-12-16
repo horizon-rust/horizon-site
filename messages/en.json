@@ -11,6 +11,7 @@
   "header": {
     "nav": {
       "about": "About",
+      "smp": "SMP",
       "hub": "Hub",
       "benchmarks": "Benchmarks",
       "mods": "Mods",
@@ -90,6 +91,26 @@
           "body": "Horizon's code is under the GNU LGPL v3 or later. It contains no Minecraft code, assets or data; those belong to Mojang and Microsoft under the Minecraft EULA."
         }
       }
+    },
+    "smp": {
+      "heroLabel": "Official SMP",
+      "eyebrow": "Official Horizon SMP",
+      "version": "Minecraft 26.3",
+      "title": "Play on our community survival server.",
+      "lead": "Our SMP runs on Horizon's own Rust server. Anyone can join with Horizon or any Minecraft: Java Edition 26.3 client, with no mods required.",
+      "featuresLabel": "SMP server features",
+      "features": {
+        "survival": "Survival",
+        "economy": "Economy",
+        "claims": "Land claims",
+        "auction": "Auction house"
+      },
+      "addressLabel": "Server address · Java Edition 26.3",
+      "copy": "Copy server IP {address}",
+      "copyShort": "Copy IP",
+      "copied": "Copied!",
+      "copiedAnnouncement": "Copied {address} to clipboard",
+      "selected": "Selected: press Ctrl+C to copy"
     },
     "sponsor": {
       "title": "Your Minecraft<br/>Server, <accent>24/7 Online.</accent>",
