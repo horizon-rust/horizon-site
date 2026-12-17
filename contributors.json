@@ -1,12 +1,12 @@
 {
- "generatedAt": "2026-12-17T13:16:41.796Z",
+ "generatedAt": "2026-12-17T22:10:49.068Z",
  "rule": "merged-prs-with-coauthors+reviews/3",
  "contributors": [
   {
    "login": "rdbtCVS",
    "avatarUrl": "https://avatars.githubusercontent.com/u/87152661?v=4",
-   "prs": 1617,
-   "reviews": 2608
+   "prs": 1660,
+   "reviews": 2609
   },
   {
    "login": "ludovic111",
@@ -23,7 +23,7 @@
   {
    "login": "levzzz5154",
    "avatarUrl": "https://avatars.githubusercontent.com/u/86072227?v=4",
-   "prs": 1153,
+   "prs": 1226,
    "reviews": 1488
   },
   {
@@ -47,7 +47,7 @@
   {
    "login": "CocofireHD",
    "avatarUrl": "https://avatars.githubusercontent.com/u/192959833?v=4",
-   "prs": 259,
+   "prs": 260,
    "reviews": 224
   },
   {
@@ -84,7 +84,7 @@
    "login": "angel2rider",
    "avatarUrl": "https://avatars.githubusercontent.com/u/159677645?v=4",
    "prs": 257,
-   "reviews": 33
+   "reviews": 35
   },
   {
    "login": "Xmilon",
@@ -203,7 +203,7 @@
   {
    "login": "TheApple05",
    "avatarUrl": "https://avatars.githubusercontent.com/u/75060304?v=4",
-   "prs": 96,
+   "prs": 99,
    "reviews": 0
   },
   {
@@ -261,16 +261,16 @@
    "reviews": 0
   },
   {
+   "login": "liqttt",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/170752801?v=4",
+   "prs": 52,
+   "reviews": 3
+  },
+  {
    "login": "RINNECODER",
    "avatarUrl": "https://avatars.githubusercontent.com/u/93304526?v=4",
    "prs": 54,
    "reviews": 0
-  },
-  {
-   "login": "liqttt",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/170752801?v=4",
-   "prs": 50,
-   "reviews": 3
   },
   {
    "login": "sl4ppleware",
@@ -1923,6 +1923,12 @@
    "reviews": 0
   },
   {
+   "login": "320z",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/166199928?v=4",
+   "prs": 1,
+   "reviews": 0
+  },
+  {
    "login": "abduvaliy-engineer",
    "avatarUrl": "https://avatars.githubusercontent.com/u/271904511?v=4",
    "prs": 1,
@@ -2677,6 +2683,12 @@
    "avatarUrl": "https://avatars.githubusercontent.com/u/283038072?v=4",
    "prs": 0,
    "reviews": 1
+  },
+  {
+   "login": "TFOURC",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/188186828?v=4",
+   "prs": 1,
+   "reviews": 0
   },
   {
    "login": "TheDanikReal",
