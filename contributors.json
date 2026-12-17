@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-17T00:13:19.618Z",
+ "generatedAt": "2026-12-17T06:00:51.627Z",
  "rule": "merged-prs-with-coauthors+reviews/3",
  "contributors": [
   {
    "login": "rdbtCVS",
    "avatarUrl": "https://avatars.githubusercontent.com/u/87152661?v=4",
-   "prs": 1586,
+   "prs": 1601,
    "reviews": 2608
   },
   {
@@ -23,7 +23,7 @@
   {
    "login": "levzzz5154",
    "avatarUrl": "https://avatars.githubusercontent.com/u/86072227?v=4",
-   "prs": 1126,
+   "prs": 1149,
    "reviews": 1428
   },
   {
@@ -84,7 +84,7 @@
    "login": "angel2rider",
    "avatarUrl": "https://avatars.githubusercontent.com/u/159677645?v=4",
    "prs": 252,
-   "reviews": 22
+   "reviews": 32
   },
   {
    "login": "Xmilon",
