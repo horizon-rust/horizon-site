@@ -1,12 +1,12 @@
 {
- "generatedAt": "2026-12-19T05:21:56.638Z",
+ "generatedAt": "2026-12-19T12:21:28.914Z",
  "rule": "merged-prs-with-coauthors+reviews/3",
  "contributors": [
   {
    "login": "rdbtCVS",
    "avatarUrl": "https://avatars.githubusercontent.com/u/87152661?v=4",
-   "prs": 1806,
-   "reviews": 2627
+   "prs": 1822,
+   "reviews": 2640
   },
   {
    "login": "ludovic111",
@@ -29,7 +29,7 @@
   {
    "login": "NikitaMGrimm",
    "avatarUrl": "https://avatars.githubusercontent.com/u/65914808?v=4",
-   "prs": 898,
+   "prs": 910,
    "reviews": 1032
   },
   {
@@ -579,6 +579,12 @@
    "reviews": 0
   },
   {
+   "login": "selfmonoraque5",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/86315101?v=4",
+   "prs": 20,
+   "reviews": 0
+  },
+  {
    "login": "Zaccou",
    "avatarUrl": "https://avatars.githubusercontent.com/u/102015756?v=4",
    "prs": 20,
@@ -593,12 +599,6 @@
   {
    "login": "JuanLuci",
    "avatarUrl": "https://avatars.githubusercontent.com/u/179360031?v=4",
-   "prs": 19,
-   "reviews": 0
-  },
-  {
-   "login": "selfmonoraque5",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/86315101?v=4",
    "prs": 19,
    "reviews": 0
   },
@@ -1737,6 +1737,12 @@
    "reviews": 0
   },
   {
+   "login": "jetzalel",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/75404100?v=4",
+   "prs": 2,
+   "reviews": 0
+  },
+  {
    "login": "kaicsm",
    "avatarUrl": "https://avatars.githubusercontent.com/u/68879185?v=4",
    "prs": 2,
@@ -2347,12 +2353,6 @@
    "avatarUrl": "https://avatars.githubusercontent.com/u/358418747?v=4",
    "prs": 0,
    "reviews": 1
-  },
-  {
-   "login": "jetzalel",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/75404100?v=4",
-   "prs": 1,
-   "reviews": 0
   },
   {
    "login": "johnpetersa19",
