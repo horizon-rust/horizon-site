@@ -221,7 +221,7 @@
         },
         "saves": {
           "name": "Region files and saves",
-          "detail": "Saves round-trip with vanilla, and worlds from 1.8 to 26.2 upgrade as vanilla's DataFixers do, superflat worlds included; old options.txt and hotbar.nbt files are upgraded too."
+          "detail": "Saves round-trip with vanilla, and worlds from 1.8 to 26.4 upgrade as vanilla's DataFixers do, superflat worlds included; old options.txt and hotbar.nbt files are upgraded too."
         },
         "entities": {
           "name": "Entities and physics",

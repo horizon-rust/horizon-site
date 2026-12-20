@@ -24,11 +24,11 @@ Guests can also use the host's workstations: the crafter, loom, stonecutter, gri
 
 ## Open to LAN
 
-As in vanilla, **Open to LAN** in the pause menu lets people on the same network join your world. They see it in their server list. A vanilla 26.3 client can join a Horizon LAN world, and Horizon can join a vanilla one. A LAN world checks its guests' Minecraft accounts when you play signed in, and is in offline mode when you play under an offline name.
+As in vanilla, **Open to LAN** in the pause menu lets people on the same network join your world. They see it in their server list. A vanilla 26.4.1 client can join a Horizon LAN world, and Horizon can join a vanilla one. A LAN world checks its guests' Minecraft accounts when you play signed in, and is in offline mode when you play under an offline name.
 
 ## Joining a server
 
-The Multiplayer page works like vanilla's: **Add server** saves one, **Direct connect** takes an address, and your servers are listed with their message of the day and ping. Horizon joins vanilla 26.3 servers and Horizon's own.
+The Multiplayer page works like vanilla's: **Add server** saves one, **Direct connect** takes an address, and your servers are listed with their message of the day and ping. Horizon joins vanilla 26.4.1 servers and Horizon's own.
 
 **Online mode.** Most public servers run in online mode: they check that each player really owns Minecraft by asking Mojang. Horizon joins them with the Microsoft account you signed in with in the launcher, as vanilla does. Your chat is signed too, so servers that require secure chat work. Under an offline name, Horizon joins only servers in offline mode (`online-mode=false`).
 
@@ -38,4 +38,4 @@ Anyone can join an offline server under any name, so run one only on your networ
 
 ## Vanilla players on a Horizon server
 
-A vanilla 26.3 client can join a Horizon server, and in online mode it signs in with its own account as on a vanilla server. Secure chat works for those players.
+A vanilla 26.4.1 client can join a Horizon server, and in online mode it signs in with its own account as on a vanilla server. Secure chat works for those players.
