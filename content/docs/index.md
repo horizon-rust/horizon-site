@@ -13,7 +13,7 @@ Horizon is Minecraft: Java Edition 26.4.1 rewritten in Rust. You install it with
 
 - **Not Minecraft itself.** Horizon contains no Minecraft code, assets or data, and it never downloads them. You need your own legally obtained copy of Minecraft: Java Edition 26.4.1. Horizon builds its game files from that copy, on your computer.
 - **Not a place where Java mods run.** Forge, NeoForge, Fabric and Quilt mod jars do **not** work in Horizon, and neither do Mixins. Horizon has its own mod system, and the launcher can port some Java mods' content. See [Mods and data packs](/docs/mods) and [Modpacks](/docs/modpacks).
-- **Not for other versions.** Horizon plays Java Edition 26.4.1. Worlds from older versions (1.8 to 26.3) are upgraded the way vanilla upgrades them.
+- **Not for other versions.** Horizon plays Java Edition 26.4.1. Worlds from older versions (1.8 to 26.4) are upgraded the way vanilla upgrades them.
 - **Not an official Minecraft product.** It is not approved by or associated with Mojang or Microsoft.
 
 ## Supported systems

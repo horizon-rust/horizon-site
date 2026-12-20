@@ -32,7 +32,7 @@ Yes. A vanilla 26.4.1 client can join a Horizon server and a Horizon LAN world. 
 
 ## Can I use my existing worlds?
 
-Yes. Worlds from Minecraft 1.8 to 26.3 are upgraded the way vanilla upgrades them, and saves use vanilla's format. Copy your world into the game folder's `saves` folder, and make a backup first, as you would before opening a world in any new version.
+Yes. Worlds from Minecraft 1.8 to 26.4 are upgraded the way vanilla upgrades them, and saves use vanilla's format. Copy your world into the game folder's `saves` folder, and make a backup first, as you would before opening a world in any new version.
 
 ## Where are my worlds and settings?
 
