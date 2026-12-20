@@ -7,7 +7,7 @@ import en from "@/messages/en.json";
 export const SITE_URL = (process.env.SITE_URL || "https://playhorizon.dev").replace(/\/+$/, "");
 export const SITE_HOST = new URL(SITE_URL).host;
 export const SITE_NAME = "Horizon";
-export const MC_VERSION = "26.3";
+export const MC_VERSION = "26.4.1";
 export const SITE_TITLE = format(en.meta.title, { mcVersion: MC_VERSION });
 export const SITE_DESCRIPTION = format(en.meta.description, { mcVersion: MC_VERSION });
 export const ALTERNATE_NAMES = ["Minecraft Rust Edition", "Horizon Minecraft", "Horizon launcher"];

@@ -1,6 +1,6 @@
 # Host a server
 
-`horizon-server` runs a Minecraft: Java Edition 26.3 server with Horizon's own game as the engine. It is one native program: no Java, one settings file, a web panel and backups. Vanilla 26.3 clients and Horizon clients can join it.
+`horizon-server` runs a Minecraft: Java Edition 26.4.1 server with Horizon's own game as the engine. It is one native program: no Java, one settings file, a web panel and backups. Vanilla 26.4.1 clients and Horizon clients can join it.
 
 There are two ways to run one. The launcher's **Servers** page does everything with buttons and no commands. The command line is for a VPS or a headless machine. Both run the same program and keep the same folder.
 
@@ -8,7 +8,7 @@ There are two ways to run one. The launcher's **Servers** page does everything w
 
 ## Before you start
 
-- **You need your own copy of Minecraft 26.3**, like for playing: the server reads its game files from the ones you prepared. See [Install](/docs/install#what-you-need).
+- **You need your own copy of Minecraft 26.4.1**, like for playing: the server reads its game files from the ones you prepared. See [Install](/docs/install#what-you-need).
 - **Servers check Minecraft accounts by default**, as vanilla's do: every player signs in with a Microsoft account, Horizon and vanilla players alike. A server that doesn't (offline mode) lets anyone who can reach it join under any name. Keep such a server on your network or a VPN such as Tailscale, and use a whitelist ("Friends only" in the launcher).
 - Nothing of Mojang's is downloaded or shipped with the server.
 
@@ -100,13 +100,13 @@ The script downloads the latest release from GitHub, checks it against the SHA-2
 
 ### 2. Prepare the game files
 
-You need Minecraft 26.3 played once, Java 25 (a JDK) and the 26.3 `server.jar`, which is the `downloads.server.url` in your launcher's `versions/26.3/26.3.json`. Then:
+You need Minecraft 26.4.1 played once, Java 25 (a JDK) and the 26.4.1 `server.jar`, which is the `downloads.server.url` in your launcher's `versions/26.4.1/26.4.1.json`. Then:
 
 ```sh
 horizon-prepare --prepare --server-jar /path/to/server.jar
 ```
 
-**On a machine with no Minecraft**, prepare on your own computer (with the launcher or `horizon-prepare`) and copy the prepared `26.3` folder to the server, into `~/.local/share/horizon/game-files/horizon-client/26.3`.
+**On a machine with no Minecraft**, prepare on your own computer (with the launcher or `horizon-prepare`) and copy the prepared `26.4.1` folder to the server, into `~/.local/share/horizon/game-files/horizon-client/26.4.1`.
 
 ### 3. First run
 
