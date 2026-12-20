@@ -12,8 +12,8 @@ export type ModsFeed = { source: ModsSource; projects: ModProject[]; registry: M
 
 const SCHEMA = 1;
 const KNOWN = new Set<string>(KINDS.map(([k]) => k));
-// The index was 1.29 MB on 2026-12-01.
-export const MODS_INDEX_MAX_BYTES = 4 << 20;
+// The index grew past 4 MiB (4.5 MiB, 428 projects) by 2026-12-20; match the launcher's 16 MiB MAX_INDEX.
+export const MODS_INDEX_MAX_BYTES = 16 << 20;
 
 export function readIndex(index: unknown): ModProject[] | null {
   if (!index || typeof index !== "object") return null;
