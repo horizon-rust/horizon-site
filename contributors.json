@@ -1,12 +1,12 @@
 {
- "generatedAt": "2026-12-22T00:43:04.139Z",
+ "generatedAt": "2026-12-22T14:13:09.004Z",
  "rule": "merged-prs-with-coauthors+reviews/3",
  "contributors": [
   {
    "login": "rdbtCVS",
    "avatarUrl": "https://avatars.githubusercontent.com/u/87152661?v=4",
-   "prs": 1895,
-   "reviews": 2735
+   "prs": 2077,
+   "reviews": 2779
   },
   {
    "login": "ludovic111",
@@ -23,13 +23,13 @@
   {
    "login": "levzzz5154",
    "avatarUrl": "https://avatars.githubusercontent.com/u/86072227?v=4",
-   "prs": 1239,
+   "prs": 1263,
    "reviews": 1488
   },
   {
    "login": "NikitaMGrimm",
    "avatarUrl": "https://avatars.githubusercontent.com/u/65914808?v=4",
-   "prs": 940,
+   "prs": 984,
    "reviews": 1032
   },
   {
@@ -45,6 +45,12 @@
    "reviews": 0
   },
   {
+   "login": "TheApple05",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/75060304?v=4",
+   "prs": 561,
+   "reviews": 0
+  },
+  {
    "login": "CocofireHD",
    "avatarUrl": "https://avatars.githubusercontent.com/u/192959833?v=4",
    "prs": 269,
@@ -53,7 +59,7 @@
   {
    "login": "Online5277",
    "avatarUrl": "https://avatars.githubusercontent.com/u/84875247?v=4",
-   "prs": 113,
+   "prs": 115,
    "reviews": 357
   },
   {
@@ -65,7 +71,7 @@
   {
    "login": "angel2rider",
    "avatarUrl": "https://avatars.githubusercontent.com/u/159677645?v=4",
-   "prs": 283,
+   "prs": 288,
    "reviews": 69
   },
   {
@@ -77,7 +83,7 @@
   {
    "login": "ilguerro",
    "avatarUrl": "https://avatars.githubusercontent.com/u/40391857?v=4",
-   "prs": 315,
+   "prs": 321,
    "reviews": 0
   },
   {
@@ -101,7 +107,7 @@
   {
    "login": "LionSpacer",
    "avatarUrl": "https://avatars.githubusercontent.com/u/165512828?v=4",
-   "prs": 238,
+   "prs": 240,
    "reviews": 0
   },
   {
@@ -115,12 +121,6 @@
    "avatarUrl": "https://avatars.githubusercontent.com/u/77858565?v=4",
    "prs": 178,
    "reviews": 16
-  },
-  {
-   "login": "TheApple05",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/75060304?v=4",
-   "prs": 194,
-   "reviews": 0
   },
   {
    "login": "dontstopgorkingit",
@@ -141,16 +141,16 @@
    "reviews": 0
   },
   {
+   "login": "martipops",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/15958874?v=4",
+   "prs": 88,
+   "reviews": 49
+  },
+  {
    "login": "merenotnoonereal",
    "avatarUrl": "https://avatars.githubusercontent.com/u/171196092?v=4",
    "prs": 137,
    "reviews": 0
-  },
-  {
-   "login": "martipops",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/15958874?v=4",
-   "prs": 86,
-   "reviews": 49
   },
   {
    "login": "Mayonesu0",
@@ -237,6 +237,12 @@
    "reviews": 0
   },
   {
+   "login": "SkyeSlav",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/13040310?v=4",
+   "prs": 75,
+   "reviews": 0
+  },
+  {
    "login": "senjinthedragon",
    "avatarUrl": "https://avatars.githubusercontent.com/u/7110929?v=4",
    "prs": 73,
@@ -245,31 +251,25 @@
   {
    "login": "Teiwazik",
    "avatarUrl": "https://avatars.githubusercontent.com/u/67657185?v=4",
-   "prs": 69,
+   "prs": 71,
    "reviews": 0
   },
   {
    "login": "liqttt",
    "avatarUrl": "https://avatars.githubusercontent.com/u/170752801?v=4",
-   "prs": 65,
+   "prs": 66,
    "reviews": 3
   },
   {
    "login": "masa-masa-0314",
    "avatarUrl": "https://avatars.githubusercontent.com/u/348336850?v=4",
-   "prs": 68,
+   "prs": 69,
    "reviews": 0
   },
   {
    "login": "Skr1zzzz",
    "avatarUrl": "https://avatars.githubusercontent.com/u/273194090?v=4",
    "prs": 68,
-   "reviews": 0
-  },
-  {
-   "login": "SkyeSlav",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/13040310?v=4",
-   "prs": 63,
    "reviews": 0
   },
   {
@@ -293,7 +293,7 @@
   {
    "login": "degepie",
    "avatarUrl": "https://avatars.githubusercontent.com/u/14111678?v=4",
-   "prs": 49,
+   "prs": 50,
    "reviews": 0
   },
   {
@@ -321,16 +321,16 @@
    "reviews": 0
   },
   {
+   "login": "R4dioactif",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/134350494?v=4",
+   "prs": 45,
+   "reviews": 1
+  },
+  {
    "login": "socksprox",
    "avatarUrl": "https://avatars.githubusercontent.com/u/36358673?v=4",
    "prs": 43,
    "reviews": 3
-  },
-  {
-   "login": "R4dioactif",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/134350494?v=4",
-   "prs": 44,
-   "reviews": 1
   },
   {
    "login": "RLC248",
@@ -347,6 +347,12 @@
   {
    "login": "glitchsnake",
    "avatarUrl": "https://avatars.githubusercontent.com/u/204201845?v=4",
+   "prs": 43,
+   "reviews": 0
+  },
+  {
+   "login": "samyost1",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/90903248?v=4",
    "prs": 43,
    "reviews": 0
   },
@@ -417,6 +423,12 @@
    "reviews": 0
   },
   {
+   "login": "ExecuteOrd66",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/57319507?v=4",
+   "prs": 34,
+   "reviews": 0
+  },
+  {
    "login": "iLostName",
    "avatarUrl": "https://avatars.githubusercontent.com/u/55976057?v=4",
    "prs": 34,
@@ -425,12 +437,6 @@
   {
    "login": "MrCloudy2",
    "avatarUrl": "https://avatars.githubusercontent.com/u/123890706?v=4",
-   "prs": 34,
-   "reviews": 0
-  },
-  {
-   "login": "samyost1",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/90903248?v=4",
    "prs": 34,
    "reviews": 0
   },
@@ -459,15 +465,15 @@
    "reviews": 0
   },
   {
-   "login": "foudretbr",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/86318354?v=4",
+   "login": "fluxxy33",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/217227875?v=4",
    "prs": 29,
    "reviews": 0
   },
   {
-   "login": "fluxxy33",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/217227875?v=4",
-   "prs": 28,
+   "login": "foudretbr",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/86318354?v=4",
+   "prs": 29,
    "reviews": 0
   },
   {
@@ -507,8 +513,8 @@
    "reviews": 0
   },
   {
-   "login": "ExecuteOrd66",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/57319507?v=4",
+   "login": "echo-ilovech3ss",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/272713819?v=4",
    "prs": 25,
    "reviews": 0
   },
@@ -543,8 +549,8 @@
    "reviews": 0
   },
   {
-   "login": "echo-ilovech3ss",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/272713819?v=4",
+   "login": "kwent-theking",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/273445429?v=4",
    "prs": 23,
    "reviews": 0
   },
@@ -573,14 +579,14 @@
    "reviews": 0
   },
   {
-   "login": "Kerlann",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/34661926?v=4",
+   "login": "jvz-devx",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/44496570?v=4",
    "prs": 21,
    "reviews": 0
   },
   {
-   "login": "kwent-theking",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/273445429?v=4",
+   "login": "Kerlann",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/34661926?v=4",
    "prs": 21,
    "reviews": 0
   },
@@ -617,12 +623,6 @@
   {
    "login": "JuanLuci",
    "avatarUrl": "https://avatars.githubusercontent.com/u/179360031?v=4",
-   "prs": 19,
-   "reviews": 0
-  },
-  {
-   "login": "jvz-devx",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/44496570?v=4",
    "prs": 19,
    "reviews": 0
   },
@@ -675,6 +675,12 @@
    "reviews": 0
   },
   {
+   "login": "darkliro",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/187828993?v=4",
+   "prs": 16,
+   "reviews": 0
+  },
+  {
    "login": "ErikKalikas",
    "avatarUrl": "https://avatars.githubusercontent.com/u/231414480?v=4",
    "prs": 16,
@@ -699,14 +705,14 @@
    "reviews": 0
   },
   {
-   "login": "ASOwnerYT",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/23545044?v=4",
-   "prs": 15,
+   "login": "registeredus3r",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/166620068?v=4",
+   "prs": 16,
    "reviews": 0
   },
   {
-   "login": "darkliro",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/187828993?v=4",
+   "login": "ASOwnerYT",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/23545044?v=4",
    "prs": 15,
    "reviews": 0
   },
@@ -777,6 +783,12 @@
    "reviews": 0
   },
   {
+   "login": "Joey-Einerhand",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/19751158?v=4",
+   "prs": 13,
+   "reviews": 0
+  },
+  {
    "login": "LookImEcho-Rick",
    "avatarUrl": "https://avatars.githubusercontent.com/u/62575172?v=4",
    "prs": 13,
@@ -785,12 +797,6 @@
   {
    "login": "maaz7409",
    "avatarUrl": "https://avatars.githubusercontent.com/u/171647753?v=4",
-   "prs": 13,
-   "reviews": 0
-  },
-  {
-   "login": "registeredus3r",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/166620068?v=4",
    "prs": 13,
    "reviews": 0
   },
@@ -816,6 +822,12 @@
    "login": "valkdzx",
    "avatarUrl": "https://avatars.githubusercontent.com/u/212910440?v=4",
    "prs": 12,
+   "reviews": 0
+  },
+  {
+   "login": "Atreus171",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/118770517?v=4",
+   "prs": 11,
    "reviews": 0
   },
   {
@@ -861,12 +873,6 @@
    "reviews": 0
   },
   {
-   "login": "Atreus171",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/118770517?v=4",
-   "prs": 10,
-   "reviews": 0
-  },
-  {
    "login": "BPMichon",
    "avatarUrl": "https://avatars.githubusercontent.com/u/79258091?v=4",
    "prs": 10,
@@ -875,12 +881,6 @@
   {
    "login": "hunixcode",
    "avatarUrl": "https://avatars.githubusercontent.com/u/211940501?v=4",
-   "prs": 10,
-   "reviews": 0
-  },
-  {
-   "login": "Joey-Einerhand",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/19751158?v=4",
    "prs": 10,
    "reviews": 0
   },
@@ -1023,6 +1023,12 @@
    "reviews": 0
   },
   {
+   "login": "allenplay7",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/94701352?v=4",
+   "prs": 7,
+   "reviews": 0
+  },
+  {
    "login": "EduardoSA8006",
    "avatarUrl": "https://avatars.githubusercontent.com/u/188271060?v=4",
    "prs": 7,
@@ -1055,6 +1061,12 @@
   {
    "login": "loicpiller",
    "avatarUrl": "https://avatars.githubusercontent.com/u/138696381?v=4",
+   "prs": 7,
+   "reviews": 0
+  },
+  {
+   "login": "Poisonsting",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/3866157?v=4",
    "prs": 7,
    "reviews": 0
   },
@@ -1095,12 +1107,6 @@
    "reviews": 0
   },
   {
-   "login": "allenplay7",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/94701352?v=4",
-   "prs": 6,
-   "reviews": 0
-  },
-  {
    "login": "Alysia42",
    "avatarUrl": "https://avatars.githubusercontent.com/u/31002936?v=4",
    "prs": 6,
@@ -1125,6 +1131,12 @@
    "reviews": 0
   },
   {
+   "login": "FitchWorks",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/347134644?v=4",
+   "prs": 6,
+   "reviews": 0
+  },
+  {
    "login": "Gamesebastian4",
    "avatarUrl": "https://avatars.githubusercontent.com/u/131413969?v=4",
    "prs": 6,
@@ -1143,14 +1155,14 @@
    "reviews": 0
   },
   {
-   "login": "NongTham",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/90681420?v=4",
+   "login": "momoshamiko",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/130173882?v=4",
    "prs": 6,
    "reviews": 0
   },
   {
-   "login": "Poisonsting",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/3866157?v=4",
+   "login": "NongTham",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/90681420?v=4",
    "prs": 6,
    "reviews": 0
   },
@@ -1181,6 +1193,12 @@
   {
    "login": "Sticky-Bug",
    "avatarUrl": "https://avatars.githubusercontent.com/u/264815924?v=4",
+   "prs": 6,
+   "reviews": 0
+  },
+  {
+   "login": "Thijs226",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/178910307?v=4",
    "prs": 6,
    "reviews": 0
   },
@@ -1227,14 +1245,20 @@
    "reviews": 0
   },
   {
-   "login": "FitchWorks",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/347134644?v=4",
+   "login": "IanWorley",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/44382773?v=4",
    "prs": 5,
    "reviews": 0
   },
   {
-   "login": "IanWorley",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/44382773?v=4",
+   "login": "jetzalel",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/75404100?v=4",
+   "prs": 5,
+   "reviews": 0
+  },
+  {
+   "login": "Kurenaiiiii",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/144039551?v=4",
    "prs": 5,
    "reviews": 0
   },
@@ -1323,12 +1347,6 @@
    "reviews": 0
   },
   {
-   "login": "Kurenaiiiii",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/144039551?v=4",
-   "prs": 4,
-   "reviews": 0
-  },
-  {
    "login": "LoneStarrr",
    "avatarUrl": "https://avatars.githubusercontent.com/u/62477472?v=4",
    "prs": 4,
@@ -1343,12 +1361,6 @@
   {
    "login": "lukehinojosa",
    "avatarUrl": "https://avatars.githubusercontent.com/u/89804715?v=4",
-   "prs": 4,
-   "reviews": 0
-  },
-  {
-   "login": "momoshamiko",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/130173882?v=4",
    "prs": 4,
    "reviews": 0
   },
@@ -1401,9 +1413,21 @@
    "reviews": 0
   },
   {
+   "login": "vantoanvh",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/211197531?v=4",
+   "prs": 4,
+   "reviews": 0
+  },
+  {
    "login": "Zenilea",
    "avatarUrl": "https://avatars.githubusercontent.com/u/87155319?v=4",
    "prs": 4,
+   "reviews": 0
+  },
+  {
+   "login": "320z",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/166199928?v=4",
+   "prs": 3,
    "reviews": 0
   },
   {
@@ -1493,12 +1517,6 @@
   {
    "login": "iur33",
    "avatarUrl": "https://avatars.githubusercontent.com/u/202745528?v=4",
-   "prs": 3,
-   "reviews": 0
-  },
-  {
-   "login": "jetzalel",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/75404100?v=4",
    "prs": 3,
    "reviews": 0
   },
@@ -1593,12 +1611,6 @@
    "reviews": 0
   },
   {
-   "login": "320z",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/166199928?v=4",
-   "prs": 2,
-   "reviews": 0
-  },
-  {
    "login": "adiraj66132",
    "avatarUrl": "https://avatars.githubusercontent.com/u/198093090?v=4",
    "prs": 2,
@@ -1665,6 +1677,12 @@
    "reviews": 0
   },
   {
+   "login": "Chaxtell",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/196405174?v=4",
+   "prs": 2,
+   "reviews": 0
+  },
+  {
    "login": "Corbonat",
    "avatarUrl": "https://avatars.githubusercontent.com/u/119676769?v=4",
    "prs": 2,
@@ -1691,6 +1709,18 @@
   {
    "login": "Echo-0-Code",
    "avatarUrl": "https://avatars.githubusercontent.com/u/348426450?v=4",
+   "prs": 2,
+   "reviews": 0
+  },
+  {
+   "login": "Errashkegal",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/62212308?v=4",
+   "prs": 2,
+   "reviews": 0
+  },
+  {
+   "login": "errashkegall",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/25726199?v=4",
    "prs": 2,
    "reviews": 0
   },
@@ -1797,6 +1827,12 @@
    "reviews": 0
   },
   {
+   "login": "Liutprando08",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/132646615?v=4",
+   "prs": 2,
+   "reviews": 0
+  },
+  {
    "login": "LoAy-Ashraf-744",
    "avatarUrl": "https://avatars.githubusercontent.com/u/246365641?v=4",
    "prs": 2,
@@ -1851,6 +1887,12 @@
    "reviews": 0
   },
   {
+   "login": "MyamyL",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/89225255?v=4",
+   "prs": 2,
+   "reviews": 0
+  },
+  {
    "login": "nekotxs",
    "avatarUrl": "https://avatars.githubusercontent.com/u/68693406?v=4",
    "prs": 2,
@@ -1865,6 +1907,12 @@
   {
    "login": "Nixotica",
    "avatarUrl": "https://avatars.githubusercontent.com/u/107381993?v=4",
+   "prs": 2,
+   "reviews": 0
+  },
+  {
+   "login": "norithh",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/279371027?v=4",
    "prs": 2,
    "reviews": 0
   },
@@ -1911,6 +1959,12 @@
    "reviews": 0
   },
   {
+   "login": "sixzjd",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/175631061?v=4",
+   "prs": 2,
+   "reviews": 0
+  },
+  {
    "login": "sluisr",
    "avatarUrl": "https://avatars.githubusercontent.com/u/265182136?v=4",
    "prs": 2,
@@ -1937,6 +1991,12 @@
   {
    "login": "Swuarez",
    "avatarUrl": "https://avatars.githubusercontent.com/u/311397847?v=4",
+   "prs": 2,
+   "reviews": 0
+  },
+  {
+   "login": "thomasxd24",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/11338924?v=4",
    "prs": 2,
    "reviews": 0
   },
@@ -2043,6 +2103,12 @@
    "reviews": 1
   },
   {
+   "login": "Aplite36",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/252876638?v=4",
+   "prs": 1,
+   "reviews": 0
+  },
+  {
    "login": "Arthur-h871",
    "avatarUrl": "https://avatars.githubusercontent.com/u/183836725?v=4",
    "prs": 1,
@@ -2057,6 +2123,12 @@
   {
    "login": "Arunika77",
    "avatarUrl": "https://avatars.githubusercontent.com/u/147145957?v=4",
+   "prs": 1,
+   "reviews": 0
+  },
+  {
+   "login": "Ash12106",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/183269007?v=4",
    "prs": 1,
    "reviews": 0
   },
@@ -2133,12 +2205,6 @@
    "reviews": 0
   },
   {
-   "login": "Chaxtell",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/196405174?v=4",
-   "prs": 1,
-   "reviews": 0
-  },
-  {
    "login": "Cottleta",
    "avatarUrl": "https://avatars.githubusercontent.com/u/118626794?v=4",
    "prs": 1,
@@ -2211,18 +2277,6 @@
    "reviews": 0
   },
   {
-   "login": "Errashkegal",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/62212308?v=4",
-   "prs": 1,
-   "reviews": 0
-  },
-  {
-   "login": "errashkegall",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/25726199?v=4",
-   "prs": 1,
-   "reviews": 0
-  },
-  {
    "login": "evokerking1",
    "avatarUrl": "https://avatars.githubusercontent.com/u/118303818?v=4",
    "prs": 0,
@@ -2259,8 +2313,20 @@
    "reviews": 0
   },
   {
+   "login": "fsamod",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/244366531?v=4",
+   "prs": 1,
+   "reviews": 0
+  },
+  {
    "login": "Gabbotampo",
    "avatarUrl": "https://avatars.githubusercontent.com/u/173694085?v=4",
+   "prs": 1,
+   "reviews": 0
+  },
+  {
+   "login": "Garume",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/80187947?v=4",
    "prs": 1,
    "reviews": 0
   },
@@ -2273,6 +2339,12 @@
   {
    "login": "GithubKman",
    "avatarUrl": "https://avatars.githubusercontent.com/u/98433767?v=4",
+   "prs": 1,
+   "reviews": 0
+  },
+  {
+   "login": "goul4rt",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/38509926?v=4",
    "prs": 1,
    "reviews": 0
   },
@@ -2321,6 +2393,18 @@
   {
    "login": "Hedgeh09",
    "avatarUrl": "https://avatars.githubusercontent.com/u/38356240?v=4",
+   "prs": 1,
+   "reviews": 0
+  },
+  {
+   "login": "HerculeWu",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/44841149?v=4",
+   "prs": 1,
+   "reviews": 0
+  },
+  {
+   "login": "hi4444",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/62711898?v=4",
    "prs": 1,
    "reviews": 0
   },
@@ -2421,14 +2505,14 @@
    "reviews": 0
   },
   {
-   "login": "LilleboHaugen",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/109350644?v=4",
+   "login": "kochanhyun",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/43285549?v=4",
    "prs": 1,
    "reviews": 0
   },
   {
-   "login": "Liutprando08",
-   "avatarUrl": "https://avatars.githubusercontent.com/u/132646615?v=4",
+   "login": "LilleboHaugen",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/109350644?v=4",
    "prs": 1,
    "reviews": 0
   },
@@ -2459,6 +2543,12 @@
   {
    "login": "m-uvex",
    "avatarUrl": "https://avatars.githubusercontent.com/u/198449574?v=4",
+   "prs": 1,
+   "reviews": 0
+  },
+  {
+   "login": "madalintat",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/73785144?v=4",
    "prs": 1,
    "reviews": 0
   },
@@ -2583,6 +2673,12 @@
    "reviews": 0
   },
   {
+   "login": "olddognewflex",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/248738525?v=4",
+   "prs": 1,
+   "reviews": 0
+  },
+  {
    "login": "OsamahDev1",
    "avatarUrl": "https://avatars.githubusercontent.com/u/102727367?v=4",
    "prs": 1,
@@ -2627,6 +2723,12 @@
   {
    "login": "qweeren",
    "avatarUrl": "https://avatars.githubusercontent.com/u/48918603?v=4",
+   "prs": 1,
+   "reviews": 0
+  },
+  {
+   "login": "ratnm",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/199333249?v=4",
    "prs": 1,
    "reviews": 0
   },
@@ -2711,6 +2813,12 @@
   {
    "login": "sifi11",
    "avatarUrl": "https://avatars.githubusercontent.com/u/264699045?v=4",
+   "prs": 1,
+   "reviews": 0
+  },
+  {
+   "login": "sillygru",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/109289031?v=4",
    "prs": 1,
    "reviews": 0
   },
@@ -2817,6 +2925,12 @@
    "reviews": 0
   },
   {
+   "login": "Trezalord",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/264769961?v=4",
+   "prs": 1,
+   "reviews": 0
+  },
+  {
    "login": "utophii",
    "avatarUrl": "https://avatars.githubusercontent.com/u/87914821?v=4",
    "prs": 1,
@@ -2849,6 +2963,12 @@
   {
    "login": "waaberi",
    "avatarUrl": "https://avatars.githubusercontent.com/u/63151953?v=4",
+   "prs": 1,
+   "reviews": 0
+  },
+  {
+   "login": "WuDaojl818",
+   "avatarUrl": "https://avatars.githubusercontent.com/u/365108814?v=4",
    "prs": 1,
    "reviews": 0
   },
