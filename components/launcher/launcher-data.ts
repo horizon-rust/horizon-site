@@ -68,6 +68,8 @@ export const ICON_COLORS = ["#6b4bff", "#3b82f6", "#14b8a6", "#22c55e", "#eab308
 
 export type McVersion = { id: string; kind: "release" | "snapshot" | "old"; date: string };
 export const MC_VERSIONS: McVersion[] = [
+  { id: "26.4.1", kind: "release", date: "2026-12-17" },
+  { id: "26.4", kind: "release", date: "2026-12-08" },
   { id: "26.4 snapshot 3", kind: "snapshot", date: "2026-10-28" },
   { id: "26.4 snapshot 2", kind: "snapshot", date: "2026-10-21" },
   { id: "26.4 snapshot 1", kind: "snapshot", date: "2026-10-14" },
@@ -94,6 +96,7 @@ export const LOADERS: { id: LoaderId; name: string; note: string }[] = [
 
 export const JAVA_VERSIONS = [
   { id: MC_VERSION, label: `Release ${MC_VERSION}`, note: "Latest release" },
+  { id: "26.3", label: "Release 26.3", note: "Release" },
   { id: "26.2", label: "Release 26.2", note: "Release" },
   { id: "26.1", label: "Release 26.1", note: "Release" },
 ];
