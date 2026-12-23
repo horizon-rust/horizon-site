@@ -92,7 +92,7 @@ It may change `max_stack_size` (1 to 99) and `rarity` (`common`, `uncommon`, `ra
 
 ## Recipes, loot, tags, models and names
 
-Everything else uses vanilla 26.3's own formats, so the [Minecraft Wiki's](https://minecraft.wiki/w/Data_pack) pages on data packs and resource packs apply:
+Everything else uses vanilla 26.4.1's own formats, so the [Minecraft Wiki's](https://minecraft.wiki/w/Data_pack) pages on data packs and resource packs apply:
 
 - **Recipes** in `data/<id>/recipe/`, **loot tables** in `data/<id>/loot_table/`.
 - **Tags**: your own in `data/<id>/tags/`. To add to vanilla's (which pickaxe mines the block, for example), put a tag file in `data/minecraft/tags/`; to add to the convention tags NeoForge and Fabric mods share, in `data/c/tags/`. They add to the tag as a data pack does; `"replace": true` drops what came before it, and the log says so.

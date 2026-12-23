@@ -4,7 +4,7 @@ Short answers, with a link when there is more to say.
 
 ## Do I need to buy Minecraft?
 
-Yes. Horizon contains no Minecraft code, assets or data. It builds its game files from your own copy of Minecraft: Java Edition 26.3, on your computer. See [Install](/docs/install).
+Yes. Horizon contains no Minecraft code, assets or data. It builds its game files from your own copy of Minecraft: Java Edition 26.4.1, on your computer. See [Install](/docs/install).
 
 ## Is Horizon official?
 
@@ -28,11 +28,11 @@ Yes, one that owns Minecraft: Java Edition. Like other launchers, Horizon's laun
 
 ## Can vanilla players join my Horizon world or server?
 
-Yes. A vanilla 26.3 client can join a Horizon server and a Horizon LAN world. See [Multiplayer](/docs/multiplayer) and [Host a server](/docs/hosting).
+Yes. A vanilla 26.4.1 client can join a Horizon server and a Horizon LAN world. See [Multiplayer](/docs/multiplayer) and [Host a server](/docs/hosting).
 
 ## Can I use my existing worlds?
 
-Yes. Worlds from Minecraft 1.8 to 26.2 are upgraded the way vanilla upgrades them, and saves use vanilla's format. Copy your world into the game folder's `saves` folder, and make a backup first, as you would before opening a world in any new version.
+Yes. Worlds from Minecraft 1.8 to 26.3 are upgraded the way vanilla upgrades them, and saves use vanilla's format. Copy your world into the game folder's `saves` folder, and make a backup first, as you would before opening a world in any new version.
 
 ## Where are my worlds and settings?
 
@@ -48,7 +48,7 @@ Preparation runs vanilla's own data generator on your copy of the game, to read 
 
 ## How close is Horizon to vanilla?
 
-The harnesses compare Horizon with the real game on the same inputs, subsystem by subsystem; [the status table](/#parity) shows what they covered when the project started. Passing them is not proof that nothing else differs, and players still find differences. Parity work targets 26.3, redstone first. See [What Horizon is](/docs/).
+The harnesses compare Horizon with the real game on the same inputs, subsystem by subsystem; [the status table](/#parity) shows what they covered when the project started. Passing them is not proof that nothing else differs, and players still find differences. Parity work targets 26.4.1, redstone first. See [What Horizon is](/docs/).
 
 ## Which systems does it run on?
 

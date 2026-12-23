@@ -25,7 +25,7 @@ Every API has its own version (mods declare `api = "0.2"`, the server's control 
 
 ## How they are designed
 
-Each API starts from what its users need to do, and from how Horizon is built: Rust, wgpu and a server thread that runs every world. Horizon's APIs are its own: they are not modelled on another mod loader's, renderer's or server platform's. Vanilla Minecraft 26.3 is the reference for game concepts such as ids, commands and data packs.
+Each API starts from what its users need to do, and from how Horizon is built: Rust, wgpu and a server thread that runs every world. Horizon's APIs are its own: they are not modelled on another mod loader's, renderer's or server platform's. Vanilla Minecraft 26.4.1 is the reference for game concepts such as ids, commands and data packs.
 
 They are safe by default (content mods are data only, WebAssembly mods run in a sandbox, native mods build only after a warning; control sockets only listen on your computer, behind a token) and cost nothing when unused.
 

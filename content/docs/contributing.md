@@ -16,7 +16,7 @@ Questions and ideas are welcome on [Discord](https://discord.gg/HcTeMZxe5E). Bug
 
 ## Build it
 
-You need Rust (stable), Python 3.10 or newer, JDK 25 and, on Linux, the ALSA and udev headers (`libasound2-dev libudev-dev`). Horizon never downloads the game: it prepares its resources from your own copy of Minecraft 26.3.
+You need Rust (stable), Python 3.10 or newer, JDK 25 and, on Linux, the ALSA and udev headers (`libasound2-dev libudev-dev`). Horizon never downloads the game: it prepares its resources from your own copy of Minecraft 26.4.1.
 
 ```sh
 git clone https://github.com/horizon-rust/horizon.git
