@@ -39,6 +39,7 @@
       "privacy": "Política de privacidad",
       "terms": "Condiciones de venta",
       "refunds": "Reembolsos",
+      "codeSigning": "Política de firma de código",
       "shop": "Tienda"
     },
     "madeInRust": "Hecho en abierto, en Rust."
