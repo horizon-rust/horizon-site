@@ -130,6 +130,20 @@ export default async function DownloadPage() {
           </p>
         </section>
 
+        <section aria-labelledby="signing" className="mt-12">
+          <h2 id="signing" className="font-display text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] text-white">
+            Code signing
+          </h2>
+          <p className="mt-4">
+            Windows downloads are not code-signed yet. Horizon is applying for free signing by SignPath.io with a certificate from
+            SignPath Foundation; see the{" "}
+            <Link href="/code-signing" className={LINK}>
+              code signing policy
+            </Link>
+            .
+          </p>
+        </section>
+
         <p className="mt-12 text-sm font-medium text-white/80">{NOT_OFFICIAL}</p>
       </article>
     </main>

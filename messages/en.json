@@ -39,6 +39,7 @@
       "privacy": "Privacy policy",
       "terms": "Terms of sale",
       "refunds": "Refunds",
+      "codeSigning": "Code signing policy",
       "shop": "Shop"
     },
     "madeInRust": "Made in the open, in Rust."

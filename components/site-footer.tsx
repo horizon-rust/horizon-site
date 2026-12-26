@@ -13,6 +13,7 @@ const LEGAL = [
   { href: "/privacy", key: "privacy" },
   { href: "/terms", key: "terms" },
   { href: "/refunds", key: "refunds" },
+  { href: "/code-signing", key: "codeSigning" },
 ] as const;
 
 const LEGAL_LINK =
