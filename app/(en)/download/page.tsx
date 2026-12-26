@@ -135,7 +135,7 @@ export default async function DownloadPage() {
             Code signing
           </h2>
           <p className="mt-4">
-            Windows downloads are not code-signed yet. Horizon has applied for free signing by SignPath.io with a certificate from
+            Windows downloads are not code-signed yet. Horizon is applying for free signing by SignPath.io with a certificate from
             SignPath Foundation; see the{" "}
             <Link href="/code-signing" className={LINK}>
               code signing policy

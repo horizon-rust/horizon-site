@@ -12,7 +12,7 @@ export const metadata = pageMetadata({
 const COUNCIL = `${REPO_URL}/blob/main/.github/council.txt`;
 
 // SignPath Foundation (signpath.org/terms) asks for this page, linked from the home and download pages, with its
-// credit sentence, the team roles and the privacy policy. Once the first signed release is out, drop "applied".
+// credit sentence, the team roles and the privacy policy. Once the first signed release is out, drop "is applying".
 export default function CodeSigningPage() {
   return (
     <LegalPage
@@ -21,7 +21,7 @@ export default function CodeSigningPage() {
       accent="policy"
       intro={
         <p>
-          Horizon has applied to SignPath Foundation to sign its Windows programs. Until the application is approved, Windows downloads are not
+          Horizon is applying to SignPath Foundation to sign its Windows programs. Until it is approved, Windows downloads are not
           code-signed.
         </p>
       }
@@ -40,9 +40,8 @@ export default function CodeSigningPage() {
       <Part title="Team roles">
         <ul className="list-disc space-y-2 pl-5 marker:text-white/30">
           <li>
-            Committers and reviewers:{" "}
-            <Out href="https://github.com/orgs/horizon-rust/teams/horizon-team">the Horizon Team</Out>. Changes from anyone else are reviewed by a
-            team member before they are merged.
+            Committers and reviewers: the Horizon Team, currently the same people as <Out href={COUNCIL}>the Horizon Council</Out>. Changes from
+            anyone else are reviewed by a team member before they are merged.
           </li>
           <li>
             Approvers: <Out href={COUNCIL}>the Horizon Council</Out>. One of its members approves each signing request.
@@ -53,8 +52,18 @@ export default function CodeSigningPage() {
 
       <Part title="Privacy">
         <p>
-          What the launcher and the game can send, and how to turn it off, is in{" "}
-          <Out href={`${REPO_URL}/blob/main/docs/telemetry.md`}>Horizon&apos;s telemetry policy</Out>. What this website keeps is on{" "}
+          <Out href={`${REPO_URL}/blob/main/docs/telemetry.md`}>Horizon&apos;s telemetry policy</Out> lists the reports you can opt in to and the
+          anonymous &ldquo;I&apos;m playing&rdquo; ping, which is on until you turn it off in the launcher.
+        </p>
+        <p>
+          Some features contact other services. <Out href={`${REPO_URL}/blob/main/docs/cosmetics.md`}>Cosmetics</Out> sends Minecraft account IDs
+          to Horizon&apos;s cosmetics service.{" "}
+          <Out href={`${REPO_URL}/blob/main/docs/play-with-friends.md`}>Playing with friends</Out> asks Cloudflare&apos;s and Google&apos;s STUN
+          servers for your public address. Signing in uses Microsoft and Mojang, under{" "}
+          <Out href="https://www.microsoft.com/privacy/privacystatement">Microsoft&apos;s privacy statement</Out>.
+        </p>
+        <p>
+          What this website and the cosmetics service keep is on{" "}
           <Link href="/privacy" className={LINK}>
             the privacy page
           </Link>
