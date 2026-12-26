@@ -22,7 +22,7 @@ async function EditContent({ params }: Pick<PageProps<"/mods/[id]/edit">, "param
   const { id } = await params;
   const found = await getRegistryMod(id);
   if (!found) notFound();
-  const { project: p, feed } = found;
+  const { project: p, source } = found;
   return (
     <>
       <Link href={`/mods/${p.id}`} className="text-sm font-medium text-white/60 transition-colors hover:text-white">
@@ -48,7 +48,7 @@ async function EditContent({ params }: Pick<PageProps<"/mods/[id]/edit">, "param
             categories: categoriesOf(p),
             tags: tagsOf(p),
             screenshots: screenshotsOf(p),
-            previews: editPreviews(feed, p),
+            previews: editPreviews({ source }, p),
           }}
         />
       </div>

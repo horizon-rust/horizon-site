@@ -13,8 +13,7 @@ import { ModEditLink } from "@/components/mod-edit-link";
 import { ModGallery } from "@/components/mod-gallery";
 import { ModRating } from "@/components/mod-rating";
 import { getCodeHost } from "@/components/github-releases";
-import { getGitLabModEntries, getMod, getModRatings, getMods, getModsFeed } from "@/components/mods-data";
-import { isOfficialIn } from "@/components/mods-feed";
+import { getGitLabModEntries, getMod, getModEntry, getModRatings, getMods } from "@/components/mods-data";
 import { ModsMirrorNotice } from "@/components/mods-page";
 import {
   CAPABILITIES,
@@ -295,12 +294,12 @@ function Links({ p, entry, host }: { p: ModProject; entry: boolean; host: CodeHo
 
 async function ModContent({ params }: Pick<PageProps<"/mods/[id]">, "params">) {
   const { id } = await params;
-  const [feed, ratings, host] = await Promise.all([getModsFeed(), getModRatings(), getCodeHost()]);
+  const [found, ratings, host] = await Promise.all([getModEntry(id), getModRatings(), getCodeHost()]);
   const gitlabEntries = host === "gitlab" ? await getGitLabModEntries() : [];
-  const p = feed?.projects.find((x) => x.id === id);
-  if (!p) notFound();
+  if (!found) notFound();
+  const p = found.project;
   // The mirror's copy is shown as plain text: its descriptions and changelogs aren't rendered as Markdown.
-  const mirror = feed?.source === "mirror";
+  const mirror = found.source === "mirror";
   const v = p.versions[0];
   const rating = ratingOf(ratings, p.id);
   const authors = (p.authors ?? []).join(", ");
@@ -361,14 +360,14 @@ async function ModContent({ params }: Pick<PageProps<"/mods/[id]">, "params">) {
         <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:px-10">
           <div className="min-w-0">
             <p className="text-sm leading-relaxed text-white/55">
-              {isOfficialIn(feed, p)
+              {found.official
                 ? "Made by Horizon. "
                 : `Made by ${authors || "its authors"}. Its authors own it and answer for it. Not made or endorsed by the Horizon project. `}
               <a href={POLICY_URL} className={LINK}>
                 Mod policy
               </a>
             </p>
-            <ModsMirrorNotice feed={feed} locale="en" className="mt-3" />
+            <ModsMirrorNotice feed={found} locale="en" className="mt-3" />
             {p.description && (
               <div className="mt-6">
                 {mirror ? (

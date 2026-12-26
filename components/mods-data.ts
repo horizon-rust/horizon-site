@@ -3,7 +3,7 @@ import { answeredBy, codeHostName, gitlabFolderFiles, TREE_PAGES, type CodeHost 
 import { getCodeHost } from "@/components/github-releases";
 import { githubFetch } from "@/components/github-api";
 import { fetchMainFile, TAGS } from "@/components/github-fresh";
-import { loadModsFeed, modsMirrorInit, registryEntry, type ModsFeed } from "@/components/mods-feed";
+import { isOfficialIn, loadModsFeed, modsMirrorInit, registryEntry, type ModsFeed } from "@/components/mods-feed";
 import type { ModProject, Ratings } from "@/components/mods-logic";
 
 const INDEX_URL = "https://horizon-rust.github.io/horizon-mods/index.json";
@@ -54,16 +54,29 @@ export async function getModRatings(): Promise<Ratings | null> {
   }
 }
 
-export async function getMod(id: string) {
-  const mods = await getMods();
-  return mods?.find((p) => p.id === id) ?? null;
+// One project and what its page says about the list it came from. Cached per project, and the only way a page of one
+// project may read the feed: a prerendered page stores the result of every cached function it calls, so one that calls
+// getModsFeed or getMods stores the whole index. Over a thousand of those didn't fit in the build's memory (2026-12-26).
+// The lifetime and tag come from getModsFeed.
+export async function getModEntry(id: string) {
+  "use cache";
+  const feed = await getModsFeed();
+  const project = feed?.projects.find((p) => p.id === id);
+  if (!feed || !project) return null;
+  return { project, official: isOfficialIn(feed, project), source: feed.source, generated: feed.generated };
 }
 
-// The project as the registry wrote it (registryEntry), with the feed for the edit form's previews.
+export async function getMod(id: string) {
+  return (await getModEntry(id))?.project ?? null;
+}
+
+// The project as the registry wrote it (registryEntry), with the feed's source for the edit form's previews. Cached per
+// project, as getModEntry is.
 export async function getRegistryMod(id: string) {
+  "use cache";
   const feed = await getModsFeed();
   const project = registryEntry(feed, id);
-  return project && feed ? { project, feed } : null;
+  return project && feed ? { project, source: feed.source } : null;
 }
 
 
