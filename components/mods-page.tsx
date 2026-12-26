@@ -6,7 +6,7 @@ import { ModsList } from "@/components/mods-list";
 import { summarize } from "@/components/mods-logic";
 
 // While the list is the mirror's copy: since when, and that the mirror launcher installs these mods.
-export function ModsMirrorNotice({ feed, locale, className = "" }: { feed: ModsFeed | null; locale: Locale; className?: string }) {
+export function ModsMirrorNotice({ feed, locale, className = "" }: { feed: Pick<ModsFeed, "source" | "generated"> | null; locale: Locale; className?: string }) {
   if (feed?.source !== "mirror") return null;
   const t = getMessages(locale).mods;
   const date = feed.generated
