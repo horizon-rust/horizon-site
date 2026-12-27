@@ -1,3 +1,4 @@
+import { LinuxPackages } from "@/components/linux-packages";
 import Link from "next/link";
 import { DownloadStart } from "@/components/download-start";
 import { downloadBuild, getReleaseFeed, RELEASES_URL, type LauncherTarget } from "@/components/github-releases";
@@ -112,12 +113,14 @@ export default async function DownloadPage() {
           )}
         </section>
 
+        <LinuxPackages />
+
         <section aria-labelledby="next" className="mt-12">
           <h2 id="next" className="font-display text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] text-white">
             Then
           </h2>
           <ol className="mt-4 list-decimal space-y-2 pl-5">
-            <li>Open the file and install the launcher.</li>
+            <li>Open the launcher. If you downloaded a file, install it first.</li>
             <li>Sign in with the Microsoft account that owns Minecraft: Java Edition.</li>
             <li>Install a version, choose Prepare once, then Play.</li>
           </ol>
