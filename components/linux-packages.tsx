@@ -42,11 +42,16 @@ nix-build default.nix
 # To update, run git pull --ff-only and repeat the build.`,
   },
   {
-    label: "Pacstall (local recipe)",
-    commands: `git clone ${repository}
-cd linux-packages
-pacstall -I ./packages/horizon-launcher-bin/horizon-launcher-bin.pacscript
-# To update, run git pull --ff-only and repeat the install.`,
+    label: "Flatpak (Horizon repository)",
+    commands: `flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --user --if-not-exists horizon ${base}/horizon.flatpakrepo
+flatpak install --user horizon dev.playhorizon.Horizon
+flatpak run dev.playhorizon.Horizon`,
+  },
+  {
+    label: "Pacstall (Horizon repository)",
+    commands: `pacstall -A https://github.com/horizon-rust/linux-packages/tree/main
+pacstall -I horizon-launcher-bin`,
   },
   {
     label: "Gentoo (testing overlay)",
