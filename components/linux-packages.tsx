@@ -2,6 +2,7 @@ const base = "https://horizon-rust.github.io/linux-packages";
 const key = `curl -fsSL ${base}/horizon.asc -o horizon.asc &&
 echo 'fc6f00de00faa205d7b51966baab95fd3317faad4685798610e3ae78141f50cd  horizon.asc' | sha256sum -c - &&`;
 
+const repository = "https://github.com/horizon-rust/linux-packages.git";
 const packages = [
   {
     label: "Debian and Ubuntu (APT)",
@@ -25,6 +26,34 @@ gpgkey=file:///etc/pki/rpm-gpg/horizon.asc' | sudo tee /etc/yum.repos.d/horizon.
 sudo dnf install horizon-launcher`,
   },
   { label: "Arch Linux (AUR)", commands: "yay -S horizon-launcher-bin" },
+  { label: "AM (AppImage)", commands: "am -i horizon-launcher" },
+  { label: "AppMan (AppImage)", commands: "appman -i horizon-launcher" },
+  {
+    label: "Homebrew on Linux",
+    commands: `brew tap horizon-rust/linux-packages ${repository}
+brew install horizon-rust/linux-packages/horizon-launcher`,
+  },
+  {
+    label: "Nix (project package)",
+    commands: `git clone ${repository}
+cd linux-packages
+nix-build default.nix
+./result/bin/horizon-launcher
+# To update, run git pull --ff-only and repeat the build.`,
+  },
+  {
+    label: "Pacstall (local recipe)",
+    commands: `git clone ${repository}
+cd linux-packages
+pacstall -I ./packages/horizon-launcher-bin/horizon-launcher-bin.pacscript
+# To update, run git pull --ff-only and repeat the install.`,
+  },
+  {
+    label: "Gentoo (testing overlay)",
+    commands: `sudo eselect repository add horizon-linux git ${repository}
+sudo emaint sync -r horizon-linux
+sudo emerge --ask games-action/horizon-launcher-bin::horizon-linux`,
+  },
 ];
 
 export function LinuxPackages() {
@@ -36,7 +65,7 @@ export function LinuxPackages() {
       <p className="mt-3">
         On x86-64 Linux, you can install and update Horizon with your package manager.
         The APT and DNF commands use curl to download Horizon&apos;s signing key and check its
-        checksum before adding the repository. The Arch command uses the yay AUR helper.
+        checksum before adding the repository. The Arch command uses the yay AUR helper. The Gentoo package requires ~amd64.
       </p>
       <div className="mt-4 divide-y divide-white/10 border-y border-white/10">
         {packages.map(({ label, commands }) => (
