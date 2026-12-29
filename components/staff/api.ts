@@ -45,6 +45,7 @@ export type Application = {
 
 export type Column = "todo" | "doing" | "done";
 export type Card = { id: string; title: string; column: Column; owner?: string | null; note?: string; link?: string; updatedAt?: Stamp };
+export type WorkCard = { kind?: string; number?: number | string; title: string; url?: string | null; people?: ({ name?: string; login?: string } | null)[] };
 export type Decision = {
   id: string;
   at: Stamp;
@@ -59,6 +60,7 @@ export type Decision = {
 export type Overview = {
   people: People;
   cards: Record<Column, Card[]>;
+  board?: { columns?: { name: string; cards?: WorkCard[] }[] } | null;
   decisions?: Decision[];
 };
 

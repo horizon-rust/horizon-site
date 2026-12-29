@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { use, useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { codeUrl } from "@/components/code-host";
 import { Applications } from "@/components/staff/applications";
 import { APPLICATIONS_ON } from "@/components/staff/flags";
 import {
   ApiError,
   api,
   relative,
+  safeGithubUrl,
   when,
   type Application,
   type Card,
@@ -16,6 +18,7 @@ import {
   type Overview,
   type People,
   type Who,
+  type WorkCard,
 } from "@/components/staff/api";
 import { BarChart, DataSet, RankChart, Tile, fmt, type Row } from "@/components/staff/charts";
 import { selectTab, tabFromHash, useHash, useScrollToHash } from "@/components/staff/hash";
@@ -24,6 +27,7 @@ import {
   AREA,
   BADGE,
   CARD,
+  CodeHostContext,
   Empty,
   Field,
   GHOST_SM,
@@ -45,6 +49,8 @@ const COLUMNS: [Column, string][] = [
   ["doing", "Doing"],
   ["done", "Done"],
 ];
+const KIND: Record<string, string> = { pr: "PR", issue: "Issue", card: "Card" };
+
 type TeamStats = {
   generatedAt: string;
   weeks: { week: string; opened: number; merged: number; medianHoursToFirstReview: number | null; medianHoursToMerge: number | null; reviewedShare?: number | null }[];
@@ -190,50 +196,122 @@ function KanbanCard({ c, ctx }: { c: Card; ctx: Ctx }) {
   );
 }
 
+function WorkBoardCard({ k }: { k: WorkCard }) {
+  // Kira's cards carry GitHub's own issue or pull request URL; it opens on the host in use (code-host.ts).
+  const host = use(CodeHostContext);
+  const url = safeGithubUrl(k.url);
+  const href = url && codeUrl(url, host);
+  const inner = (
+    <>
+      <span className="block text-[14px] text-white/85">{k.title}</span>
+      <span className="mt-1 flex flex-wrap gap-x-3 text-xs text-white/45">
+        <span>
+          {KIND[k.kind ?? ""] ?? "Card"} #{k.number}
+        </span>
+        {(k.people ?? []).slice(0, 2).map((p, i) => (
+          <span key={i}>{p?.name || p?.login}</span>
+        ))}
+      </span>
+    </>
+  );
+  return (
+    <li className="rounded-xl bg-white/[0.04] p-3">
+      {href ? (
+        <a href={href} rel="noreferrer" className="block hover:opacity-80">
+          {inner}
+        </a>
+      ) : (
+        <div>{inner}</div>
+      )}
+    </li>
+  );
+}
+
 function Board({ ctx }: { ctx: Ctx }) {
   const { data } = ctx;
   return (
-    <section>
-      <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-white">Team kanban</h2>
-      <Note>Coordination that isn&apos;t a GitHub issue: releases, onboarding, reviews to organise. Only the Team sees it.</Note>
-      <Guard what="The Team kanban">
-        <div className="mt-4 grid gap-4 lg:grid-cols-3">
-          {COLUMNS.map(([k, label]) => {
-            const cards = data.cards?.[k] ?? [];
-            return (
-              <section key={k} className={CARD}>
-                <h3 className="flex items-center justify-between text-sm font-medium text-white">
-                  {label} <span className="text-white/45 tabular-nums">{cards.length}</span>
-                </h3>
-                <ul className="mt-3 space-y-2">
-                  {cards.length ? cards.map((c) => <KanbanCard key={c.id} c={c} ctx={ctx} />) : <li className="text-sm text-white/45">Nothing here.</li>}
-                </ul>
-              </section>
-            );
-          })}
+    <div className="space-y-10">
+      <section>
+        <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-white">Team kanban</h2>
+        <Note>Coordination that isn&apos;t a GitHub issue: releases, onboarding, reviews to organise. Only the Team sees it.</Note>
+        <Guard what="The Team kanban">
+          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+            {COLUMNS.map(([k, label]) => {
+              const cards = data.cards?.[k] ?? [];
+              return (
+                <section key={k} className={CARD}>
+                  <h3 className="flex items-center justify-between text-sm font-medium text-white">
+                    {label} <span className="text-white/45 tabular-nums">{cards.length}</span>
+                  </h3>
+                  <ul className="mt-3 space-y-2">
+                    {cards.length ? cards.map((c) => <KanbanCard key={c.id} c={c} ctx={ctx} />) : <li className="text-sm text-white/45">Nothing here.</li>}
+                  </ul>
+                </section>
+              );
+            })}
+          </div>
+        </Guard>
+        <div className={`${CARD} mt-4`}>
+          <Form path="team/cards" before={{ action: "save" }} submit="Add to To do" reset ctx={ctx}>
+            <div className={pair}>
+              <Field label="New card">
+                <input name="title" required maxLength={200} placeholder="What needs doing" className={INPUT} />
+              </Field>
+              <Field label="Owner">
+                <PeopleSelect people={data.people ?? {}} name="owner" />
+              </Field>
+            </div>
+            <div className={pair}>
+              <Field label="Note">
+                <input name="note" maxLength={2000} className={INPUT} />
+              </Field>
+              <Field label="Link">
+                <input name="link" maxLength={300} placeholder="#123 or https://github.com/…" className={INPUT} />
+              </Field>
+            </div>
+          </Form>
         </div>
-      </Guard>
-      <div className={`${CARD} mt-4`}>
-        <Form path="team/cards" before={{ action: "save" }} submit="Add to To do" reset ctx={ctx}>
-          <div className={pair}>
-            <Field label="New card">
-              <input name="title" required maxLength={200} placeholder="What needs doing" className={INPUT} />
-            </Field>
-            <Field label="Owner">
-              <PeopleSelect people={data.people ?? {}} name="owner" />
-            </Field>
-          </div>
-          <div className={pair}>
-            <Field label="Note">
-              <input name="note" maxLength={2000} className={INPUT} />
-            </Field>
-            <Field label="Link">
-              <input name="link" maxLength={300} placeholder="#123 or https://github.com/…" className={INPUT} />
-            </Field>
-          </div>
-        </Form>
-      </div>
-    </section>
+      </section>
+      <section>
+        <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-white">Work board</h2>
+        <Note>Move cards on Kira&apos;s GitHub board with /move in Discord or the MCP tools.</Note>
+        <Guard what="Kira's work board">
+          {data.board?.columns?.length ? (
+            <div className="mt-4 grid gap-4 lg:grid-cols-3">
+              {data.board.columns.map((c) => {
+                const cards = c.cards ?? [];
+                return (
+                  <section key={c.name} className={CARD}>
+                    <h3 className="flex items-center justify-between text-sm font-medium text-white">
+                      {c.name} <span className="text-white/45 tabular-nums">{cards.length}</span>
+                    </h3>
+                    <ul className="mt-3 space-y-2">
+                      {cards.slice(0, 12).map((k, i) => (
+                        <WorkBoardCard key={`${k.number}-${i}`} k={k} />
+                      ))}
+                    </ul>
+                    {cards.length > 12 && (
+                      <details className="mt-2 text-xs text-white/60">
+                        <summary className="cursor-pointer">Show {cards.length - 12} more</summary>
+                        <ul className="mt-3 space-y-2">
+                          {cards.slice(12).map((k, i) => (
+                            <WorkBoardCard key={`${k.number}-${i}`} k={k} />
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                  </section>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-4">
+              <Empty>Kira&apos;s board isn&apos;t loaded yet.</Empty>
+            </div>
+          )}
+        </Guard>
+      </section>
+    </div>
   );
 }
 
