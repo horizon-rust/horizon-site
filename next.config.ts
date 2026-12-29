@@ -39,6 +39,9 @@ const nextConfig: NextConfig = {
       { source: "/hub", destination: "/releases", permanent: true },
       { source: "/roadmap", destination: "/releases", permanent: true },
       { source: "/hub/market", destination: "/market", permanent: true },
+      // The shop is closed (council decision D31). Temporary, so the pages can come back with it.
+      { source: "/terms", destination: "/shop", permanent: false },
+      { source: "/refunds", destination: "/shop", permanent: false },
     ];
   },
   async rewrites() {

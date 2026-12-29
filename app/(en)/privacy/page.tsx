@@ -89,10 +89,7 @@ export default function PrivacyPage() {
             Contributors&apos; and mod authors&apos; pictures come from avatars.githubusercontent.com, mod icons from horizon-rust.github.io, and every
             download from github.com. Those requests go from your browser to GitHub, and{" "}
             <Out href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub&apos;s privacy statement</Out> covers
-            them. Nothing else on this site is loaded from another company, except in the shop (/shop and /shop/pay): once you
-            start a claim or a purchase there, it loads Paddle.js from cdn.paddle.com, and Paddle&apos;s checkout runs in it under{" "}
-            <Out href="https://www.paddle.com/legal/privacy">Paddle&apos;s privacy policy</Out>. The face shown to confirm a Minecraft account is that
-            account&apos;s skin, loaded from textures.minecraft.net (Mojang).
+            them. Nothing else on this site is loaded from another company.
           </p>
         </Part>
 
@@ -149,9 +146,8 @@ export default function PrivacyPage() {
 
         <Part title="Cosmetics and purchases">
           <p>
-            Horizon&apos;s cosmetics service is run by {SELLER}, who is responsible for what it keeps. You claim and buy cosmetics on this site&apos;s
-            shop, without signing in: your browser sends the Minecraft name you type to the service (cosmetics.playhorizon.dev), which looks it up
-            in Mojang&apos;s public profiles and keeps the answer in memory for ten minutes. For each Minecraft account, keyed by its UUID, the service
+            Horizon&apos;s cosmetics service is run by {SELLER}, who is responsible for what it keeps. The shop is closed, so nothing can be
+            claimed or bought. For each Minecraft account, keyed by its UUID, the service
             keeps:
           </p>
           <ul className="list-disc space-y-2 pl-5 marker:text-white/30">
@@ -167,7 +163,7 @@ export default function PrivacyPage() {
             </li>
           </ul>
           <p>
-            Nothing else: no name, email, address or payment details. Paddle.com, the merchant of record, takes the payment and keeps your email,
+            Nothing else: no name, email, address or payment details. Paddle.com, the merchant of record, took the payment and keeps your email,
             country and payment details under <Out href={PADDLE_PRIVACY}>Paddle&apos;s privacy policy</Out>; of what Paddle sends, the service keeps
             only the lines above. Orders are kept as long as tax law requires a record of them. To see or delete
             what the service holds about your account, write to <Contact />.
@@ -180,7 +176,7 @@ export default function PrivacyPage() {
             what it holds about you, or have it deleted, by writing to <Contact />. Because only a hash of your address is kept, include the IP address you used,
             so your entry can be found. You can also complain to the data protection authority where you live.
           </p>
-          <p className="text-sm text-white/45">Last updated on 24 November 2026.</p>
+          <p className="text-sm text-white/45">Last updated on 29 December 2026.</p>
         </Part>
       </article>
     </main>

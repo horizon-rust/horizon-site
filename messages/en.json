@@ -36,8 +36,6 @@
     "privacy": "The site counts release views using a one-way hash of your IP address. Signing in sets a session cookie. <github>GitHub’s privacy statement</github> covers requests to GitHub. See <telemetry>what the game shares by default and how to change it</telemetry>.",
     "legal": {
       "privacy": "Privacy policy",
-      "terms": "Terms of sale",
-      "refunds": "Refunds",
       "codeSigning": "Code signing policy",
       "shop": "Shop"
     },

@@ -1,13 +1,11 @@
 import type { ReactNode } from "react";
 
-// Who sells Horizon's cosmetics, and how to reach him about a purchase. Shared by /shop, /terms, /refunds and /privacy.
+// Who runs Horizon's cosmetics service, and how to reach him about a purchase. Shared by /privacy, /code-signing and /download.
 export const SELLER = "Ludovic Marie";
-export const SELLER_PLACE = "Switzerland";
 // Mojang's Usage Guidelines ask for an email (not a chat or forum) wherever items are sold.
 export const CONTACT_EMAIL: string | null = "contact@playhorizon.dev";
 export const CONTACT_PAGE = "https://lu4ovic.com/#contact";
 export const NOT_OFFICIAL = "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.";
-export const PADDLE_BUYER_TERMS = "https://www.paddle.com/legal/checkout-buyer-terms";
 export const PADDLE_PRIVACY = "https://www.paddle.com/legal/privacy";
 
 export const LINK = "text-[#c4b5ff] underline decoration-[#c4b5ff]/40 underline-offset-4 transition-colors hover:text-white";
