@@ -2,24 +2,15 @@
 
 Horizon plays like vanilla out of the box. This page covers the settings that are different or new: graphics, distant terrain, resource packs, controllers and a few optional extras.
 
-The game's menus are vanilla's. Horizon adds its own settings to vanilla's **Options** screen the way mods do: **Horizon Settings...** and **Mods...** take the last two buttons of the grid. **Horizon Settings** opens Graphics, Advanced Graphics, Controller Settings, Extras and Mods, each a screen of vanilla's buttons and sliders. The graphics buttons are also at the top of **Video Settings**, and Controller Settings at the bottom of **Controls**.
+**Options → Video Settings** opens one screen for vanilla and Horizon graphics settings. Other Horizon options, including Extras and Mods, are available from **Horizon Settings**; controller settings are also under **Controls**.
 
-![Video Settings, with Horizon's graphics buttons at the top](/media/settings-800.webp)
+## Graphics settings
 
-## Graphics: presets, Simple and Advanced
+**Options → Video Settings** groups settings under General, Display, Quality, Performance, Shaders, Advanced and HDR. Search by name or description; the description strip explains the selected setting and its frame-time cost. Presets adjust several quality settings together.
 
-**Options, Video Settings** starts with **Horizon Graphics...** and **Advanced Graphics...** (also in **Options, Horizon Settings**).
+Battery mode, under Performance, caps the frame rate at 60 in a world and 30 in menus, and uses fewer automatic worker threads. The performance overlay, under Display, shows frame rates and frame times. Some changes, including worker threads and the graphics API, apply on the next start.
 
-- **Horizon Graphics** has a preset (Performance, Balanced, Quality, Ultra or Custom) and LOD distance.
-- **Advanced Graphics** has every Horizon setting, in groups: Rendering, Quality, Display, Preferences, Performance and Overlay.
-
-Vanilla's own settings (render distance, field of view, frame rate, VSync, GUI scale and the rest) stay on Video Settings, where vanilla has them.
-
-Every row has a one-line description and its cost in frame time: none, low, medium or high. Changes apply at once, except worker threads, which apply at the next start. A preset sets the quality settings together, and changing one of them turns the preset into **Custom**.
-
-Two settings are worth knowing on laptops and handhelds. **Battery mode** (Performance group, off by default) caps the frame rate at 60 in a world and 30 in menus, and uses half the automatic worker threads. The **performance overlay** (Overlay group) shows the frame rate, frame times and a graph over the game.
-
-Not available: anisotropic filtering, MSAA (FXAA is there instead) and exclusive fullscreen (fullscreen is borderless).
+Texture filtering includes anisotropic filtering. Anti-aliasing includes FXAA, TAA and, where supported, 4× MSAA for terrain. Exclusive fullscreen is available where the platform supports it; Wayland uses borderless fullscreen.
 
 ## Distant terrain (LOD)
 
@@ -31,18 +22,17 @@ Not available: anisotropic filtering, MSAA (FXAA is there instead) and exclusive
 - Far terrain is made from the world's seed, so places you have not visited are drawn too, close to what they will be. Small features, fluid edges and lighting can differ from the real chunks.
 - Horizon caps far terrain on integrated graphics and holds it back on computers with four threads.
 
-## Graphics API on Windows
+## Graphics API
 
-Linux always uses Vulkan and macOS always uses Metal. On Windows there is a choice, in **Options, Video Settings, Advanced Graphics, Performance, Graphics API**:
+On Linux and Windows, choose **Options → Video Settings → Advanced → Graphics API**. Changes apply at the next start. Leave **Auto** selected unless you need to troubleshoot a driver or compare performance.
 
-- **Auto** (the default) uses Vulkan, and DirectX 12 when Vulkan has no graphics card or driver that works.
-- **Vulkan** and **DirectX 12** force one of the two.
-
-The change applies at the next start. If Vulkan gives you trouble, try DirectX 12.
+- **Linux** offers Vulkan and OpenGL.
+- **Windows** offers Vulkan, DirectX 12 and OpenGL. If Vulkan gives you trouble, try DirectX 12.
+- **macOS** uses Metal only.
 
 ## Shader packs
 
-Put a shader pack in the `shaderpacks` folder of the game folder (beside `options.txt`) and pick it in **Options > Horizon Settings > Shader Packs**.
+Put a shader pack in the `shaderpacks` folder of the game folder (beside `options.txt`) and pick it in **Options > Video Settings > Shaders > Shader Packs**.
 
 - **Horizon's own packs** (`.hshader`, WGSL written for Horizon's renderer) are on the launcher's **Mods** page, in the Shader packs tab, and the launcher installs them into `shaderpacks/`. Pack authors: see [Publish a mod](/docs/publish-a-mod).
 - **Iris/OptiFine packs** (a `shaders/` folder inside the `.zip`) load from the same folder, through a separate loader written from a spec of the format. Not every pack looks exactly as it does on Iris yet.
@@ -66,7 +56,15 @@ Horizon plays with PlayStation (DualShock 4 and DualSense), Xbox (360, One and S
 
 ## Extras
 
-**Options, Horizon Settings, Extras** holds small, optional conveniences. Every one is off by default, so a fresh install behaves like vanilla: fullbright, auto-reconnect, Mouse Tweaks-style inventory controls and inventory sorting. The FPS counter, the keystroke display, zoom and the minimap are official mods now, in **Options, Mods**: if you had one on, the game installed it for you on its first start after the update, with your settings. One more is **dynamic lights**: a torch, lantern or other light source that you hold, that lies dropped as an item, or a burning mob, lights the blocks around it. It is client-side only, so other players do not see it.
+**Options, Horizon Settings, Extras** holds small, optional conveniences. Visual and gameplay extras such as these are off by default: fullbright, auto-reconnect, Mouse Tweaks-style inventory controls and inventory sorting. Zoom, FPS Counter, Keystrokes and Coordinates HUD are official WebAssembly mods. The original Minimap and Recipes projects are legacy; see the [official mod repository](https://github.com/horizon-rust/horizon-mods) for current packages. One more is **dynamic lights**: a torch, lantern or other light source that you hold, that lies dropped as an item, or a burning mob, lights the blocks around it. It is client-side only, so other players do not see it.
+
+## Horizon presence and logos
+
+Under **Extras → Cosmetics**, **Show me as Horizon** and **Horizon logos** are on by default. A signed-in game refreshes your account presence at startup and hourly; the service reports it for up to three hours after the last refresh. Turning off Show me as Horizon removes the listing. To stop new lookups of other players’ account IDs, turn off **Horizon logos** and set **Other players’ cosmetics** to **Hidden**. Cycle back to Hidden to save an explicit choice if it is already displayed. Requests already in the queue can still finish or retry. See [Privacy](/privacy#game) and the [cosmetics guide](https://github.com/horizon-rust/horizon/blob/main/docs/cosmetics.md#horizon-players-mark).
+
+## Launcher appearance
+
+In the launcher, **Settings → Appearance** lets you choose a theme, change the accent, adjust glass and blur, and pick a background for Home. Each theme has its own look.
 
 ## Where your settings are stored
 

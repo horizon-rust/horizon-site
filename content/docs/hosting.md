@@ -8,9 +8,9 @@ There are two ways to run one. The launcher's **Servers** page does everything w
 
 ## Before you start
 
-- **You need your own copy of Minecraft 26.4.1**, like for playing: the server reads its game files from the ones you prepared. See [Install](/docs/install#what-you-need).
+- **You need prepared Minecraft 26.4.1 game files**, like for playing: the server reads the resources you prepared from your own copy. See [Install](/docs/install#what-you-need).
 - **Servers check Minecraft accounts by default**, as vanilla's do: every player signs in with a Microsoft account, Horizon and vanilla players alike. A server that doesn't (offline mode) lets anyone who can reach it join under any name. Keep such a server on your network or a VPN such as Tailscale, and use a whitelist ("Friends only" in the launcher).
-- Nothing of Mojang's is downloaded or shipped with the server.
+- The server does not ship Mojang's files. The launcher can download the files needed for preparation from Mojang for a signed-in account that owns Java Edition.
 
 ## From the launcher: the Servers page
 
@@ -100,7 +100,7 @@ The script downloads the latest release from GitHub, checks it against the SHA-2
 
 ### 2. Prepare the game files
 
-You need Minecraft 26.4.1 played once, Java 25 (a JDK) and the 26.4 `server.jar`, which is the `downloads.server.url` in your launcher's `versions/26.4.1/26.4.1.json`. Then:
+For command-line preparation you need an existing Minecraft 26.4.1 installation, Java 25 (a JDK) and the 26.4.1 `server.jar`, which is the `downloads.server.url` in your launcher's `versions/26.4.1/26.4.1.json`. Then:
 
 ```sh
 horizon-prepare --prepare --server-jar /path/to/server.jar

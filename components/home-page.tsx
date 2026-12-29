@@ -74,7 +74,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
               screenshot: SCREENSHOTS.map(absolute),
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
               isAccessibleForFree: true,
-              license: "https://opensource.org/license/mit",
+              license: `${REPO_URL}/blob/main/LICENSE`,
               author: AUTHOR,
               publisher: { "@id": ORGANIZATION_ID },
               sameAs: [REPO_URL, `${GITLAB_ORG}/horizon`],

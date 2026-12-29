@@ -1,7 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { CopyServerIp } from "@/components/copy-server-ip";
-import { FrameRateComparison } from "@/components/frame-rate-comparison";
 import { HorizonScene } from "@/components/horizon-scene";
 import { codeUrl, REPO_URL } from "@/components/code-host";
 import { AppleIcon, CodeHostIcon, DownloadIcon, LinuxIcon, RustIcon, WindowsIcon } from "@/components/icons";
@@ -31,9 +30,9 @@ export async function Hero({ locale }: { locale: Locale }) {
       <HorizonScene className="absolute inset-0 -z-10" />
       <div aria-hidden className="h-18 shrink-0" />
 
-      <div className="mx-auto grid w-full max-w-6xl flex-1 content-center items-start gap-x-16 gap-y-16 px-6 pt-12 pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center lg:px-10 xl:gap-x-20">
-        <div className="@container max-w-2xl">
-          <p className="rise flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm font-medium text-white/60" style={delay(0)}>
+      <div className="mx-auto flex w-full flex-1 items-center justify-center px-6 pt-12 pb-10">
+        <div className="@container w-full max-w-2xl text-center">
+          <p className="rise flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-sm font-medium text-white/60" style={delay(0)}>
             <span className="inline-flex items-center gap-2">
               <Image src="/minecraft.webp" alt="" width={64} height={71} className="h-[18px] w-auto" />
               Minecraft: Java Edition {MC_VERSION}
@@ -67,11 +66,11 @@ export async function Hero({ locale }: { locale: Locale }) {
             <span className="text-accent block pb-1">{t.titleAccent}</span>
           </h1>
 
-          <p className="rise mt-6 max-w-xl text-lg leading-relaxed text-white/70" style={delay(160)}>
+          <p className="rise mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/70" style={delay(160)}>
             {format(t.lead, { mcVersion: MC_VERSION })}
           </p>
 
-          <div className="rise mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" style={delay(240)}>
+          <div className="rise mt-9 flex flex-col justify-center gap-3 sm:flex-row sm:items-center" style={delay(240)}>
             <LauncherLink
               build={launcher}
               className="inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] bg-[#6b4bff] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#7a5dff]"
@@ -88,7 +87,7 @@ export async function Hero({ locale }: { locale: Locale }) {
             </a>
           </div>
 
-          <div className="rise mt-5 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-white/50" style={delay(300)}>
+          <div className="rise mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-sm text-white/50" style={delay(300)}>
             <span className="flex items-center gap-4">
               <LauncherLink build={launcher} os="windows" className="inline-flex items-center gap-2 text-white/75 transition-colors hover:text-white">
                 <WindowsIcon className="size-3.5" />
@@ -123,7 +122,7 @@ export async function Hero({ locale }: { locale: Locale }) {
               {common.releaseMirror}
             </p>
           )}
-          <div className="rise mt-6" style={delay(340)}>
+          <div className="rise mt-6 flex justify-center" style={delay(340)}>
             <CopyServerIp
               address={SMP_ADDRESS}
               t={{
@@ -139,8 +138,6 @@ export async function Hero({ locale }: { locale: Locale }) {
             />
           </div>
         </div>
-
-        <FrameRateComparison t={home.frameRate} />
       </div>
 
       <div aria-hidden className="h-[clamp(180px,30svh,320px)] shrink-0" />

@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: "/launcher", destination: "/docs/install", permanent: true },
       { source: "/server", destination: "/docs/hosting", permanent: true },
       { source: "/server.html", destination: "/docs/hosting", permanent: true },
       { source: "/roadmap", destination: "/hub#roadmap", permanent: true },
@@ -56,7 +57,6 @@ const nextConfig: NextConfig = {
       { source: "/staff/:path*", headers: privateHeaders },
       { source: "/hub/:view(team|mod|sign-in|setup|staff-help)", headers: privateHeaders },
       { source: "/apply", headers: privateHeaders },
-      { source: "/launcher", headers: privateHeaders },
       { source: "/mods/submit", headers: [{ key: "X-Frame-Options", value: "DENY" }, { key: "Content-Security-Policy", value: "frame-ancestors 'none'" }] },
       { source: "/mods/:id/edit", headers: [{ key: "X-Frame-Options", value: "DENY" }, { key: "Content-Security-Policy", value: "frame-ancestors 'none'" }] },
     ];

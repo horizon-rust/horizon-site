@@ -6,7 +6,7 @@ import { pageMetadata } from "@/components/site";
 export const metadata = pageMetadata({
   title: "Privacy · Horizon",
   description:
-    "What this website keeps about you, and what it doesn't: no cookies for visitors, no analytics, and one hashed count of release views.",
+    "What Horizon stores on the website, how the game counts players and shares presence, and how to manage optional reports.",
   path: "/privacy",
 });
 
@@ -21,9 +21,9 @@ function Out({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-function Part({ title, children }: { title: string; children: ReactNode }) {
+function Part({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
   return (
-    <section className="mt-12">
+    <section id={id} className="mt-12 scroll-mt-24">
       <h2 className="font-display text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] text-white">{title}</h2>
       <div className="mt-4 space-y-4">{children}</div>
     </section>
@@ -40,19 +40,19 @@ export default function PrivacyPage() {
       <article className="mx-auto w-full max-w-3xl px-6 pt-32 pb-20 text-[16px] leading-relaxed text-pretty text-white/70 sm:pt-40 sm:pb-28 lg:px-10">
         <p className="text-sm font-medium text-white/60">Privacy</p>
         <h1 className="mt-4 font-display text-[clamp(2.25rem,6vw,4rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-white">
-          <span className="block">This site keeps</span>
-          <span className="text-accent block pb-1">almost nothing.</span>
+          <span className="block">What Horizon</span>
+          <span className="text-accent block pb-1">shares and stores.</span>
         </h1>
         <p className="mt-6 text-lg text-white/70">
-          What this website keeps about you, and what it doesn&apos;t. The Horizon launcher and game have their own rules, set by the Horizon project:
-          they are on <Out href="https://playhorizon.dev/privacy">Horizon&apos;s privacy page</Out>.
+          Read about the website below or jump to <a href="#game" className={LINK}>the launcher and game</a> for
+          player counts, account visibility and optional reports.
         </p>
 
-        <Part title="In short">
+        <Part title="Visiting the site">
           <ul className="list-disc space-y-2 pl-5 marker:text-white/30">
             <li>No cookies for visitors. Signing in, as a staff member or to submit or rate a mod, sets one session cookie.</li>
             <li>No analytics, trackers or ads.</li>
-            <li>One thing is kept on the server: a one-way hash of your IP address when you open a release, so each release counts each visitor once.</li>
+            <li>The site keeps a one-way hash of your IP address when you open a release, so each release counts each visitor once.</li>
             <li>A few choices you make stay in your own browser, and never leave it.</li>
           </ul>
         </Part>
@@ -113,11 +113,37 @@ export default function PrivacyPage() {
           </p>
         </Part>
 
-        <Part title="The launcher, the game and Discord">
+        <Part id="game" title="The launcher and game">
           <p>
-            What the Horizon launcher and game can send, the &ldquo;I&apos;m playing&rdquo; ping, the mod registry&apos;s sign-in and Horizon&apos;s Discord
-            belong to the Horizon project. Read{" "}
-            <Out href="https://playhorizon.dev/privacy">Horizon&apos;s privacy page</Out> for what they keep, and contact the project at <Contact />.
+            Two features are on by default in the official game. The anonymous player count and account presence
+            have separate controls. Turning off optional reports leaves both settings unchanged.
+          </p>
+          <h3 id="the-im-playing-ping" className="scroll-mt-24 text-lg font-semibold text-white">The “I’m playing” ping</h3>
+          <p>
+            The game sends a random session number, game version, operating system and whether a LAN or friends
+            world is open. It sends this once a minute and when sharing starts or stops. The number changes each
+            time you start the game. The service counts sessions heard from in the last two minutes and keeps
+            only totals for the history. Turn off the ping in the launcher under Settings → Data collection and restart the game.
+          </p>
+          <h3 className="text-lg font-semibold text-white">Account visibility</h3>
+          <p>
+            With <strong>Show me as Horizon</strong> on, the signed-in game tells the cosmetics service at startup
+            and once an hour that your Minecraft account is playing Horizon. Anyone can check whether an account
+            played in the last three hours. Turn this off in Extras → Cosmetics to remove your listing.
+          </p>
+          <p>
+            <strong>Horizon logos</strong> is also on by default. To stop new lookups of other players&apos;
+            account IDs, turn off Horizon logos and set <strong>Other players&apos; cosmetics</strong> to Hidden.
+            If Hidden is already displayed, cycle back to it to save your choice. Otherwise, acquiring your first cosmetic
+            can change the default to Shown. Requests already in the queue can still finish or retry. See the <Out href="https://github.com/horizon-rust/horizon/blob/main/docs/cosmetics.md#horizon-players-mark">cosmetics guide</Out>.
+          </p>
+          <h3 className="text-lg font-semibold text-white">Optional reports</h3>
+          <p>
+            Performance statistics, crash reports, bug reports and benchmark uploads are off by default. Manage each
+            in the launcher under Settings → Data collection. Use <strong>Delete my data</strong> to request removal
+            of uploads linked to this installation. The{" "}
+            <Out href="https://github.com/horizon-rust/horizon/blob/main/docs/telemetry.md">reporting guide</Out> explains
+            the fields, retention and deletion limits. For questions about the project&apos;s services, contact <Contact />.
           </p>
         </Part>
 

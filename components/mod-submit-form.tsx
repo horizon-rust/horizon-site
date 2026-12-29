@@ -16,7 +16,7 @@ import {
   type Shot,
 } from "@/components/mod-page-fields";
 import { codeUrl, type CodeHost } from "@/components/code-host";
-import { CATEGORIES, KIND_NAMES, KINDS, REGISTRY, type ModProject } from "@/components/mods-logic";
+import { acceptsPack, CATEGORIES, KIND_NAMES, PACK_KINDS, SUBMIT_GUIDE, type ModProject } from "@/components/mods-logic";
 import { AREA, CARD, Field, GHOST_SM, INPUT, LINK, PRIMARY, SECONDARY_SM } from "@/components/staff/ui";
 import { zipKind } from "@/components/zip-kind";
 
@@ -25,21 +25,10 @@ const INDEX = "https://horizon-rust.github.io/horizon-mods/index.json";
 const MAX_FILE = 64 << 20;
 // Each extension and the kinds it can be. A .zip is one of three: the form reads its folders, or asks.
 const EXTENSIONS: Record<string, string[]> = {
-  hmod: ["mod"],
   hpack: ["modpack"],
-  hshader: ["shader"],
   zip: ["resourcepack", "datapack", "shaderpack"],
 };
-// The kinds the form offers. No native mods: launchers from 0.2.70 on refuse .hnmod, and the form can't take an .hmod
-// made with the new SDK yet.
-const KIND_OPTIONS: Record<string, string> = {
-  mod: "Mod (.hmod)",
-  modpack: "Modpack (.hpack)",
-  resourcepack: "Resource pack (.zip)",
-  shader: "Shader pack (.hshader, Horizon's own format)",
-  shaderpack: "Shader pack (.zip with a shaders/ folder)",
-  datapack: "Data pack (.zip)",
-};
+const unsupportedFile = "Choose a .hpack or .zip here. Submit mods and .hshader packs through the horizon-mods pull request link above.";
 const ZIP_KINDS = "a Resource pack, a Data pack or a Shader pack (shaders/ folder)";
 
 /** A project the registry lists: a submission with its id adds a version to it. */
@@ -49,6 +38,10 @@ type Me = { login: string; csrf: string };
 type Result = { ok: true; url: string } | { ok: false; message: string } | { pending: true };
 type Problems = Partial<Record<"file" | "kind" | "description" | "categories" | "tags" | "icon" | "shots" | "own", string>>;
 const extension = (name: string) => name.split(".").pop()?.toLowerCase() ?? "";
+function fileKinds(name: string) {
+  const ext = extension(name);
+  return Object.hasOwn(EXTENSIONS, ext) ? EXTENSIONS[ext] : undefined;
+}
 
 function Hint({ children }: { children: ReactNode }) {
   return <span className="mt-1.5 block text-[13px] leading-relaxed text-white/45">{children}</span>;
@@ -62,7 +55,7 @@ export function ModSubmitForm({ known, host }: { known: KnownProject[]; host: Co
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   const form = useRef<HTMLFormElement>(null);
-  const [kind, setKind] = useState("mod");
+  const [kind, setKind] = useState("modpack");
   const [id, setId] = useState("");
   const [zipNote, setZipNote] = useState("");
   const [description, setDescription] = useState("");
@@ -82,12 +75,14 @@ export function ModSubmitForm({ known, host }: { known: KnownProject[]; host: Co
   };
 
   // Fills the page fields from the project's current page, so a new version doesn't replace them with blanks.
+  const needsPr = existing && !acceptsPack(existing.kind);
   const fillFromPage = async () => {
     setFilled("Loading its page…");
     try {
       const index = (await (await fetch(INDEX, { cache: "no-store" })).json()) as { projects?: ModProject[] };
       const p = index.projects?.find((x) => x.id === existing?.id);
       if (!p) return setFilled("Its page couldn't be found in the registry's index.");
+      if (!acceptsPack(p.kind)) return setFilled("Submit this update through a pull request.");
       const set = (name: string, value?: string) => {
         const c = control(name);
         if (c) c.value = value ?? "";
@@ -133,10 +128,10 @@ export function ModSubmitForm({ known, host }: { known: KnownProject[]; host: Co
   const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const picked = e.target.files?.[0];
     const name = picked?.name ?? "";
-    const kinds = EXTENSIONS[extension(name)];
-    setProblems((p) => ({ ...p, file: undefined, kind: undefined }));
+    const kinds = fileKinds(name);
+    setProblems((p) => ({ ...p, file: picked && !kinds ? unsupportedFile : undefined, kind: undefined }));
     setZipNote("");
-    const m = name.match(/^([a-z0-9_]{1,64})-([A-Za-z0-9][A-Za-z0-9._-]*)\.(hmod|hpack|zip|hshader)$/);
+    const m = name.match(/^([a-z0-9_]{1,64})-([A-Za-z0-9][A-Za-z0-9._-]*)\.(hpack|zip)$/);
     if (m) {
       const version = control("version");
       if (!id) setId(m[1]);
@@ -156,15 +151,15 @@ export function ModSubmitForm({ known, host }: { known: KnownProject[]; host: Co
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!me) return;
+    if (!me || needsPr) return;
     const f = e.currentTarget;
     const v = (name: string) => ((f.elements.namedItem(name) as HTMLInputElement | null)?.value ?? "").trim();
     const picked = (f.elements.namedItem("file") as HTMLInputElement).files?.[0];
     const sig = (f.elements.namedItem("signature") as HTMLInputElement).files?.[0];
     const found: Problems = {};
-    const kinds = picked ? EXTENSIONS[extension(picked.name)] : undefined;
+    const kinds = picked && fileKinds(picked.name);
     if (!picked) found.file = "Pick the file to submit.";
-    else if (!kinds) found.file = `${picked.name} isn't a .hmod, .hpack, .hshader or .zip.`;
+    else if (!kinds) found.file = unsupportedFile;
     else if (picked.size > MAX_FILE) found.file = `${picked.name} is over 64 MB, the registry's limit.`;
     else if (!kinds.includes(kind))
       found.kind = kinds.length > 1 ? `A .zip is ${ZIP_KINDS}: pick which.` : `A .${extension(picked.name)} is a ${KIND_NAMES[kinds[0]].toLowerCase()}: pick that kind.`;
@@ -267,7 +262,7 @@ export function ModSubmitForm({ known, host }: { known: KnownProject[]; host: Co
     auth = (
       <p className="text-[15px] text-white/65">
         The form isn&apos;t open right now. You can{" "}
-        <a href={codeUrl(REGISTRY, host)} className={LINK}>
+        <a href={codeUrl(SUBMIT_GUIDE, host)} className={LINK}>
           open a pull request by hand
         </a>
         .
@@ -298,15 +293,6 @@ export function ModSubmitForm({ known, host }: { known: KnownProject[]; host: Co
 
   return (
     <div className="space-y-8">
-      <p className="text-[15px] text-white/65">
-        The form can&apos;t take <code className={code}>.hmod</code> files made with the new SDK, or newer shader packs, yet.
-        Open a pull request on horizon-mods instead, with the file&apos;s GitHub release download link in its description; the
-        registry stages it for the checks:{" "}
-        <a href={codeUrl(`${REGISTRY}#submit`, host)} className={LINK}>
-          Submit with a pull request
-        </a>
-        .
-      </p>
       <div aria-live="polite">{auth}</div>
       {me && !closed && (
         <form ref={form} onSubmit={submit} className="space-y-8">
@@ -320,9 +306,9 @@ export function ModSubmitForm({ known, host }: { known: KnownProject[]; host: Co
                     Pick the kind
                   </option>
                 )}
-                {KINDS.filter(([k]) => k in KIND_OPTIONS).map(([k]) => (
+                {Object.entries(PACK_KINDS).map(([k, label]) => (
                   <option key={k} value={k}>
-                    {KIND_OPTIONS[k]}
+                    {label}
                   </option>
                 ))}
               </select>
@@ -332,9 +318,9 @@ export function ModSubmitForm({ known, host }: { known: KnownProject[]; host: Co
               <input
                 name="file"
                 type="file"
-                // iOS greys out files whose extension it has no type for (.hmod…): application/octet-stream lets
+                // iOS greys out files whose extension it has no type for (.hpack): application/octet-stream lets
                 // any file through there, and submit checks the extension.
-                accept=".hmod,.hpack,.zip,.hshader,application/zip,application/octet-stream"
+                accept=".hpack,.zip,application/zip,application/octet-stream"
                 required
                 onChange={onFile}
                 aria-invalid={Boolean(problems.file)}
@@ -343,13 +329,7 @@ export function ModSubmitForm({ known, host }: { known: KnownProject[]; host: Co
               {zipNote && <span className="mt-1.5 block text-[13px] text-white/70">{zipNote}</span>}
               <Problem id="file-problem" text={problems.file} />
               <Hint>
-                A .hmod, a .hpack, a .hshader, or a .zip: a resource pack, a data pack (<code className={code}>pack.mcmeta</code> and{" "}
-                <code className={code}>data/</code>) or a shader pack with a <code className={code}>shaders/</code> folder. At most 64 MB. Run{" "}
-                <code className={code}>cargo horizon-mod check</code> on a mod first. A .hshader is what <code className={code}>horizon-shader pack</code> makes (
-                <Link href="/docs/api/shaders" className={LINK}>
-                  Horizon&apos;s own format
-                </Link>
-                ).
+                Pick a .hpack modpack or a .zip containing a resource pack, a data pack or a shader pack with a <code className={code}>shaders/</code> folder. Maximum 64 MB.
               </Hint>
             </Field>
             {kind === "shaderpack" && (
@@ -394,7 +374,10 @@ export function ModSubmitForm({ known, host }: { known: KnownProject[]; host: Co
               </Field>
             </div>
             <p className="-mt-1 text-[13px] text-white/45">The id is its manifest&apos;s id: a-z, 0-9 and _. A pack&apos;s is yours to pick.</p>
-            {existing && (
+            {needsPr && (
+              <a className={LINK} href={SUBMIT_GUIDE}>Submit updates for {existing.name} by pull request</a>
+            )}
+            {existing && !needsPr && (
               <div className="flex flex-col items-start gap-3 rounded-xl bg-white/[0.04] px-4 py-3 text-[14px] text-white/70 sm:flex-row sm:items-center">
                 <span className="min-w-0 flex-1">
                   <strong className="text-white">{existing.name}</strong> is listed: this adds a version, and the page fields you send replace its page.
@@ -525,7 +508,7 @@ export function ModSubmitForm({ known, host }: { known: KnownProject[]; host: Co
           </label>
 
           <p>
-            <button type="submit" disabled={busy} className={PRIMARY}>
+            <button type="submit" disabled={busy || needsPr} className={PRIMARY}>
               Submit for review
             </button>
           </p>

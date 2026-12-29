@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ModIcon } from "@/components/mods-ui";
-import { KIND_NAMES, SUBMIT_URL } from "@/components/mods-logic";
+import { acceptsPack, KIND_NAMES, SUBMIT_GUIDE, SUBMIT_URL } from "@/components/mods-logic";
 
 /** A version as "Your mods" lists it: what Horizon it is made for and, for the newest, whether it still builds. */
 export type OwnedVersion = {
@@ -66,7 +66,7 @@ function Project({ p }: { p: OwnedProject }) {
           <Link href={`/mods/${encodeURIComponent(p.id)}/edit`} className={BUTTON}>
             Edit page
           </Link>
-          <Link href={`${SUBMIT_URL}?id=${encodeURIComponent(p.id)}`} className={BUTTON}>
+          <Link href={acceptsPack(p.kind) ? `${SUBMIT_URL}?id=${encodeURIComponent(p.id)}` : SUBMIT_GUIDE} className={BUTTON}>
             Submit an update
           </Link>
         </div>

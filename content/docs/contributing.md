@@ -2,7 +2,7 @@
 
 Horizon is open source and takes pull requests. The one rule that shapes everything: **it plays exactly like vanilla.** Wherever vanilla has a feature, vanilla is the specification.
 
-Questions and ideas are welcome on [Discord](https://discord.gg/HcTeMZxe5E). Bugs and feature requests go in [the issue tracker](https://github.com/horizon-rust/horizon/issues). If you want to take something on, say so in its issue so nobody else starts the same work.
+Questions and ideas are welcome on [Discord](https://discord.gg/HcTeMZxe5E). Bugs and feature requests go in [the issue tracker](https://github.com/horizon-rust/horizon/issues). Check for an existing pull request and choose an unassigned issue that is available to claim. Comment `/claim` before starting and `/unclaim` if you stop.
 
 ## The repository
 
@@ -16,20 +16,21 @@ Questions and ideas are welcome on [Discord](https://discord.gg/HcTeMZxe5E). Bug
 
 ## Build it
 
-You need Rust (stable), Python 3.10 or newer, JDK 25 and, on Linux, the ALSA and udev headers (`libasound2-dev libudev-dev`). Horizon never downloads the game: it prepares its resources from your own copy of Minecraft 26.4.1.
+For a source checkout, use stable Rust, JDK 25 and, for development harnesses, Python 3.11 or newer. Linux also needs the ALSA and udev headers (`libasound2-dev libudev-dev`). Checkout preparation uses your own Minecraft 26.4.1 installation and a server jar you download yourself. See [Run from a checkout](https://github.com/horizon-rust/horizon/blob/main/docs/native-client.md#run-from-a-checkout) for prerequisites and paths.
 
 ```sh
 git clone https://github.com/horizon-rust/horizon.git
 cd horizon
 cargo run --release -p horizon-prepare -- --prepare --server-jar ~/Downloads/server.jar
-cargo run --release -p horizon-client
+cargo run --release -p horizon-prepare -- sounds
+cargo run --release -p horizon-game -- --render-distance 12
 ```
 
-Everything prepared lands in the git-ignored `.local/`. It is derived from the game: never commit it or share it. The launcher is its own workspace: `cd launcher && cargo run`. The website builds with `node build.mjs` in `website/`.
+Everything prepared lands in the git-ignored `.local/`. It is derived from the game: never commit it or share it. The launcher is its own workspace: `cd launcher && cargo run`. The website has its own [repository and npm instructions](https://github.com/horizon-rust/horizon-site#readme).
 
 ## Parity harnesses
 
-A **harness** is a `tools/test_*_parity.py` script. It drives the same inputs through Horizon and through the vanilla client and server bytecode from your own copy of the game, and checks that the outputs are identical. There are {{HARNESSES}} in the audit.
+A **harness** is a `tools/test_*_parity.py` script. It drives the same inputs through Horizon and through the vanilla client and server bytecode from your own copy of the game, and checks that the outputs are identical.
 
 - **Read the vanilla code before writing Horizon's.** `tools/rea_vanilla.py` queries the pinned game bytecode, for example `python3 tools/rea_vanilla.py method net.minecraft.world.level.block.DispenserBlock dispenseFrom`. Say in your pull request which vanilla classes and methods you followed.
 - **Gameplay changes come with a harness**, new or extended, so the next change cannot silently break them. Copy a nearby one.
@@ -39,14 +40,14 @@ A **harness** is a `tools/test_*_parity.py` script. It drives the same inputs th
 
 ## How pull requests are checked
 
-1. **Self-check first.** Run `python3 tools/pr_ready.py` and paste the block it prints into your pull request. It runs rustfmt, clippy with warnings denied, the tests of the crates you touched, the Python tests, the public-tree check and the harnesses your change can affect.
-2. **`verify`** runs on every pull request on GitHub's Linux runners: the same checks, without the vanilla harnesses. Docs-only changes finish in seconds.
-3. **`parity`** runs the affected harnesses on a maintainer's computer, which holds the game files. It never runs a fork's code on its own: a maintainer reads the change, then adds the `run-parity` label, which runs it once on your current commit.
-4. **Small pull requests.** One change each, under about 500 lines of code where you can. They get reviewed and merged the same day.
+1. **Self-check first.** Run `python3 tools/pr_ready.py` and paste the block it prints into your pull request. It runs rustfmt, clippy with warnings denied, the tests of the crates you touched, the Python tests, and the public-tree check. It runs harnesses for changes to harness infrastructure; use `--harnesses` to run affected harnesses locally.
+2. **Checks** select jobs based on the changed files. See the [checks workflow](https://github.com/horizon-rust/horizon/actions/workflows/ci.yml) and [runner inventory](https://github.com/horizon-rust/horizon/blob/main/docs/ci-runners.md).
+3. **Parity** compares affected behaviour against the game. Follow the [current procedure for parity runs](https://github.com/horizon-rust/horizon/blob/main/docs/release-flow.md#the-parity-job) for your branch or fork.
+4. **Small pull requests.** One change each, under about 3000 lines of code, with the exclusions described in [CONTRIBUTING.md](https://github.com/horizon-rust/horizon/blob/main/CONTRIBUTING.md#pull-requests).
 5. **Labels.** `feature` when players get something new, `skip-release` when they see no change, nothing for a fix. We set them if you cannot.
 6. **"Allow edits by maintainers."** Tick it. When something small is left, we push the fix ourselves instead of sending you back.
 
-Every merge to `main` that players can see is released automatically, so `main` always stays playable. See [the release flow](https://github.com/horizon-rust/horizon/blob/main/docs/release-flow.md).
+Player changes are batched into Nightlies. Publication requires a passing smoke test and no open release blocker. See [the release flow](https://github.com/horizon-rust/horizon/blob/main/docs/release-flow.md).
 
 ## What never goes in
 
