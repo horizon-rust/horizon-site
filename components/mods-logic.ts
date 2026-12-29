@@ -73,6 +73,16 @@ export function modsMirror(base = "https://dl.playhorizon.dev/mods") {
   };
 }
 export const SUBMIT_URL = "/mods/submit";
+export const SUBMIT_GUIDE = `${REGISTRY}#submit`;
+export const PACK_KINDS = {
+  modpack: "Modpack (.hpack)",
+  resourcepack: "Resource pack (.zip)",
+  shaderpack: "Shader pack (.zip with a shaders/ folder)",
+  datapack: "Data pack (.zip)",
+};
+export function acceptsPack(kind: string): kind is keyof typeof PACK_KINDS {
+  return Object.hasOwn(PACK_KINDS, kind);
+}
 export const POLICY_URL = "/mods/policy";
 
 export const KINDS = [
