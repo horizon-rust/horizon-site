@@ -36,8 +36,6 @@
     "privacy": "El sitio cuenta las visitas a cada versión mediante un hash irreversible de tu dirección IP. Al iniciar sesión se guarda una cookie de sesión. Las solicitudes a GitHub se rigen por la <github>declaración de privacidad de GitHub</github>. Consulta <telemetry>qué comparte el juego por defecto y cómo cambiarlo</telemetry>.",
     "legal": {
       "privacy": "Política de privacidad",
-      "terms": "Condiciones de venta",
-      "refunds": "Reembolsos",
       "codeSigning": "Política de firma de código",
       "shop": "Tienda"
     },

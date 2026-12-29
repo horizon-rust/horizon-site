@@ -11,8 +11,6 @@ import { SPONSOR_URL } from "@/components/links";
 // Mojang's guidelines want these reachable from every page.
 const LEGAL = [
   { href: "/privacy", key: "privacy" },
-  { href: "/terms", key: "terms" },
-  { href: "/refunds", key: "refunds" },
   { href: "/code-signing", key: "codeSigning" },
 ] as const;
 
