@@ -18,6 +18,7 @@ test("the server builds come out of the signed list, without the other releases"
   );
   assert.deepEqual(builds, [
     {
+      build: 2,
       version: "nightly-2026-12-29-fbf1ec3",
       minecraft: "26.4.1",
       date: "2026-12-29",
@@ -43,5 +44,5 @@ test("a build with a dated release on GitHub of the same commit links there", ()
   const builds = serverBuilds(list, [
     { tag_name: "nightly-2026-12-27", name: "Nightly 2026-12-27 · 32847fd", assets: [{ ...server, digest: `sha256:${sha}`, browser_download_url: url }] },
   ]);
-  assert.deepEqual(builds?.map((b) => [b.version, b.url, b.sha256]), [["nightly-2026-12-27-32847fd", url, sha]]);
+  assert.deepEqual(builds?.map((b) => [b.build, b.version, b.url, b.sha256]), [[2, "nightly-2026-12-27-32847fd", url, sha]]);
 });

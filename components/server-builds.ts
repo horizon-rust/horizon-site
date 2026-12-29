@@ -6,6 +6,8 @@
 export const SERVER_FILE = "horizon-server-linux-x86_64.tar.gz";
 
 export type ServerBuild = {
+  // The Nightly's place in the signed list, which keeps an entry for every one: the oldest is 1, each new one adds 1.
+  build: number;
   version: string;
   minecraft: string;
   date: string;
@@ -50,18 +52,22 @@ export function serverBuilds(envelope: unknown, github: GitHubNightly[] = []): S
   const base: unknown = list.bases[0];
   if (typeof base !== "string" || !base.startsWith("https://")) return null;
   const builds: ServerBuild[] = [];
-  for (const release of list.tags) {
-    if (!isObject(release) || typeof release.tag !== "string" || typeof release.minecraft !== "string") continue;
+  // Every listed Nightly counts, served or not, so a build keeps its number when others lose their files.
+  const nightlies = list.tags.flatMap((release: unknown) => {
+    if (!isObject(release) || typeof release.tag !== "string") return [];
     const [, date, commit] = /^nightly-(\d{4}-\d{2}-\d{2})-([0-9a-f]+)$/.exec(release.tag) ?? [];
-    if (!date || !Array.isArray(release.files)) continue;
+    return date ? [{ release, tag: release.tag, date, commit }] : [];
+  });
+  for (const [index, { release, tag, date, commit }] of nightlies.entries()) {
+    if (typeof release.minecraft !== "string" || !Array.isArray(release.files)) continue;
     const listed = release.files.find((f: unknown) => isObject(f) && f.name === SERVER_FILE);
     const mirrored =
       isObject(listed) && typeof listed.size === "number" && typeof listed.sha256 === "string"
-        ? { url: base.replace("{tag}", release.tag).replace("{file}", SERVER_FILE), size: listed.size, sha256: listed.sha256 }
+        ? { url: base.replace("{tag}", tag).replace("{file}", SERVER_FILE), size: listed.size, sha256: listed.sha256 }
         : null;
     const file = githubFile(github, date, commit) ?? mirrored;
     if (!file) continue;
-    builds.push({ version: release.tag, minecraft: release.minecraft, date, platform: "linux-x86_64", ...file });
+    builds.push({ build: nightlies.length - index, version: tag, minecraft: release.minecraft, date, platform: "linux-x86_64", ...file });
   }
   return builds.length ? builds : null;
 }
