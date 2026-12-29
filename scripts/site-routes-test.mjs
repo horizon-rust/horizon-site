@@ -35,4 +35,6 @@ for (const [current, legacy, heading] of [
   }
 }
 
+assert.equal((await get("/staff/invalid")).status, 404, "/staff/invalid");
+
 console.log("Public redirects and private pages passed.");
