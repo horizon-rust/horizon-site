@@ -52,5 +52,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absolute("/terms"), changeFrequency: "yearly" as const, priority: 0.2 },
     { url: absolute("/refunds"), changeFrequency: "yearly" as const, priority: 0.2 },
     { url: absolute("/privacy"), changeFrequency: "yearly", priority: 0.2 },
+    { url: absolute("/code-signing"), changeFrequency: "yearly", priority: 0.2 },
   ];
 }

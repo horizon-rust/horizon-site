@@ -39,6 +39,7 @@
       "privacy": "Política de privacidad",
       "terms": "Condiciones de venta",
       "refunds": "Reembolsos",
+      "codeSigning": "Política de firma de código",
       "shop": "Tienda"
     },
     "madeInRust": "Hecho en abierto, en Rust."
@@ -221,7 +222,7 @@
         },
         "saves": {
           "name": "Archivos de región y partidas",
-          "detail": "Las partidas van y vuelven con vanilla, y los mundos de la 1.8 a la 26.4 se actualizan como lo hacen los DataFixers de vanilla, incluidos los mundos superplanos; también se actualizan los antiguos options.txt y hotbar.nbt."
+          "detail": "Las partidas van y vuelven con vanilla, y los mundos de la 1.8 a la 26.3 se actualizan como lo hacen los DataFixers de vanilla, incluidos los mundos superplanos; también se actualizan los antiguos options.txt y hotbar.nbt."
         },
         "entities": {
           "name": "Entidades y física",

@@ -28,7 +28,7 @@ As in vanilla, **Open to LAN** in the pause menu lets people on the same network
 
 ## Joining a server
 
-The Multiplayer page works like vanilla's: **Add server** saves one, **Direct connect** takes an address, and your servers are listed with their message of the day and ping. Horizon joins vanilla 26.4.1 servers and Horizon's own.
+The Multiplayer page works like vanilla's: **Add server** saves one, **Direct connect** takes an address, and your servers are listed with their message of the day and ping. Horizon joins vanilla 26.4.1 and 26.3 servers, and Horizon's own.
 
 **Online mode.** Most public servers run in online mode: they check that each player really owns Minecraft by asking Mojang. Horizon joins them with the Microsoft account you signed in with in the launcher, as vanilla does. Your chat is signed too, so servers that require secure chat work. Under an offline name, Horizon joins only servers in offline mode (`online-mode=false`).
 

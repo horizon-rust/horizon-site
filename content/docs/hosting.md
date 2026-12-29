@@ -100,7 +100,7 @@ The script downloads the latest release from GitHub, checks it against the SHA-2
 
 ### 2. Prepare the game files
 
-You need Minecraft 26.4.1 played once, Java 25 (a JDK) and the 26.4.1 `server.jar`, which is the `downloads.server.url` in your launcher's `versions/26.4.1/26.4.1.json`. Then:
+You need Minecraft 26.4.1 played once, Java 25 (a JDK) and the 26.4 `server.jar`, which is the `downloads.server.url` in your launcher's `versions/26.4.1/26.4.1.json`. Then:
 
 ```sh
 horizon-prepare --prepare --server-jar /path/to/server.jar

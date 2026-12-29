@@ -72,9 +72,18 @@ export async function getReleases(): Promise<Release[] | null> {
   return (await getReleaseFeed())?.releases ?? null;
 }
 
+// What the header needs from the releases. Cached by itself, because every page has the header and a prerendered page
+// stores the result of every cached function it calls: reading the feed there put all the release notes into each of
+// over a thousand mod pages (see getModEntry in mods-data.ts). The lifetime and tag come from getReleaseFeed.
+export async function getHeaderReleases(): Promise<{ ids: number[]; launcher: LauncherBuild | null }> {
+  "use cache";
+  const feed = await getReleaseFeed();
+  return { ids: feed?.releases.map((release) => release.id) ?? [], launcher: downloadBuild(feed) };
+}
+
 // The launcher files the download buttons link to; null when they wouldn't download.
 export async function getLauncherBuild(): Promise<LauncherBuild | null> {
-  return downloadBuild(await getReleaseFeed());
+  return (await getHeaderReleases()).launcher;
 }
 
 // The launcher's files, as published on every release (its own launcher@ releases, and the game releases that carried

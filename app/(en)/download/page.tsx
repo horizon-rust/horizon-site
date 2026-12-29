@@ -1,3 +1,4 @@
+import { LinuxPackages } from "@/components/linux-packages";
 import Link from "next/link";
 import { DownloadStart } from "@/components/download-start";
 import { downloadBuild, getReleaseFeed, RELEASES_URL, type LauncherTarget } from "@/components/github-releases";
@@ -112,12 +113,14 @@ export default async function DownloadPage() {
           )}
         </section>
 
+        <LinuxPackages />
+
         <section aria-labelledby="next" className="mt-12">
           <h2 id="next" className="font-display text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] text-white">
             Then
           </h2>
           <ol className="mt-4 list-decimal space-y-2 pl-5">
-            <li>Open the file and install the launcher.</li>
+            <li>Open the launcher. If you downloaded a file, install it first.</li>
             <li>Sign in with the Microsoft account that owns Minecraft: Java Edition.</li>
             <li>Install a version, choose Prepare once, then Play.</li>
           </ol>
@@ -125,6 +128,20 @@ export default async function DownloadPage() {
             Each system&apos;s steps, what you need and the macOS security prompt are in the{" "}
             <Link href={DOWNLOAD_URL} className={LINK}>
               install guide
+            </Link>
+            .
+          </p>
+        </section>
+
+        <section aria-labelledby="signing" className="mt-12">
+          <h2 id="signing" className="font-display text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] text-white">
+            Code signing
+          </h2>
+          <p className="mt-4">
+            Windows downloads are not code-signed yet. Horizon is applying for free signing by SignPath.io with a certificate from
+            SignPath Foundation; see the{" "}
+            <Link href="/code-signing" className={LINK}>
+              code signing policy
             </Link>
             .
           </p>

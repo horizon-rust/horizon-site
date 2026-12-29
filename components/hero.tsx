@@ -8,7 +8,7 @@ import { AppleIcon, CodeHostIcon, DownloadIcon, LinuxIcon, RustIcon, WindowsIcon
 import { downloadBuild, getCodeHost, getLauncherDownloads, getReleaseFeed } from "@/components/github-releases";
 import { format, getMessages, NUMBER_LOCALE, rich, type Locale } from "@/components/i18n";
 import { LauncherLink, LauncherMeta } from "@/components/launcher-download";
-import { RUST_WIKI_URL, SMP_ADDRESS } from "@/components/links";
+import { RUST_WIKI_URL, SMP_ADDRESS, SMP_MC_VERSION } from "@/components/links";
 import { MC_VERSION } from "@/components/site";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
@@ -128,7 +128,7 @@ export async function Hero({ locale }: { locale: Locale }) {
               address={SMP_ADDRESS}
               t={{
                 heroLabel: home.smp.heroLabel,
-                addressLabel: format(home.smp.addressLabel, { mcVersion: MC_VERSION }),
+                addressLabel: format(home.smp.addressLabel, { mcVersion: SMP_MC_VERSION }),
                 copy: home.smp.copy,
                 copyShort: home.smp.copyShort,
                 copied: home.smp.copied,

@@ -3,9 +3,8 @@ import { CopyServerIp } from "@/components/copy-server-ip";
 import { format, getMessages, type Locale, type Messages } from "@/components/i18n";
 import { codeUrl, REPO_URL, type CodeHost } from "@/components/code-host";
 import { DiscordIcon, DollarIcon, GitHubIcon, GitLabIcon, HorizonMark, ShieldIcon } from "@/components/icons";
-import { BUILD_URL, DISCORD_URL, SMP_ADDRESS, SPONSOR_URL } from "@/components/links";
+import { BUILD_URL, DISCORD_URL, SMP_ADDRESS, SMP_MC_VERSION, SPONSOR_URL } from "@/components/links";
 import { PixelAurora } from "@/components/pixel-aurora";
-import { MC_VERSION } from "@/components/site";
 
 const SMP_FEATURES = ["survival", "economy", "claims", "auction"] as const;
 
@@ -48,9 +47,9 @@ export function Community({ locale, host }: { locale: Locale; host: CodeHost }) 
   const { community: t, smp: rawSmp } = getMessages(locale).home;
   const smp = {
     ...rawSmp,
-    version: format(rawSmp.version, { mcVersion: MC_VERSION }),
-    lead: format(rawSmp.lead, { mcVersion: MC_VERSION }),
-    addressLabel: format(rawSmp.addressLabel, { mcVersion: MC_VERSION }),
+    version: format(rawSmp.version, { mcVersion: SMP_MC_VERSION }),
+    lead: format(rawSmp.lead, { mcVersion: SMP_MC_VERSION }),
+    addressLabel: format(rawSmp.addressLabel, { mcVersion: SMP_MC_VERSION }),
   };
   return (
     <section
