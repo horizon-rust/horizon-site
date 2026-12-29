@@ -78,6 +78,6 @@ for text with links in it, `format` for `{values}`). Client components get their
 
 - Branch work in a worktree under `.claude/worktrees/<name>`; keep the main checkout on `main`.
 - The site's rules (disclaimer, no Minecraft logo, no trackers, reduced motion): README "Rules the site keeps".
-- Agents' PRs start with `> 🤖 Opened by Ludovic's AI agent (Claude), not by Ludovic himself.`, comments with
-  `🤖 Agent:`; commits end with a `Co-Authored-By:` line for the agent.
+- Identify the actual posting account, tool and model on agent-written PRs. Start agent comments with
+  `🤖 Agent:`. Keep agent credits in the PR description.
 - Never commit Mojang's files, secrets, or `.next/` and `.data/`.

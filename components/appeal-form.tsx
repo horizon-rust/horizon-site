@@ -184,7 +184,7 @@ export function AppealForm() {
               </Field>
             ))}
             <p className="text-[13px] leading-relaxed text-white/50">
-              Only the mods (for the Minecraft server, its ops) and Ludovic read it. One appeal per action; another one 7 days after a decision (
+              Moderators review Discord appeals. Server operators review Minecraft appeals. One appeal per action; another one 7 days after a decision (
               <Link href="/privacy" className={LINK}>
                 privacy
               </Link>

@@ -659,9 +659,9 @@ const GOVERNED_TEXT: Record<string, { title: string; about: string; empty?: stri
 
 // The People tab: the Discord server's staff roles, top to bottom, as Kira reads them (components/org-chart.ts).
 const TIER_TEXT: Record<string, { title: string; about: string; empty?: string }> = {
-  owner: { title: "👑 Owner", about: "Started Horizon and owns the Discord server." },
-  founder: { title: "👑 Founder", about: "Started Horizon. A title only: on the council, his vote counts like everyone else's." },
-  council: { title: "🏛️ Council", about: "Equals who decide by public 24-hour polls: rules, members, money and the project's direction." },
+  owner: { title: "👑 Owner", about: "Owns the Discord server." },
+  founder: { title: "👑 Founder", about: "Started Horizon." },
+  council: { title: "🏛️ Council", about: "Council members vote on rules, membership, funding and the project's direction." },
   team: { title: "🌌 Horizon Team", about: "Maintainers and core contributors: they review and merge pull requests, and moderate too." },
   chiefmod: { title: "🛡️ Chief of Mods", about: "Leads the moderators: the first person to reach for moderation questions." },
   mod: { title: "🛡️ Mods", about: "Keep the Discord server friendly: they time out members and delete messages. Bans go through the Horizon Team." },

@@ -119,7 +119,7 @@ export function ApplyForm() {
             </Field>
           ))}
           <p className="text-[13px] leading-relaxed text-white/50">
-            Only the members who vote on applications for this role and Ludovic read it. Your answers are deleted 90 days after the decision (
+            Staff who review applications for this role can read your answers. The council may also review them if a vote goes to the council. Your answers are deleted 90 days after the decision (
             <Link href="/privacy" className={LINK}>
               privacy
             </Link>
