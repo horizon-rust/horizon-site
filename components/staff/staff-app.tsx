@@ -230,11 +230,11 @@ function Help() {
           </>,
           <>
             <strong className="text-white">Blind until you vote.</strong> You see the others&apos; votes and comments only once you have voted, or when the vote closes, so
-            nobody just follows the crowd. Ludovic doesn&apos;t vote: while a vote runs he sees only the counts and the Against comments, without names.
+            nobody just follows the crowd.
           </>,
           <>
             <strong className="text-white">Enough votes.</strong> An active voter is someone who signed in or acted here in the last 30 days. A vote needs at least 2 votes,
-            and at least 40% of the active voters. With fewer than 2 active voters, Ludovic decides.
+            and at least 40% of the active voters. With fewer than 2 active voters at closing time, the application goes to a council poll.
           </>,
           <>
             <strong className="text-white">Passing.</strong> At least two thirds of the For and Against votes are For (abstentions don&apos;t count either way), with enough
@@ -242,7 +242,7 @@ function Help() {
           </>,
           <>
             <strong className="text-white">How long.</strong> 72 hours from the first vote, or less once every active voter has voted. Without enough votes it gets 48 more
-            hours once; after that it goes to Ludovic.
+            hours once. If there are still too few votes, the council votes on the application.
           </>,
           <>
             <strong className="text-white">Verified contributors</strong> (GitHub linked and proved on Discord) are listed first, with their merged pull requests.
@@ -250,14 +250,14 @@ function Help() {
         ]}
       />
       <h2 id="veto" className={h2}>
-        Ludovic&apos;s veto
+        What happens after the vote
       </h2>
       <HelpList
         items={[
-          "Ludovic can veto any application at any time, while it is voted on or after it passed. A veto declines it; no reason is needed.",
-          "When a vote passes, Kira DMs him and a 12-hour window opens. If he does nothing, the role is given when it ends and the person gets a DM. He can also approve at once.",
-          "After a role is given he can still take it back from the dashboard: a normal removal, written in the log.",
-          "A Team acceptance gives only the Discord role. Access to the GitHub organisation is Ludovic's to give, by hand.",
+          "A successful Support vote accepts the application immediately.",
+          "After a successful Mod vote, the council has 24 hours to object. Two objections trigger a council poll. Otherwise the application is accepted when the window closes.",
+          "Team applications need a two-thirds council vote after the Team votes in favour. GitHub organisation owners manage access separately from the Discord role.",
+          "For roles that require an 18+ declaration, Kira waits for the declaration before granting the role.",
         ]}
       />
         </>
@@ -267,7 +267,7 @@ function Help() {
       </h2>
       <HelpList
         items={[
-          "Every vote, change, recusal, veto and decision is written in a log that can't be edited. Voters and Ludovic see it under “More” on each application.",
+          "Kira records votes, changes, recusals, objections and decisions in an append-only log. Reviewers can find it under “More” on each application.",
           "The applicant only gets a polite yes or no in their DMs: never the votes, the comments or who voted. After a no, they can apply again in 14 days.",
           <>
             <strong className="text-white">Your password:</strong> only a scrypt hash, never the password itself; nobody can read it back.{" "}

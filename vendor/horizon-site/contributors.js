@@ -1,8 +1,7 @@
-// The contributors: GitHub's list for the repository, without bots, the owner first. Shared by
+// The contributors: GitHub's list for the repository, without bots, most commits first. Shared by
 // build.mjs (baked into the page) and main.js (refreshed from GitHub).
 import { escape } from "./markdown.js";
 
-const OWNER = "ludovic111";
 const AVATARS = "https://avatars.githubusercontent.com/";
 
 // Reduces GitHub's contributor objects to what the page shows; bots (type Bot, or a login
@@ -17,7 +16,7 @@ export function contributorsFrom(list) {
       avatar_url: typeof c.avatar_url === "string" ? c.avatar_url : "",
       contributions: Number(c.contributions) || 0,
     }))
-    .sort((a, b) => (b.login === OWNER) - (a.login === OWNER) || b.contributions - a.contributions);
+    .sort((a, b) => b.contributions - a.contributions);
 }
 
 // GitHub serves avatars at any size: 96 px is twice what the page draws, for sharp screens.

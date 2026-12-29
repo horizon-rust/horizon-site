@@ -4,9 +4,9 @@ Who writes Horizon, how changes are checked, and why it is safe to run. You can 
 
 ## Who builds it
 
-Horizon is Ludovic Marie's project: he decides what it does and what ships. **Most of the code is written by AI agents**: Claude sessions that Ludovic runs, and contributors' own AI tools. Some contributors write their code by hand.
+Horizon was founded by Ludovic Marie and is governed by a [council of equals](https://github.com/horizon-rust/horizon/blob/main/GOVERNANCE.md) that decides project policy and what ships. **Most of the code is written by AI agents**: sessions run by maintainers, and contributors' own AI tools. Some contributors write their code by hand.
 
-Agents say what they are. A pull request opened by one of Ludovic's agents starts with "Opened by Ludovic's AI agent (Claude), not by Ludovic himself.", its comments start with "🤖 Agent:", and its commits name the agent in a `Co-Authored-By` line.
+Agents say what they are. An agent's issues, comments and reviews start with "🤖 Agent:", and a pull request it opened ends with a "🤖 Agent:" line naming the model and the tool that did the work.
 
 ## How changes are checked
 
@@ -14,13 +14,13 @@ Not every line is read by a person. Instead, every change is checked against the
 
 - **Harnesses.** A harness is a test that gives the same inputs to Horizon and to the real Minecraft 26.4.1, then compares the results. There are 326 of them (25 October 2026), from world generation to mobs, redstone and commands. The [status table](/#parity) shows what they cover. Passing them all does not prove that nothing else differs.
 - **Checks on every pull request.** `verify` runs on GitHub's machines for every pull request and every change to main: formatting, lints with warnings treated as errors, the tests, and the check that no Minecraft files are committed. Main takes no change without it. `parity` runs the harnesses a change can affect, on a machine that holds a copy of Minecraft. For a pull request from a fork, it runs once a maintainer has read the change.
-- **Outside contributions are checked again.** Before a contributor's pull request merges, Ludovic's agents compare what it claims with vanilla's own code, review it line by line, rewrite the weak parts, and test it in single player, on a LAN and on a dedicated server where those apply.
+- **Outside contributions are checked again.** Before a contributor's pull request merges, maintainers and their agents compare what it claims with vanilla's own code, review it line by line, rewrite the weak parts, and test it in single player, on a LAN and on a dedicated server where those apply.
 - **Releases are tested first.** A release is published only after its smoke test passes (the game starts and draws a world) and while no issue is labelled `release-blocker`.
 
 ## Why it's safe to run
 
 - **Open source.** All of the code is [public](https://github.com/horizon-rust/horizon). Horizon's original work is under the [GNU LGPL, version 3 or later](https://github.com/horizon-rust/horizon/blob/main/LICENSE) since [#17111](https://github.com/horizon-rust/horizon/pull/17111). Code merged before the move from MIT stays available under the [MIT licence](https://github.com/horizon-rust/horizon/blob/main/LICENSES/MIT.txt). Dependencies keep their own licences, see the [notices](https://github.com/horizon-rust/horizon/blob/main/THIRD_PARTY_NOTICES.md).
-- **Built from the public code.** Releases are built by GitHub Actions, the build service of GitHub, from the public source. Linux and Windows are built on GitHub's machines, and macOS on Ludovic's Mac mini, which runs GitHub Actions jobs. Every build runs [the public release workflow](https://github.com/horizon-rust/horizon/actions/workflows/release.yml).
+- **Built from the public code.** Releases are built by GitHub Actions, the build service of GitHub, from the public source. Automated builds use hosted runners. A manual launcher build can request a dedicated signing Mac. Every build log is [public](https://github.com/horizon-rust/horizon/actions/workflows/release.yml).
 - **Signed checksums.** Every release has a `SHA256SUMS` file, a fingerprint of each download, and `SHA256SUMS.sig`, a signature of that list made with Horizon's release key, which only release builds from main can use. The launcher and `horizon-server update` check both before they install anything, and refuse a file that does not match. The very first server install with `install.sh` checks the fingerprint but not the signature.
 - **Not yet signed by Apple or Microsoft.** The macOS app is not notarized by Apple, because it is not signed with a paid Apple developer account, so macOS asks you to confirm the first time ([Install](/docs/install#download-the-launcher) shows how). The Windows programs are not code-signed either, so Windows may warn you too.
 - **Mods are off until you choose them.** A content mod is data only: blocks, items, recipes, textures. A WebAssembly mod is code in a sandbox. A native mod is code with your rights on the computer, so the launcher builds it only after a warning that names it, for the one instance you installed it in, and the registry lists one only after its source has had a security review. See [Mods and data packs](/docs/mods).
