@@ -132,10 +132,10 @@ export default function PrivacyPage() {
             played in the last three hours. Turn this off in Extras → Cosmetics to remove your listing.
           </p>
           <p>
-            <strong>Horizon logos</strong> is also on by default. To stop the separate lookups of other players&apos;
+            <strong>Horizon logos</strong> is also on by default. To stop new lookups of other players&apos;
             account IDs, turn off Horizon logos and set <strong>Other players&apos; cosmetics</strong> to Hidden.
             If Hidden is already displayed, cycle back to it to save your choice. Otherwise, acquiring your first cosmetic
-            can change the default to Shown. See the <Out href="https://github.com/horizon-rust/horizon/blob/main/docs/cosmetics.md#horizon-players-mark">cosmetics guide</Out>.
+            can change the default to Shown. Requests already in the queue can still finish or retry. See the <Out href="https://github.com/horizon-rust/horizon/blob/main/docs/cosmetics.md#horizon-players-mark">cosmetics guide</Out>.
           </p>
           <h3 className="text-lg font-semibold text-white">Optional reports</h3>
           <p>

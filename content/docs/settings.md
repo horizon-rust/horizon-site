@@ -60,7 +60,7 @@ Horizon plays with PlayStation (DualShock 4 and DualSense), Xbox (360, One and S
 
 ## Horizon presence and logos
 
-Under **Extras → Cosmetics**, **Show me as Horizon** and **Horizon logos** are on by default. A signed-in game refreshes your account presence at startup and hourly; the service reports it for up to three hours after the last refresh. Turning off Show me as Horizon removes the listing. To stop looking up other players, turn off **Horizon logos** and set **Other players’ cosmetics** to **Hidden**. Cycle back to Hidden to save an explicit choice if it is already displayed. See [Privacy](/privacy#game) and the [cosmetics guide](https://github.com/horizon-rust/horizon/blob/main/docs/cosmetics.md#horizon-players-mark).
+Under **Extras → Cosmetics**, **Show me as Horizon** and **Horizon logos** are on by default. A signed-in game refreshes your account presence at startup and hourly; the service reports it for up to three hours after the last refresh. Turning off Show me as Horizon removes the listing. To stop new lookups of other players’ account IDs, turn off **Horizon logos** and set **Other players’ cosmetics** to **Hidden**. Cycle back to Hidden to save an explicit choice if it is already displayed. Requests already in the queue can still finish or retry. See [Privacy](/privacy#game) and the [cosmetics guide](https://github.com/horizon-rust/horizon/blob/main/docs/cosmetics.md#horizon-players-mark).
 
 ## Launcher appearance
 

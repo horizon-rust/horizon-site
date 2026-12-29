@@ -42,7 +42,7 @@ A **harness** is a `tools/test_*_parity.py` script. It drives the same inputs th
 
 1. **Self-check first.** Run `python3 tools/pr_ready.py` and paste the block it prints into your pull request. It runs rustfmt, clippy with warnings denied, the tests of the crates you touched, the Python tests, and the public-tree check. It runs harnesses for changes to harness infrastructure; use `--harnesses` to run affected harnesses locally.
 2. **Checks** select jobs based on the changed files. See the [checks workflow](https://github.com/horizon-rust/horizon/actions/workflows/ci.yml) and [runner inventory](https://github.com/horizon-rust/horizon/blob/main/docs/ci-runners.md).
-3. **Parity** compares affected behaviour against the game. Follow the [current procedure for parity runs](https://github.com/horizon-rust/horizon/blob/main/docs/parity-workflow.md#the-gate) for your branch or fork.
+3. **Parity** compares affected behaviour against the game. Follow the [current procedure for parity runs](https://github.com/horizon-rust/horizon/blob/main/docs/release-flow.md#the-parity-job) for your branch or fork.
 4. **Small pull requests.** One change each, under about 3000 lines of code, with the exclusions described in [CONTRIBUTING.md](https://github.com/horizon-rust/horizon/blob/main/CONTRIBUTING.md#pull-requests).
 5. **Labels.** `feature` when players get something new, `skip-release` when they see no change, nothing for a fix. We set them if you cannot.
 6. **"Allow edits by maintainers."** Tick it. When something small is left, we push the fix ourselves instead of sending you back.
