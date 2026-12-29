@@ -98,7 +98,7 @@
       "eyebrow": "Official Horizon SMP",
       "version": "Minecraft {mcVersion}",
       "title": "Play on our community survival server.",
-      "lead": "Our SMP runs on Horizon's own Rust server. Anyone can join with Horizon or any Minecraft: Java Edition {mcVersion} client, with no mods required.",
+      "lead": "Our SMP runs on Horizon's own Rust server. Anyone can join with Horizon or any Minecraft: Java Edition 26.3 or {mcVersion} client, with no mods required.",
       "featuresLabel": "SMP server features",
       "features": {
         "survival": "Survival",
@@ -106,7 +106,7 @@
         "claims": "Land claims",
         "auction": "Auction house"
       },
-      "addressLabel": "Server address · Java Edition {mcVersion}",
+      "addressLabel": "Server address · Java Edition 26.3 or {mcVersion}",
       "copy": "Copy server IP {address}",
       "copyShort": "Copy IP",
       "copied": "Copied!",

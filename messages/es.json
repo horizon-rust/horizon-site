@@ -98,7 +98,7 @@
       "eyebrow": "SMP oficial de Horizon",
       "version": "Minecraft {mcVersion}",
       "title": "Juega en nuestro servidor de supervivencia comunitario.",
-      "lead": "Nuestro SMP funciona sobre el propio servidor en Rust de Horizon. Cualquiera puede entrar con Horizon o cualquier cliente de Minecraft: Java Edition {mcVersion}, sin mods necesarios.",
+      "lead": "Nuestro SMP funciona sobre el propio servidor en Rust de Horizon. Cualquiera puede entrar con Horizon o cualquier cliente de Minecraft: Java Edition 26.3 o {mcVersion}, sin mods necesarios.",
       "featuresLabel": "Características del servidor SMP",
       "features": {
         "survival": "Supervivencia",
@@ -106,7 +106,7 @@
         "claims": "Protección de terrenos",
         "auction": "Casa de subastas"
       },
-      "addressLabel": "Dirección del servidor · Java Edition {mcVersion}",
+      "addressLabel": "Dirección del servidor · Java Edition 26.3 o {mcVersion}",
       "copy": "Copiar la IP del servidor {address}",
       "copyShort": "Copiar IP",
       "copied": "¡Copiado!",
