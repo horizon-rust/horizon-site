@@ -3,7 +3,8 @@ import Link from "next/link";
 import { codeHostName, codeHtml, codeUrl, REPO_URL } from "@/components/code-host";
 import type { Doc } from "@/components/docs-data";
 import { DocsProse, DocsToc } from "@/components/docs-page-tools";
-import { getCodeHost } from "@/components/github-releases";
+import { BugReport } from "@/components/contribution-tools";
+import { getCodeHost, getReleases } from "@/components/github-releases";
 import { ChevronDownIcon } from "@/components/icons";
 import { DISCORD_URL } from "@/components/links";
 
@@ -45,7 +46,7 @@ function PagerLink({ doc, rel }: { doc: Doc | null; rel: "prev" | "next" }) {
 // The docs keep GitHub URLs (content/docs, docs/api); they are rewritten here for the host in use (code-host.ts), outside
 // getDocs's cache, so a switch of host doesn't re-render every doc.
 export async function DocView({ doc, prev, next }: { doc: Doc; prev: Doc | null; next: Doc | null }) {
-  const host = await getCodeHost();
+  const [host, releases] = await Promise.all([getCodeHost(), doc.slug === "troubleshooting" ? getReleases() : null]);
   const toc = doc.headings.filter((h) => h.level === 2);
   const showToc = toc.length >= 4;
   return (
@@ -87,6 +88,16 @@ export async function DocView({ doc, prev, next }: { doc: Doc; prev: Doc | null;
           <div className="mt-10">
             <DocsProse html={codeHtml(doc.html, host)} />
           </div>
+        )}
+
+        {doc.slug === "troubleshooting" && (
+          <section id="report" className="mt-10 scroll-mt-24">
+            <h2 className="font-display text-2xl font-semibold text-white">Report a bug</h2>
+            <p className="mt-2 text-[15px] leading-relaxed text-white/65">
+              Describe one bug. You can review your report before posting it or copy it for Discord.
+            </p>
+            <BugReport version={releases?.find((r) => r.kind === "horizon")?.tag ?? ""} host={host} />
+          </section>
         )}
 
         <nav aria-label="Next and previous pages" className="mt-16 grid gap-3 sm:grid-cols-2">

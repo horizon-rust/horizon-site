@@ -69,7 +69,7 @@ export default function PrivacyPage() {
         </Part>
 
         <Part title="What stays in your browser">
-          <p>The site remembers three choices in your browser&apos;s local storage. They stay on your device and are never sent to the server:</p>
+          <p>Your browser saves the following preferences on this device. It never sends them to the server.</p>
           <ul className="list-disc space-y-2 pl-5 marker:text-white/30">
             <li>
               <Key>horizon:seen-releases</Key>: which releases you have opened, so the list can mark new ones.
@@ -77,11 +77,11 @@ export default function PrivacyPage() {
             <li>
               <Key>horizon:partners-hidden</Key>: that you hid the partner banner.
             </li>
-            <li>
-              <Key>hub:detail</Key>: whether the Hub reads in simple or technical words.
-            </li>
           </ul>
-          <p>Clearing this site&apos;s data in your browser removes them.</p>
+          <p>
+            If you open a ban appeal link, the site saves the link token in your browser and sends it to Kira to show your cases and appeals.
+            Signing out of the appeal page removes the token. Clearing this site&apos;s data removes the token and preferences.
+          </p>
         </Part>
 
         <Part title="What your browser loads from GitHub">
@@ -107,7 +107,7 @@ export default function PrivacyPage() {
 
         <Part title="What the server fetches">
           <p>
-            To show releases, the roadmap, contributors and mods, the server fetches them from GitHub, from Horizon&apos;s mod registry and from the
+            To show releases, contributors and mods, the server fetches them from GitHub, from Horizon&apos;s mod registry and from the
             registry&apos;s ratings. The Players page&apos;s counts come from Horizon&apos;s telemetry server through this site&apos;s server too, so your
             browser never contacts it. Those requests carry nothing about you.
           </p>

@@ -80,6 +80,11 @@ export function SiteFooter({ locale, host }: { locale: Locale; host?: CodeHost }
                 dezerx: out("https://dezerx.com"),
               })}
             </p>
+            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+              <Link href="/people" className={LEGAL_LINK}>{t.people}</Link>
+              <Link href="/docs/contributing" className={LEGAL_LINK}>{t.contribute}</Link>
+              <Link href="/docs/troubleshooting#report" className={LEGAL_LINK}>{t.report}</Link>
+            </p>
           </div>
           <div>
             <Heading>{t.licencesTitle}</Heading>

@@ -16,6 +16,7 @@ npm ci
 npm run dev                      # http://localhost:3000
 npm run build && npm start       # the production build, as the host runs it
 npm run lint
+node scripts/site-routes-test.mjs http://localhost:3000  # against the running production build
 ```
 
 - **A merge doesn't go live by itself.** Since 30 November the site runs on Horizon's VPS, published by a Cloudflare
@@ -27,17 +28,12 @@ npm run lint
 ## Layout
 
 ```
-app/                    the routes: /, /download, /hub, /mods, /mods/<id>, /mods/submit, /mods/mine, /mods/policy,
-                        /releases, /benchmarks, /stats, /docs, /docs/<page>, /privacy, /apply, and the staff's
-                        pages inside the hub: /hub/team, /hub/mod, /hub/sign-in, /hub/setup, /hub/staff-help
-                        (the old /staff/* addresses redirect there; /hub/mod has a Cases tab: Kira's numbered mod
-                        cases and appeals), and /hub/appeal: the appeal form for people banned from the Discord
-                        server or the official Minecraft server (the link Kira DMs, or Discord sign-in; Kira's
-                        appeal/* routes behind the same proxy; timeouts and quarantines are appealed on Discord)
+app/                    /, /download, /mods, /mods/<id>, /mods/submit, /mods/mine, /mods/policy, /releases,
+                        /benchmarks, /stats, /docs, /docs/<page>, /privacy, /apply, /market, /people and /appeal
+app/(en)/staff/         /staff/sign-in, /staff/setup, /staff/help, /staff/team and /staff/mod
 app/api/                the registry and players proxies, release view counts, and an account's registry
                         submissions (/api/mod-submissions, read from horizon-mods' pull requests for /mods/mine)
 app/staff/api/          the staff dashboards' proxy to Kira's service
-app/data/               /data/roadmap.json and /data/journal.json, which Kira reads
 app/sitemap.ts, robots.ts, manifest.ts, opengraph-image.tsx, llms.txt/, og/docs/
                         search and sharing: sitemap, robots, share cards, the summary for AI search
 app/perf/, lib/perf/     /perf: the performance capture viewer (its own root layout; strings in messages/perf/)
@@ -46,12 +42,20 @@ components/             every section, page part and data loader
 components/site.ts      the canonical address (SITE_URL), titles, descriptions and pageMetadata()
 content/docs/           the player docs (*.md) and their navigation (nav.json)
 content/benchmarks/     our benchmark runs
-vendor/horizon-site/    the previous site's hub code, unchanged; it builds /data/journal.json
 public/                 images, icons and /benchmarks.json
 Dockerfile              a self-contained image of the production build (the host builds without it)
 ```
 
 The `/docs/api/*` pages come from `docs/api/` in the game's repository, read from GitHub.
+
+The home page credits contributors. The [contributing guide](/content/docs/contributing.md) explains how to
+claim an issue. The bug report form lives at `/docs/troubleshooting#report`.
+
+Staff use `/staff/mod#cases` for Kira's numbered moderation cases and appeals. Players banned from Discord
+or the official SMP can use `/appeal` with Kira's DM link or Discord sign-in. Both use the same `/staff/api`
+proxy. Keep the old `/hub/*` staff aliases as rewrites. Some browsers cached permanent redirects from
+`/staff/*` to those addresses, so redirecting back would loop. Setup and appeal links carry tokens in the
+fragment, which the browser removes after reading it.
 
 ## The performance viewer
 
@@ -126,7 +130,7 @@ kept every duration (`SpanSummary.timing`) show the lows as unavailable: the vie
 
 ## Where the data comes from
 
-- **GitHub's API**: releases, the roadmap's issues and pull requests. Cached for about 15 minutes.
+- **GitHub's API**: releases. Cached for about 15 minutes.
   `GITHUB_TOKEN` lifts the rate limit.
 - **The download mirror**: when GitHub doesn't answer, or the newest launcher file doesn't download for a visitor (an
   unauthenticated `HEAD`), the releases come from `releases.json` on Horizon's mirror (`RELEASE_MIRROR_URL`), the same
@@ -142,33 +146,26 @@ kept every duration (`SpanSummary.timing`) show the lows as unavailable: the vie
   script names are left out. The site reads the public raw file, with the contents API as a fallback. If both reads
   fail, it keeps the last good list, or uses `data/contributors-snapshot.json` on a cold start.
 - **Fresh within a minute**: every GitHub loader carries a cache tag (`components/github-fresh.ts`: the game's main,
-  its issues and pull requests, its releases, horizon-mods' main). Kira gets GitHub's organization webhook and calls
+  its releases, horizon-mods' main). Kira gets GitHub's organization webhook and calls
   `POST /api/revalidate` (`Authorization: Bearer $REVALIDATE_SECRET`, body `{"tags": [...]}`) for what changed; the
   tagged data expires at once and Kira loads the main pages again. Files of a main branch are read at its current
   commit (`rawMainUrl`), because raw.githubusercontent.com keeps a branch's files for five minutes. Without the call,
   each loader's own `cacheLife` applies, as before.
 - **Through Kira**: `components/github-api.ts` sends the REST reads to `GITHUB_PROXY_URL` (Kira's allowlisted proxy),
   so revalidating on every change doesn't run into the 60 requests an hour this host gets without a token.
-- **The game's `main`**: `roadmap/roadmap.json` (the hub) and `docs/api/*.md`.
+- **The game's `main`**: `docs/api/*.md`.
+- **Staff roles**: `/people` reads Kira's public `/staff.json` every ten minutes, including group leads and confirmed GitHub accounts.
 - **The mod registry**: the index at horizon-rust.github.io/horizon-mods, ratings and submissions through
   `REGISTRY_UPSTREAM`. When Pages doesn't answer, the index comes from the copy on Horizon's mirror
   (`modsMirror()` in `components/mods-logic.ts`: `dl.playhorizon.dev/mods/pages/` and `mods/releases/<tag>/<file>`).
   Only the registry's own icon, screenshot and file links are mapped onto it, others are dropped; descriptions are
   shown as text, the answer is cached for minutes, and `/mods` says the list is the mirror's copy.
-- **The official server's market**: `/hub/market` reads Kira's `/smp/market.json` (the page the SMP mod writes on the server, read by Kira once a minute) through `/api/market`.
+- **The official server's market**: `/market` reads Kira's `/smp/market.json` (the page the SMP mod writes on the server, read by Kira once a minute) through `/api/market`.
 - **Telemetry**: the Players page reads `telemetry.playhorizon.dev` (or `TELEMETRY_URL`) through this site's server.
 - **Cosmetics**: `/shop` (the founder set, free to claim in the launcher) reads `cosmetics.playhorizon.dev`'s
   `/v1/catalogue` and the items' files through this site's server, cached for a minute. The page, its nav entry and its
   sitemap line exist only while the service says the claim window is open; otherwise `/shop` is a 404. Nobody signs in
   on the site.
-
-## Kira's feeds
-
-`/data/roadmap.json` is the game repository's `roadmap/roadmap.json` as it is. `/data/journal.json` is built by
-`journalJson()` in `vendor/horizon-site/hub.js`, the previous site's code, from the same GitHub requests the previous
-build made. Kira posts each entry id once, so the ids must not change: leave `vendor/` and
-`components/journal-feed.ts` alone unless Kira is changed with them. When GitHub does not answer, both feeds answer
-503 instead of a partial feed.
 
 ## Environment
 
@@ -185,7 +182,7 @@ The host's variables (one environment file kept in 1Password, Agents `Horizon ho
 | `RELEASE_VIEWS_SALT` | Salt for the hashed release views. Without it the server keeps one in `.data/` |
 | `RELEASE_MIRROR_URL` | Optional, defaults to `https://dl.playhorizon.dev`: the download mirror read when GitHub's releases or files don't answer |
 | `TELEMETRY_URL` | Optional, defaults to `https://telemetry.playhorizon.dev` |
-| `KIRA_URL` | Optional, Kira's address for `/api/market`; defaults to `https://mcp.playhorizon.dev` (the host sets `http://127.0.0.1:8184`) |
+| `KIRA_URL` | Optional, Kira's address for `/people` and `/api/market`; defaults to `https://mcp.playhorizon.dev` (the host sets `http://127.0.0.1:8184`) |
 | `SITE_URL` | Optional, defaults to `https://playhorizon.dev`; used for canonical links, the sitemap and share cards |
 | `COSMETICS_UPSTREAM` | Optional, defaults to `https://cosmetics.playhorizon.dev`: the cosmetics service `/shop` reads (server side only). Point it at a local stand-in for development and tests only, never on production |
 | `SHOP_PREVIEW` | `1` shows `/shop` with a sample seven-day claim window (from the start of the current hour) while the service's window is closed, for previews. Never set it on production (it is ignored where `SITE_ENV` is `production`, as on the host) |
@@ -200,9 +197,8 @@ copied nightly to the Mac mini).
   Mojang or Microsoft.", is under the headline, in the phone menu, the footer and the 404 page.
 - No Minecraft logo or wordmark; "Minecraft" appears only descriptively ("for Minecraft:
   Java Edition 26.4.1"). No game files are offered or linked.
-- Parity is worded as what the harnesses compare, never as a percentage or a "100% parity" claim (decided
-  2026-11-09); the parity section's numbers are where the project started.
-- No cookies, analytics, trackers or third-party fonts and scripts.
+- Describe what the tests compare without scoring subsystems or estimating coverage.
+- No analytics or trackers. Staff and registry sign-in use session cookies.
 - Motion stops under `prefers-reduced-motion`; nothing hijacks the scroll.
 
 ## Licences

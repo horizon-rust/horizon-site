@@ -189,41 +189,6 @@ body {
   border-color: rgb(255 255 255 / 0.1);
 }
 
-.hub[data-tab="overview"] [data-panel]:not([data-panel="overview"]),
-.hub[data-tab="roadmap"] [data-panel]:not([data-panel="roadmap"]),
-.hub[data-tab="board"] [data-panel]:not([data-panel="board"]),
-.hub[data-tab="journal"] [data-panel]:not([data-panel="journal"]),
-.hub[data-tab="contribute"] [data-panel]:not([data-panel="contribute"]),
-.hub[data-tab="people"] [data-panel]:not([data-panel="people"]),
-.hub:not([data-detail="dev"]) .hub-dev,
-.hub[data-detail="dev"] .hub-plain {
-  display: none;
-}
-
-.hub-md a {
-  color: #a98fff;
-  text-decoration: underline;
-  text-decoration-color: rgb(169 143 255 / 0.4);
-  text-underline-offset: 3px;
-}
-
-.hub-md a:hover {
-  color: #c4b5ff;
-}
-
-.hub-md code {
-  padding: 0.05em 0.35em;
-  border-radius: 4px;
-  background: rgb(255 255 255 / 0.07);
-  color: #e7e1ff;
-  font-size: 0.875em;
-}
-
-.hub-md strong {
-  color: rgb(255 255 255 / 0.9);
-  font-weight: 600;
-}
-
 .docs-lede a,
 .docs-prose a {
   color: #c4b5ff;

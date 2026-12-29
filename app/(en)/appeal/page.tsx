@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AppealForm } from "@/components/appeal-form";
 
 export const metadata: Metadata = {
-  title: "Appeal · Horizon hub",
+  title: "Appeal · Horizon",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };

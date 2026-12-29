@@ -1,3 +1,4 @@
+import { LegacyBookmarks } from "@/components/legacy-bookmarks";
 import type { CSSProperties } from "react";
 import { codeHtml, type CodeHost } from "@/components/code-host";
 import { getCodeHost, getReleaseFeed, RELEASES_URL, type Release, type ReleaseKind, type ReleaseSource } from "@/components/github-releases";
@@ -133,6 +134,7 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
 
   return (
     <main>
+      <LegacyBookmarks />
       <section className="relative isolate flex min-h-[85svh] flex-col overflow-hidden">
         <HorizonScene className="absolute inset-0 -z-10" wideSun={{ x: 0.74, scale: 1.5, rise: 0.6 }} />
         <div aria-hidden className="h-18 shrink-0" />

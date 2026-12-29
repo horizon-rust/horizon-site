@@ -3,11 +3,10 @@ import { firstOk, rawUrl, type CodeHost } from "@/components/code-host";
 import { githubFetch } from "@/components/github-api";
 
 // What the site reads from GitHub, by cache tag. Kira calls POST /api/revalidate with these tags when GitHub's
-// webhook says they changed (a push to main, an issue or pull request, a release), so the pages follow within a
+// webhook says they changed (a push to main or a release), so the pages follow within a
 // minute; without that call each loader keeps its own cacheLife, as before.
 export const TAGS = {
-  main: "github:horizon:main", // files on the game's main (roadmap.json, docs/api, README), contributors
-  issues: "github:horizon:issues", // the game's issues and pull requests (the hub, the journal)
+  main: "github:horizon:main", // files on the game's main (docs/api, README), contributors
   releases: "github:horizon:releases", // the game's releases
   mods: "github:horizon-mods:main", // horizon-mods' main (the mod policy, the registry index it publishes)
 } as const;

@@ -78,8 +78,7 @@ They show only Horizon's own interface (MIT) and a default player head.
 
 ## Text
 
-The parity table is generated from Horizon's README, and the patch notes
-come from Horizon's GitHub releases: Horizon's own text, MIT. The documentation
+The patch notes come from Horizon's GitHub releases and are Horizon's own text, MIT. The documentation
 (`docs/*.md` in this folder, served under `/docs`) is Horizon's own text, MIT.
 
 ## Contributors

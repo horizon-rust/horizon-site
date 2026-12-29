@@ -36,7 +36,7 @@ The launcher's **Settings** page has a **Logs** row with an **Open** button. On 
 
 ## Reporting a bug
 
-Good places, in this order:
+Use the [bug report form](#report) to prepare a report for the issue tracker or Discord. You can also post directly.
 
 1. **Issues:** [horizon-rust/horizon issues](https://github.com/horizon-rust/horizon/issues). Search first; someone may have reported it already.
 2. **Discord:** the bugs channel on [our Discord server](https://discord.gg/HcTeMZxe5E), if you would rather talk it through.

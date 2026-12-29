@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "avatars.githubusercontent.com", pathname: "/u/**", search: "?v=4" },
-      // The hub's People tab: Discord avatars, as Kira's /staff.json gives them (components/org-chart.ts checks the form).
+      // The staff roster: Discord avatars, as Kira's /staff.json gives them (components/org-chart.ts checks the form).
       { protocol: "https", hostname: "cdn.discordapp.com", pathname: "/avatars/**", search: "?size=128" },
       { protocol: "https", hostname: "cdn.discordapp.com", pathname: "/embed/avatars/**", search: "" },
     ],
@@ -36,11 +36,19 @@ const nextConfig: NextConfig = {
       { source: "/launcher", destination: "/docs/install", permanent: true },
       { source: "/server", destination: "/docs/hosting", permanent: true },
       { source: "/server.html", destination: "/docs/hosting", permanent: true },
-      { source: "/roadmap", destination: "/hub#roadmap", permanent: true },
-      // The staff dashboards moved into the hub (2026-11-01). Browsers keep the #fragment of old setup links across the redirect.
-      { source: "/staff", destination: "/hub/sign-in", permanent: true },
-      { source: "/staff/help", destination: "/hub/staff-help", permanent: true },
-      { source: "/staff/:view(team|mod|setup)", destination: "/hub/:view", permanent: true },
+      { source: "/hub", destination: "/releases", permanent: true },
+      { source: "/roadmap", destination: "/releases", permanent: true },
+      { source: "/hub/market", destination: "/market", permanent: true },
+    ];
+  },
+  async rewrites() {
+    // Browsers may still have the old permanent /staff/* → /hub/* redirects.
+    // Serve those aliases in place so a cached redirect cannot loop or lose a setup fragment.
+    return [
+      { source: "/hub/appeal", destination: "/appeal" },
+      { source: "/staff", destination: "/staff/sign-in" },
+      { source: "/hub/staff-help", destination: "/staff/help" },
+      { source: "/hub/:view(team|mod|sign-in|setup)", destination: "/staff/:view" },
     ];
   },
   async headers() {
@@ -56,6 +64,8 @@ const nextConfig: NextConfig = {
       { source: "/perf/:path*", headers: [{ key: "Content-Security-Policy", value: perfCsp }] },
       { source: "/staff/:path*", headers: privateHeaders },
       { source: "/hub/:view(team|mod|sign-in|setup|staff-help)", headers: privateHeaders },
+      { source: "/appeal", headers: privateHeaders },
+      { source: "/hub/appeal", headers: privateHeaders },
       { source: "/apply", headers: privateHeaders },
       { source: "/mods/submit", headers: [{ key: "X-Frame-Options", value: "DENY" }, { key: "Content-Security-Policy", value: "frame-ancestors 'none'" }] },
       { source: "/mods/:id/edit", headers: [{ key: "X-Frame-Options", value: "DENY" }, { key: "Content-Security-Policy", value: "frame-ancestors 'none'" }] },

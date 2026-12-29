@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import { CopyServerIp } from "@/components/copy-server-ip";
 import { format, getMessages, type Locale, type Messages } from "@/components/i18n";
@@ -119,6 +120,11 @@ export function Community({ locale, host }: { locale: Locale; host: CodeHost }) 
                     {smp.features[key]}
                   </li>
                 ))}
+                <li>
+                  <Link href="/market" className="px-2 text-xs font-medium text-[#c4b5ff] underline underline-offset-4 hover:text-white">
+                    {smp.market}
+                  </Link>
+                </li>
               </ul>
             </div>
 

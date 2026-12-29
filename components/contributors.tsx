@@ -29,7 +29,7 @@ const HORIZON_TEAM: TeamMember[] = [
 
 const FEATURED = 8;
 
-export type Contributor = { login: string; avatar: string; url: string; prs: number; reviews: number };
+type Contributor = { login: string; avatar: string; url: string; prs: number; reviews: number };
 
 // The last list read from GitHub, for when a later read fails.
 let lastGood: Contributor[] | null = null;
@@ -37,7 +37,7 @@ let lastGood: Contributor[] | null = null;
 // Everyone who worked on a merged pull request or reviewed someone else's, here and in the mod fork before the mod
 // API merge, most first. The counting happens in scripts/contributors-data.mjs; without its file the list is the
 // snapshot in data/, never GitHub's commit counts.
-export async function getContributors(): Promise<Contributor[]> {
+async function getContributors(): Promise<Contributor[]> {
   const fresh = await readContributors();
   if (fresh) lastGood = fresh;
   return lastGood ?? toContributors(snapshot);

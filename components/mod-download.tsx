@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useId, useState, type ReactNode } from "react";
-import { CopyCommand } from "@/components/hub-tools";
+import { CopyCommand } from "@/components/contribution-tools";
 import { ChevronDownIcon, DownloadIcon } from "@/components/icons";
 
 export function ModDownload({

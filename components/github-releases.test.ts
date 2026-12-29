@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { journalFrom, type Roadmap } from "./hub-logic.ts";
 import {
   downloadBuild,
   launchersInit,
@@ -11,7 +10,6 @@ import {
   MIRROR_MAX_BYTES,
   mirrorInit,
   mirrorReleases,
-  mirrorReleaseUrl,
   probeInit,
   RELEASE_LIMIT,
 } from "./release-feed.ts";
@@ -220,12 +218,9 @@ test("mirror notes are text: body_html is never kept", () => {
   assert.equal(kept.notes, "<script>alert(1)</script>");
 });
 
-test("mirror releases link to their entry on /releases, also from the hub's journal", () => {
+test("mirror releases link to their entry on /releases", () => {
   const releases = mirrorReleases(MIRROR_DATA, MIRROR) ?? [];
   assert.equal(releases[0].url, "/releases#release-2");
-  const roadmap: Roadmap = { overview: { today_plain: "", today_dev: "", help_plain: "", help_dev: "" }, statuses: [], areas: [], items: [] };
-  const entry = journalFrom(releases, [], roadmap).find((e) => e.id === "launcher@0.2.2");
-  assert.equal(entry?.url, "/releases#release-2");
 });
 
 test("a mirror asset that isn't <mirror>/<tag>/<its name> is dropped", () => {
@@ -404,29 +399,4 @@ test("GitHub mode never reads launchers.json", async () => {
   });
   assert.equal(feed?.source, "github");
   assert.equal(read, false);
-});
-
-test("launchers.json builds stay out of the hub's journal: no slot taken, no merged pull request hidden", () => {
-  const roadmap: Roadmap = { overview: { today_plain: "", today_dev: "", help_plain: "", help_dev: "" }, statuses: [], areas: [], items: [] };
-  const entry = (id: number, tag: string, published: string, notes: string) => ({
-    id,
-    tag,
-    title: tag,
-    kind: tag.startsWith("launcher@") ? ("launcher" as const) : ("horizon" as const),
-    published,
-    url: mirrorReleaseUrl(id),
-    notes,
-    notesHtml: "",
-    assets: [],
-  });
-  const real = Array.from({ length: RELEASE_LIMIT }, (_, i) =>
-    entry(i + 1, `v0.${i + 1}.0`, new Date(Date.UTC(2026, 10, 1, i)).toISOString(), "## New\n- A change (#7)"),
-  );
-  const builds = [1, 2, 3, 4, 5].map((n) =>
-    entry(MIRROR_LAUNCHER_MIN_ID + n, `launcher@0.2.109-mirror.${n}`, `2026-11-2${n}T12:00:00Z`, "## Fixed\n- The mirror install (#123)"),
-  );
-  const merged = { n: 123, title: "Install from the mirror", kind: "pr" as const, state: "merged" as const, draft: false, user: "u", labels: [], assigned: false, fixes: [], at: "2026-11-30T00:00:00Z", url: "" };
-  const alone = journalFrom(real, [merged], roadmap);
-  assert.ok(alone.some((e) => e.id === "next-release" && e.changes.some((c) => c.refs.some((r) => r.n === 123))));
-  assert.deepEqual(journalFrom([...builds, ...real], [merged], roadmap), alone);
 });

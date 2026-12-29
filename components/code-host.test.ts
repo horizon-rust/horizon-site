@@ -17,12 +17,9 @@ import {
   parseRef,
   rawUrl,
   refHref,
-  refsIn,
   TREE_PAGES,
 } from "./code-host.ts";
 import { markdown } from "./docs-markdown.ts";
-import { devMarkdown, hubNumbers, inline, journalFrom, prsOf, type HubIssue, type Roadmap } from "./hub-logic.ts";
-import type { Release } from "./github-releases.ts";
 import { releasePagesOf } from "./release-feed.ts";
 import { linkRef, safeLink } from "./staff/api.ts";
 import { createRefKinds } from "./staff/ref-kinds.ts";
@@ -65,7 +62,7 @@ test("files and folders keep their path and anchor", () => {
   assert.equal(codeUrl(`${GH}/horizon/blob/main/docs/graphics.md#results`, "gitlab"), `${GL}/horizon/-/blob/main/docs/graphics.md#results`);
   assert.equal(codeUrl(`${GH}/horizon/blob/main/LICENSE`, "gitlab"), `${GL}/horizon/-/blob/main/LICENSE`);
   assert.equal(codeUrl(`${GH}/horizon-mods/tree/main/mods/zoom`, "gitlab"), `${GL}/horizon-mods/-/tree/main/mods/zoom`);
-  assert.equal(codeUrl(`${GH}/horizon/edit/main/roadmap/roadmap.toml`, "gitlab"), `${GL}/horizon/-/edit/main/roadmap/roadmap.toml`);
+  assert.equal(codeUrl(`${GH}/horizon/edit/main/docs/README.md`, "gitlab"), `${GL}/horizon/-/edit/main/docs/README.md`);
 });
 
 test("issues, issue numbers and merge requests", () => {
@@ -199,7 +196,7 @@ test("query strings, fragments, trailing slashes and raw files", () => {
   assert.equal(codeUrl(`${GH}/horizon/blob/main/a.md?plain=1#L5`, "gitlab"), `${GL}/horizon/-/blob/main/a.md#L5`);
   assert.equal(codeUrl(`${GH}/horizon/issues/12#issuecomment-1`, "gitlab"), `${GL}/horizon/-/issues/12#issuecomment-1`);
   assert.equal(codeUrl(`${GH}/horizon/issues/`, "gitlab"), `${GL}/horizon/-/issues`);
-  assert.equal(codeUrl("https://raw.githubusercontent.com/horizon-rust/horizon/main/roadmap/roadmap.json", "gitlab"), `${GL}/horizon/-/raw/main/roadmap/roadmap.json`);
+  assert.equal(codeUrl("https://raw.githubusercontent.com/horizon-rust/horizon/main/docs/api/server.md", "gitlab"), `${GL}/horizon/-/raw/main/docs/api/server.md`);
   assert.equal(codeUrl("https://raw.githubusercontent.com/horizon-rust/horizon-mods/refs/heads/main/MOD-POLICY.md", "gitlab"), `${GL}/horizon-mods/-/raw/main/MOD-POLICY.md`);
   assert.equal(codeHtml(`<a href="https://raw.githubusercontent.com/horizon-rust/horizon/main/a.md">a</a>`, "gitlab"), `<a href="${GL}/horizon/-/raw/main/a.md">a</a>`);
 });
@@ -219,14 +216,12 @@ test("release links: GitHub's pages, the site's list, only the notes when no fil
 });
 
 test("raw files come from the host in use", () => {
-  assert.equal(rawUrl("horizon", "0123abc", "roadmap/roadmap.json", "github"), "https://raw.githubusercontent.com/horizon-rust/horizon/0123abc/roadmap/roadmap.json");
+  assert.equal(rawUrl("horizon", "0123abc", "docs/api/server.md", "github"), "https://raw.githubusercontent.com/horizon-rust/horizon/0123abc/docs/api/server.md");
   assert.equal(rawUrl("horizon-mods", "main", "MOD-POLICY.md", "gitlab"), `${GL}/horizon-mods/-/raw/main/MOD-POLICY.md`);
 });
 
-const issue = (n: number, kind: "issue" | "pr"): HubIssue => ({ n, title: "", kind, state: "open", draft: false, user: "", labels: [], assigned: false, fixes: [], at: "", url: "" });
-
 test("a #n known as a pull request links to its merge request", () => {
-  const kinds = kindsOf([19625, 9287], { mrs: [19625], checked: [19625, 9287] }, prsOf([issue(21223, "pr"), issue(9287, "issue")]));
+  const kinds = kindsOf([19625, 9287, 21223], { mrs: [19625, 21223], checked: [19625, 9287, 21223] });
   assert.equal(refHref({ n: 21223, mr: false }, "gitlab", kinds), `${GL}/horizon/-/merge_requests/21223`);
   assert.equal(refHref({ n: 19625, mr: false }, "gitlab", kinds), `${GL}/horizon/-/merge_requests/19625`);
   assert.equal(refHref({ n: 9287, mr: false }, "gitlab", kinds), `${GL}/horizon/-/issues/9287`);
@@ -251,7 +246,6 @@ test("GitLab's own numbers: !N is a merge request, #N above GitHub's last number
   assert.equal(refHref({ n: 21270, mr: true }, "gitlab"), `${GL}/horizon/-/merge_requests/21270`);
   assert.equal(refHref({ n: 21270, mr: true }, "github"), `${GL}/horizon/-/merge_requests/21270`);
   assert.equal(refHref({ n: 21271, mr: true }, "github"), `${GL}/horizon/-/merge_requests/21271`);
-  assert.deepEqual(hubNumbers({ overview: {}, statuses: [], areas: [], items: [{ id: "a", title: "", status: "now", area: "x", plain: "", dev: "Part of #21270, after #21269." }] } as unknown as Roadmap), [21269]);
   // GitLab's references (an explicit !N, a #N above the boundary) open on GitLab whichever host is in use; GitHub's
   // numbers, and references taken from GitHub's own data, follow the host.
   assert.equal(refHref({ n: 21329, mr: false }, "github"), `${GL}/horizon/-/issues/21329`);
@@ -269,11 +263,6 @@ test("references as written: #N, !N and horizon-rust/horizon!N", () => {
   assert.deepEqual(parseRef("horizon-rust/horizon#7"), { n: 7, mr: false });
   assert.equal(parseRef("docs/x.md"), null);
   assert.equal(parseRef("!0"), null);
-  assert.deepEqual(refsIn("Fixes #21329 in !21330, see horizon-rust/horizon!21331; not a#1, `#2` or done!3."), [
-    { n: 21329, mr: false },
-    { n: 21330, mr: true },
-    { n: 21331, mr: true },
-  ]);
 });
 
 test("a GitHub-era #n GitLab couldn't be asked about is text, not a guessed link", () => {
@@ -283,57 +272,6 @@ test("a GitHub-era #n GitLab couldn't be asked about is text, not a guessed link
   assert.equal(refHref({ n: 7, mr: true }, "gitlab", kinds), `${GL}/horizon/-/merge_requests/7`);
   assert.equal(refHref({ n: 7, mr: false }, "github", kinds), `${GH}/horizon/issues/7`);
   assert.equal(refHref({ n: 7, mr: false }, "gitlab", NO_KINDS), `${GL}/horizon/-/issues/7`);
-});
-
-test("the hub's numbers: item links, technical text and weekly summaries", () => {
-  const item = { id: "a", title: "", status: "now", area: "x", plain: "", dev: "See #12, #13 and !14, not `#15`, and #21329.", links: ["#11", "docs/x.md", "#12", "!21329"] };
-  const roadmap = { overview: {}, statuses: [], areas: [], items: [item], journal: [{ week: "1", date: "2026-12-01", title: "", plain: "", dev: "Merged #16." }] } as unknown as Roadmap;
-  assert.deepEqual(hubNumbers(roadmap), [11, 12, 13, 16]);
-  const kinds = kindsOf([12, 13], { mrs: [13], checked: [13] });
-  const dev = devMarkdown(item, "gitlab", kinds);
-  assert.match(dev, /\[#13\]\(https:\/\/gitlab\.com\/horizon-rust\/horizon\/-\/merge_requests\/13\)/);
-  assert.match(dev, /\[!14\]\(https:\/\/gitlab\.com\/horizon-rust\/horizon\/-\/merge_requests\/14\)/);
-  assert.match(dev, /\[#21329\]\(https:\/\/gitlab\.com\/horizon-rust\/horizon\/-\/issues\/21329\)/);
-  assert.match(dev, /See #12,/);
-  assert.doesNotMatch(dev, /blob\/main\/!21329/);
-  assert.match(devMarkdown(item, "github", kindsOf([], { mrs: [], checked: [] }, [13])), /\[#13\]\(https:\/\/github\.com\/horizon-rust\/horizon\/pull\/13\)/);
-});
-
-test("the journal places a change by the item its reference names, not by its number alone", () => {
-  const notes = "## Fixed\n- Lava (fixes #21329)\n- Water (#21223)\n- Sand (!21330)\n";
-  const release = { id: 1, tag: "v0.9.0", kind: "horizon", title: "v0.9.0", published: "2026-12-05T00:00:00Z", url: "", notes } as unknown as Release;
-  const card = (id: string, links: string[]) => ({ id, title: id, status: "now", area: "x", plain: "", dev: "", links });
-  const roadmap = { overview: {}, statuses: [], areas: [], items: [card("mr", ["!21329", "!21223"]), card("issue", ["#21330"])], journal: [] } as unknown as Roadmap;
-  const [entry] = journalFrom([release], [], roadmap, "gitlab");
-  // #21329 is GitLab's issue, not the card's !21329; #21223 is GitHub's pull request 21223, which GitLab keeps as !21223.
-  assert.deepEqual(entry.changes.map((c) => c.item), [null, "mr", null]);
-  // GitHub's merged pull requests keep their origin: GitHub's link while GitHub is the host.
-  const merged = { n: 21000, title: "Merged", kind: "pr" as const, state: "merged" as const, draft: false, user: "", labels: [], assigned: false, fixes: [], at: "2026-12-06T00:00:00Z", url: "" };
-  const next = journalFrom([], [merged], roadmap, "github").find((e) => e.id === "next-release")!;
-  assert.equal(refHref(next.changes[0].refs[0], "github"), `${GH}/horizon/pull/21000`);
-  assert.equal(refHref(next.changes[0].refs[0], "gitlab"), `${GL}/horizon/-/merge_requests/21000`);
-});
-
-test("a roadmap path written as inline code links around the code", () => {
-  const item = { id: "a", title: "", status: "now", area: "x", plain: "", dev: "Only the example exists (`crates/x/packs/golden_hour`), see docs/y.md.", links: ["crates/x/packs/golden_hour", "docs/y.md"] };
-  const dev = devMarkdown(item, "gitlab");
-  assert.ok(dev.includes("[`crates/x/packs/golden_hour`](https://github.com/horizon-rust/horizon/blob/main/crates/x/packs/golden_hour)"));
-  assert.ok(dev.includes("[docs/y.md](https://github.com/horizon-rust/horizon/blob/main/docs/y.md)"));
-  assert.equal(
-    codeHtml(inline(dev), "gitlab"),
-    `Only the example exists (<a href="${GL}/horizon/-/blob/main/crates/x/packs/golden_hour"><code>crates/x/packs/golden_hour</code></a>), see <a href="${GL}/horizon/-/blob/main/docs/y.md">docs/y.md</a>.`,
-  );
-});
-
-test("the journal keeps each reference's kind: Fixes #21329 is an issue, !21329 a merge request", () => {
-  const release = { id: 1, tag: "v0.9.0", kind: "horizon", title: "v0.9.0", published: "2026-12-05T00:00:00Z", url: "", notes: "## Fixed\n- Lava (fixes #21329, !21329, #21223)\n" } as unknown as Release;
-  const roadmap = { overview: {}, statuses: [], areas: [], items: [], journal: [] } as unknown as Roadmap;
-  const [entry] = journalFrom([release], [], roadmap, "gitlab", kindsOf([21223], { mrs: [21223], checked: [21223] }));
-  assert.equal(entry.changes[0].text, "Lava");
-  assert.deepEqual(
-    entry.changes[0].refs.map((r) => refHref(r, "gitlab", kindsOf([21223], { mrs: [21223], checked: [21223] }))),
-    [`${GL}/horizon/-/issues/21329`, `${GL}/horizon/-/merge_requests/21329`, `${GL}/horizon/-/merge_requests/21223`],
-  );
 });
 
 test("staff links: references, GitLab URLs and GitHub URLs on the host in use", () => {

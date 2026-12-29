@@ -45,20 +45,6 @@ export type Application = {
 
 export type Column = "todo" | "doing" | "done";
 export type Card = { id: string; title: string; column: Column; owner?: string | null; note?: string; link?: string; updatedAt?: Stamp };
-export type WorkCard = { kind?: string; number?: number | string; title: string; url?: string | null; people?: ({ name?: string; login?: string } | null)[] };
-export type TeamItem = {
-  id: string;
-  title: string;
-  status: string;
-  area: string;
-  owner?: string | null;
-  note?: string;
-  plain?: string;
-  dev?: string;
-  links?: string[];
-  publishRequested?: { at: Stamp } | null;
-};
-export type PublicItem = { id: string; title: string; area: string; status: string; team?: { owner?: string | null; priority?: string; note?: string } | null };
 export type Decision = {
   id: string;
   at: Stamp;
@@ -73,40 +59,8 @@ export type Decision = {
 export type Overview = {
   people: People;
   cards: Record<Column, Card[]>;
-  board?: { columns?: { name: string; cards?: WorkCard[] }[] } | null;
-  roadmap: { areas?: { id: string; name: string }[]; team?: TeamItem[]; public?: PublicItem[]; available?: boolean };
   decisions?: Decision[];
 };
-
-// Which dashboards this browser last signed in to, so the hub can show their tabs without asking Kira on every visit.
-// Only a hint for links: every dashboard checks the session itself.
-const STAFF_HINT = "hub:staff";
-const hintListeners = new Set<() => void>();
-
-export function rememberStaff(dashboards: Dashboard[]) {
-  try {
-    if (dashboards.length) localStorage.setItem(STAFF_HINT, dashboards.join(","));
-    else localStorage.removeItem(STAFF_HINT);
-  } catch {}
-  hintListeners.forEach((onChange) => onChange());
-}
-
-export function subscribeStaffHint(onChange: () => void) {
-  hintListeners.add(onChange);
-  return () => {
-    hintListeners.delete(onChange);
-  };
-}
-
-export function readStaffHint() {
-  try {
-    return localStorage.getItem(STAFF_HINT) ?? "";
-  } catch {
-    return "";
-  }
-}
-
-export const staffDashboards = (hint: string) => hint.split(",").filter((d): d is Dashboard => d === "team" || d === "mod");
 
 let csrf = "";
 export const setCsrf = (token?: string) => {

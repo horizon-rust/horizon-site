@@ -1,4 +1,4 @@
-# Counts the contributors on the home page and the hub (scripts/contributors-data.mjs) and keeps the result on the
+# Counts the contributors on the home page (scripts/contributors-data.mjs) and keeps the result on the
 # orphan branch contributors-data, which the site reads through GitHub's contents API. Each run reads only the pull
 # requests updated since the last one; a failed run pushes nothing, so the last good list stays.
 name: Contributors data

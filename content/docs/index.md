@@ -5,7 +5,7 @@ Horizon is Minecraft: Java Edition 26.4.1 rewritten in Rust. You install it with
 ## In one minute
 
 - **A new game program, not a mod.** Horizon is written from scratch in Rust. It reads the same worlds, plays by the same rules and generates the same terrain as the Java game.
-- **Checked against vanilla.** Automated tests ("harnesses") feed the same inputs to Horizon and to the real game, then compare the results. Passing them is not proof that nothing else differs, and players still find differences. The [status table](/#parity) shows what they covered when the project started.
+- **Checked against vanilla.** Automated tests ("harnesses") feed the same inputs to Horizon and to the real game, then compare the results. See [how changes are checked](/docs/how-horizon-is-built#how-changes-are-checked).
 - **Light and fast.** It starts quickly, uses little memory and draws efficiently. See [Performance](/docs/performance) for what is measured and what is not.
 - **A few things vanilla doesn't have.** Its own settings, added to vanilla's menus the way mods add theirs, graphics presets, distant terrain, controller support, optional extras such as dynamic lights, official mods such as Zoom and FPS Counter, an invite code to play your world with friends, and a server you can run without Java.
 

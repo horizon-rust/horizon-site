@@ -1,3 +1,4 @@
+import { LegacyBookmarks } from "@/components/legacy-bookmarks";
 import { About } from "@/components/about";
 import { Community } from "@/components/community";
 import { Contributors } from "@/components/contributors";
@@ -8,7 +9,6 @@ import { Hero } from "@/components/hero";
 import { format, getMessages, type Locale } from "@/components/i18n";
 import { JsonLd } from "@/components/json-ld";
 import { DOWNLOAD_URL } from "@/components/links";
-import { Parity } from "@/components/parity";
 import {
   absolute,
   ALTERNATE_NAMES,
@@ -35,6 +35,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
 
   return (
     <main>
+      <LegacyBookmarks />
       <JsonLd
         data={{
           "@graph": [
@@ -88,7 +89,6 @@ export async function HomePage({ locale }: { locale: Locale }) {
       <Community locale={locale} host={host} />
       <Gallery locale={locale} />
       <Contributors locale={locale} />
-      <Parity locale={locale} host={host} />
     </main>
   );
 }

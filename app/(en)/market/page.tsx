@@ -7,7 +7,7 @@ export const metadata = pageMetadata({
   title: "The Official Horizon SMP's market: live prices and charts",
   description:
     "Item prices on the Official Horizon SMP, moved by what players buy and sell: buy and sell prices, their change over an hour and a day, volumes and charts.",
-  path: "/hub/market",
+  path: "/market",
 });
 
 const LINK = "text-[#c4b5ff] underline decoration-[#c4b5ff]/40 underline-offset-4 transition-colors hover:text-white";
@@ -19,8 +19,8 @@ export default function MarketPage() {
         <PixelAurora moonTop={104} className="absolute top-0 left-0 -z-10" />
         <div className="mx-auto w-full max-w-6xl px-6 lg:px-10">
           <p className="flex items-center text-sm font-medium text-white/60">
-            <Link href="/hub" className="hover:text-white">
-              Hub
+            <Link href="/#smp" className="hover:text-white">
+              Horizon
             </Link>
             <span aria-hidden className="mx-2 text-white/30">
               ·

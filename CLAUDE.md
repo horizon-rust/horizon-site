@@ -2,7 +2,7 @@
 
 The website of Horizon (Minecraft: Java Edition 26.4.1 rewritten in Rust). The game, the launcher and their developer
 docs are in [horizon-rust/horizon](https://github.com/horizon-rust/horizon), called "the game's repository" below.
-[README.md](README.md) has the layout, the data sources, Kira's feeds and the environment; this page is the short map
+[README.md](README.md) has the layout, the data sources and the environment; this page is the short map
 for agents.
 
 ## Build and test
@@ -21,20 +21,13 @@ dev server. Doc share cards are served by `app/og/docs/[...slug]/route.ts` inste
 
 ## Where the data comes from
 
-- **The game's `main` on GitHub**: `roadmap/roadmap.json` (the hub, and
-  `/data/roadmap.json`, which Kira reads), `docs/api/*.md` (the `/docs/api` pages). Change those in the game's
-  repository, never here.
-- **GitHub's API**: releases, contributors, the roadmap's issues and pull requests. Each loader has a cache tag (`components/github-fresh.ts`) that Kira revalidates through `POST /api/revalidate` when GitHub's webhook says it changed.
+- **The game's `main` on GitHub** supplies `docs/api/*.md` for the `/docs/api` pages. Change those in the game's repository.
+- **GitHub's API** supplies releases. Kira revalidates the site's cache tags through `POST /api/revalidate`.
+- **Kira** supplies the public staff roster at `/people` and SMP prices at `/market`.
 - **Other services**: the mod registry (`REGISTRY_UPSTREAM`), Kira's staff service (`STAFF_UPSTREAM`), the telemetry
   server (`telemetry.playhorizon.dev`).
 - **This repository**: the pages (`app/`, `components/`), the player docs (`content/docs/`), our benchmark runs
   (`content/benchmarks/`, `public/benchmarks.json`), assets (`public/`).
-
-## Kira's journal
-
-`/data/journal.json` is built by `vendor/horizon-site/hub.js` (the previous site's code, unchanged) from the same
-GitHub requests the previous build made. Kira posts each entry id once: never change how ids are made or which
-entries the feed holds without changing Kira with it.
 
 ## Deploy
 
@@ -50,8 +43,8 @@ git fetch origin && git archive origin/main | ssh horizon@<vps> deploy-site Your
 `deploy-site` builds it on the VPS (`npm ci`, `next build`, the standalone output, a few minutes), switches, checks
 `/`, and rolls back to the previous release if the check fails; a failed build keeps the previous version live. Each
 deploy is a line in `/var/lib/horizon/apps/deploys.log` with the commit and who ran it. Deploy only what is merged
-into `main`. Logs: `journalctl -u horizon-site`. After a deploy, check https://playhorizon.dev (/, /hub, /mods,
-/docs, /releases, /benchmarks, /data/roadmap.json, /data/journal.json).
+into `main`. Logs: `journalctl -u horizon-site`. After a deploy, check https://playhorizon.dev (/, /people, /market,
+/docs, /releases, /benchmarks, /mods, /staff/sign-in and /appeal).
 
 ## Text and translations
 

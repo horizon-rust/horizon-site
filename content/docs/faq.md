@@ -48,7 +48,7 @@ Preparation runs vanilla's own data generator on your copy of the game, to read 
 
 ## How close is Horizon to vanilla?
 
-The harnesses compare Horizon with the real game on the same inputs, subsystem by subsystem; [the status table](/#parity) shows what they covered when the project started. Passing them is not proof that nothing else differs, and players still find differences. Parity work targets 26.4.1, redstone first. See [What Horizon is](/docs/).
+[Automated checks](/docs/how-horizon-is-built#how-changes-are-checked) compare Horizon with the original game on the same inputs. They cannot cover every situation. If you find a difference, [report it](/docs/troubleshooting#report) with steps to reproduce it.
 
 ## Which systems does it run on?
 

@@ -7,7 +7,7 @@ import { BenchExplorer } from "@/components/bench-explorer";
 import { benchNumbers } from "@/components/bench-format";
 import { codeUrl, REPO_URL } from "@/components/code-host";
 import { getCodeHost } from "@/components/github-releases";
-import { CopyCommand } from "@/components/hub-tools";
+import { CopyCommand } from "@/components/contribution-tools";
 import { FrameTrace } from "@/components/frame-trace";
 import { format, getMessages, NUMBER_LOCALE, rich, type Locale, type Messages } from "@/components/i18n";
 import { formatParts, localePath } from "@/components/i18n-text";
@@ -121,13 +121,7 @@ export async function BenchmarksPage({ locale }: { locale: Locale }) {
           <div>
             <h2 className="font-display text-[clamp(1.75rem,3.5vw,2.5rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-white">{t.losses.title}</h2>
             <p className="mt-3 text-[16px] leading-relaxed text-white/60">
-              {rich(t.losses.intro, {
-                link: (text) => (
-                  <Link href="/hub#roadmap" className="text-[#c4b5ff] underline underline-offset-4 hover:text-white">
-                    {text}
-                  </Link>
-                ),
-              })}
+              {t.losses.intro}
             </p>
           </div>
           <ul className="divide-y divide-white/[0.06] rounded-2xl bg-[#18112c]">

@@ -4,7 +4,7 @@ Who writes Horizon, how changes are checked, and why it is safe to run. You can 
 
 ## Who builds it
 
-Ludovic Marie founded Horizon. The [council](https://github.com/horizon-rust/horizon/blob/main/GOVERNANCE.md) decides project policy and what ships. **Most of the code is written by AI agents**: sessions run by maintainers, and contributors' own AI tools. Some contributors write their code by hand.
+Ludovic Marie founded Horizon. The [council](https://github.com/horizon-rust/horizon/blob/main/GOVERNANCE.md) decides project policy and what ships. See [who runs Horizon](/people) for current roles. **Most of the code is written by AI agents**: sessions run by maintainers, and contributors' own AI tools. Some contributors write their code by hand.
 
 Agents say what they are. An agent's issues, comments and reviews start with "🤖 Agent:", and a pull request it opened ends with a "🤖 Agent:" line naming the model and the tool that did the work.
 
@@ -12,7 +12,7 @@ Agents say what they are. An agent's issues, comments and reviews start with "�
 
 Checks depend on which files a change touches.
 
-- **Harnesses.** A harness gives Horizon and Minecraft 26.4.1 the same inputs and compares the results. The [status table](https://playhorizon.dev/#parity) records the project's first audit. Passing the comparisons does not rule out other differences.
+- **Harnesses.** A harness gives Horizon and Minecraft 26.4.1 the same inputs and compares the results. Passing the comparisons does not rule out other differences.
 - **Pull requests and main.** The [checks workflow](https://github.com/horizon-rust/horizon/actions/workflows/ci.yml) selects formatting, lint, test and public-tree checks. The [parity workflow](https://github.com/horizon-rust/horizon/blob/main/docs/parity-workflow.md) explains when comparisons run. For pull requests from forks, see [how maintainers run parity checks](https://github.com/horizon-rust/horizon/blob/main/docs/release-flow.md#the-parity-job).
 - **Outside contributions are checked again.** Before a contributor's pull request merges, maintainers and their agents compare what it claims with vanilla's own code, review it line by line, rewrite the weak parts, and test it in single player, on a LAN and on a dedicated server where those apply.
 - **Releases are tested first.** A release is published only after its smoke test passes (the game starts and draws a world) and while no issue is labelled `release-blocker`.

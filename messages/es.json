@@ -12,7 +12,6 @@
     "nav": {
       "about": "Qué es",
       "smp": "SMP",
-      "hub": "Hub",
       "benchmarks": "Benchmarks",
       "mods": "Mods",
       "releases": "Versiones",
@@ -42,7 +41,10 @@
       "codeSigning": "Política de firma de código",
       "shop": "Tienda"
     },
-    "madeInRust": "Hecho en abierto, en Rust."
+    "madeInRust": "Hecho en abierto, en Rust.",
+    "people": "Quién dirige Horizon",
+    "contribute": "Contribuir",
+    "report": "Informar de un error"
   },
   "notFound": {
     "title": "No hay nada",
@@ -103,7 +105,8 @@
       "copyShort": "Copiar IP",
       "copied": "¡Copiado!",
       "copiedAnnouncement": "{address} copiado al portapapeles",
-      "selected": "Seleccionado: pulsa Ctrl+C para copiar"
+      "selected": "Seleccionado: pulsa Ctrl+C para copiar",
+      "market": "Precios del mercado"
     },
     "sponsor": {
       "title": "Tu servidor<br/>de Minecraft, <accent>online 24/7.</accent>",
@@ -163,80 +166,6 @@
       "teamMember": "Horizon Team",
       "prsLabel": "PRs",
       "reviewsLabel": "revisiones"
-    },
-    "parity": {
-      "harnesses": "pruebas diferenciales cuando empezamos: cada una pasa las mismas entradas por Horizon y por el cliente y el servidor vanilla, y compara lo que sale.",
-      "title": "Dónde empezó el proyecto.",
-      "lead": "Abajo está la primera auditoría del proyecto de cada subsistema: qué comparaban entonces sus pruebas y cuánto cubrían. No es una afirmación de paridad: los jugadores aún encuentran diferencias, y el trabajo de paridad en la 26.3 continúa, empezando por la redstone.",
-      "audited": "Auditado el <date/><dot/>los jugadores aún encuentran diferencias: <link>los informes abiertos</link>",
-      "passed": "Pasó sus pruebas",
-      "scored": "Puntuación {score}: {label}",
-      "scaleTitle": "Cada subsistema puntuó",
-      "scale": {
-        "0": "ausente",
-        "0.25": "empezado",
-        "0.5": "jugable, faltan funciones importantes",
-        "0.75": "casi completo",
-        "1": "sus pruebas lo cubren y pasan"
-      },
-      "subsystems": {
-        "loop": {
-          "name": "Ventana, entrada y bucle de juego",
-          "detail": "El bucle de juego, las opciones, la cámara, el salto automático, correr/agacharse con un toque, la entrada local y el limitador de fotogramas coinciden con vanilla."
-        },
-        "assets": {
-          "name": "Recursos",
-          "detail": "Los modelos de objetos coinciden con vanilla en 196.290 stacks y el cliente dibuja cada objeto con ellos; la pantalla de paquetes de recursos coincide con el dibujo de vanilla en 3000 sesiones de clics, desplazamiento y búsqueda, incluida su confirmación de incompatibilidad."
-        },
-        "network": {
-          "name": "Protocolo de red y multijugador",
-          "detail": "Se une a servidores vanilla; el servidor dedicado (--dedicated) coincide con los archivos de vanilla, el ping de estado, el inicio de sesión, la configuración, el juego, los chunks, el chat, las recetas, los logros y el árbol de comandos, un cliente hecho con el código de paquetes de vanilla se une a él, Horizon se une a un servidor vanilla, y el descubrimiento LAN coincide en 462 casos (solo en modo offline)."
-        },
-        "chunks": {
-          "name": "Almacenamiento de chunks y paletas",
-          "detail": "El cliente y las partidas guardadas comparten contenedores con paleta, idénticos a vanilla en 266 escenarios."
-        },
-        "meshing": {
-          "name": "Mallado de secciones",
-          "detail": "112 escenas y más de un millón de quads idénticos a vanilla."
-        },
-        "rendering": {
-          "name": "Renderizado",
-          "detail": "Los modelos de entidades, los renderizadores de entidades de bloque (407 casos, incluidos los portales del End, los accesos y la vista previa de estandartes del telar) y sus animaciones (296 casos, incluidos los haces de los accesos del End), las capas del HUD (2200 estados), el libro de recetas (600 estados), la lista de jugadores, los subtítulos y el borde del mundo coinciden con vanilla."
-        },
-        "lighting": {
-          "name": "Iluminación",
-          "detail": "La luz guardada y la recalculada coinciden con vanilla, incluidas losas y escaleras."
-        },
-        "worldgen": {
-          "name": "Generación de mundos",
-          "detail": "2352 chunks completos en 225 lugares con estructuras, en las tres dimensiones, idénticos a vanilla."
-        },
-        "saves": {
-          "name": "Archivos de región y partidas",
-          "detail": "Las partidas van y vuelven con vanilla, y los mundos de la 1.8 a la 26.3 se actualizan como lo hacen los DataFixers de vanilla, incluidos los mundos superplanos; también se actualizan los antiguos options.txt y hotbar.nbt."
-        },
-        "entities": {
-          "name": "Entidades y física",
-          "detail": "Los atributos, las dimensiones, el botín al morir, las reglas de aparición, la aparición natural (15.500 casos), las incursiones y patrullas (1900 casos), el equipo, los encantamientos y el estado de los mobs que aparecen (finalizeSpawn, 24.000 casos) y la IA de los mobs (92 escenarios, incluidos la cría y los rumores de los aldeanos, el warden, los ghastlings y los gólems de cobre) coinciden con vanilla."
-        },
-        "inventory": {
-          "name": "Interacción e inventario",
-          "detail": "Los clics en menús coinciden en más de 8000 secuencias de clics, incluidos el telar y el crafter; la colocación del libro de recetas (6000 casos), sus botones (1200), el libro guardado (1500) y las pantallas del telar y del crafter (1600) coinciden con vanilla."
-        },
-        "menus": {
-          "name": "Menús, HUD y chat",
-          "detail": "Todos los comandos funcionan como en vanilla (758 comandos en 39.685 entradas analizadas), los marcadores y equipos coinciden (81.000 operaciones), la lista de jugadores coincide en más de 872.000 llamadas de dibujo con cabezas dibujadas a partir de las skins de los jugadores (texturas de authlib, búsqueda de SkinManager, conversión de skins antiguas), y el chat coincide con foco y con desplazamiento; la pantalla de paquetes de recursos (selección en más de 4000 casos, dibujo y su confirmación de incompatibilidad en 3000 sesiones) y la entrada del chat con sus sugerencias de comandos, líneas de uso, autocompletado con Tab e historial (3000 sesiones sobre el árbol de comandos del cliente vanilla) coinciden con vanilla."
-        },
-        "audio": {
-          "name": "Audio",
-          "detail": "El motor de sonido, los eventos de sonido, la música, la música situacional, el ambiente y los subtítulos coinciden con vanilla."
-        },
-        "blocks": {
-          "name": "Comportamiento y ticks de bloques",
-          "detail": "Las actualizaciones de bloques, los ticks aleatorios, la redstone, los dispensadores (6000 casos), los crafters (4000 crafteos), la eliminación de entidades de bloque (los contenedores sueltan su contenido, 4000 casos), la clasificación de cofres de los gólems de cobre y la familia del sculk (435 escenarios, incluidos los avisos del chillador y la invocación del warden) coinciden con vanilla."
-        }
-      }
     }
   },
   "releases": {
@@ -315,7 +244,7 @@
     },
     "losses": {
       "title": "Donde Java Edition sigue siendo más rápido",
-      "intro": "Cada caso de estas pruebas en el que el juego original lo hizo mejor. Unos fotogramas más estables a distancias de renderizado largas están en la <link>hoja de ruta</link> como trabajo en curso.",
+      "intro": "Cada caso de estas pruebas en el que el juego original lo hizo mejor.",
       "where": "{machine}, distancia de renderizado {rd}",
       "java": "Java Edition {value}",
       "horizon": "Horizon {value}"

@@ -5,6 +5,13 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 export function DocsProse({ html }: { html: string }) {
   const [announce, setAnnounce] = useState("");
 
+  // The article streams in after the browser's first attempt to follow a fragment.
+  // Leave a restored scroll position or a reader who has already moved alone.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id && window.scrollY === 0) document.getElementById(id)?.scrollIntoView();
+  }, [html]);
+
   const onClick = async (e: MouseEvent<HTMLDivElement>) => {
     const button = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-copy]");
     if (!button) return;

@@ -9,7 +9,8 @@ const PAGES = [
   ["Download and releases", "/releases", "every game, launcher and nightly release, with notes and downloads"],
   ["Benchmarks", "/benchmarks", "Horizon against Minecraft: Java Edition 26.3 on a ThinkPad, a Mac mini and a gaming desktop"],
   ["Mods", "/mods", "mods, modpacks and resource packs made for Horizon, each reviewed before it was listed"],
-  ["Hub", "/hub", "what is being built now, what comes next and what shipped"],
+  ["People", "/people", "Horizon’s council, team, moderators and support staff"],
+  ["Market", "/market", "live prices on the Official Horizon SMP"],
   ["Players", "/stats", "how many people play Horizon right now"],
 ];
 
@@ -32,7 +33,7 @@ export async function GET() {
     "",
     "## Pages",
     "",
-    `- [Home](${SITE_URL}): what Horizon is, its parity with vanilla, and the launcher download`,
+    `- [Home](${SITE_URL}): what Horizon is and where to download the launcher`,
     ...PAGES.map(([title, path, about]) => `- [${title}](${absolute(path)}): ${about}`),
     ...[...groups].flatMap(([group, pages]) => [
       "",

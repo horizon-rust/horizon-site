@@ -3,20 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
-import { HubStaffBar, STAFF_TABS, useStaffTabs } from "@/components/hub-shell";
-import { ApiError, api, rememberStaff, setCsrf, type Dashboard, type Who } from "@/components/staff/api";
+import { ApiError, api, setCsrf, type Dashboard, type Who } from "@/components/staff/api";
 import { APPLICATIONS_ON } from "@/components/staff/flags";
 import { ModDashboard } from "@/components/staff/mod";
 import { TeamDashboard } from "@/components/staff/team";
 import type { CodeHost } from "@/components/code-host";
-import { CARD, CodeHostContext, Field, GHOST_SM, INPUT, LINK, PRIMARY, SECONDARY_SM, Status } from "@/components/staff/ui";
+import { CARD, CodeHostContext, Field, GHOST_SM, INPUT, LINK, PRIMARY, PRIMARY_SM, SECONDARY_SM, Status } from "@/components/staff/ui";
 
-const NAMES = STAFF_TABS;
+const NAMES: Record<Dashboard, string> = { team: "Team", mod: "Moderation" };
 const TITLES: Record<string, [string, string]> = {
   team: ["Team", "Team dashboard"],
   mod: ["Moderation", "Moderation dashboard"],
   setup: ["Staff", "Your staff password"],
-  "staff-help": ["Staff help", "How this works"],
+  help: ["Staff help", "How this works"],
   "sign-in": ["Staff", "Staff sign-in"],
 };
 const isDashboard = (v: string): v is Dashboard => v === "team" || v === "mod";
@@ -26,7 +25,7 @@ function readSetupToken() {
   try {
     if (window.location.hash.length > 1) {
       sessionStorage.setItem("staff:setup", window.location.hash.slice(1));
-      window.history.replaceState(null, "", "/hub/setup");
+      window.history.replaceState(null, "", "/staff/setup");
     }
     return sessionStorage.getItem("staff:setup") ?? "";
   } catch {
@@ -45,7 +44,7 @@ function Header({ view, message }: { view: string; message?: string }) {
   return (
     <div>
       <p className="text-sm font-medium text-white/60">
-        Hub <span className="mx-1.5 text-white/30">·</span> {kicker}
+        Horizon <span className="mx-1.5 text-white/30">·</span> {kicker}
       </p>
       <h1 className="mt-3 font-display text-[clamp(2rem,5vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-white">{title}</h1>
       {message && (
@@ -70,7 +69,6 @@ function Login({ onSignedIn }: { onSignedIn: (who: Who) => void }) {
     try {
       const who = await api<Who>("POST", "login", { name, password: password.value });
       setCsrf(who.csrf);
-      rememberStaff(who.dashboards);
       form.reset();
       setStatus("");
       onSignedIn(who);
@@ -136,9 +134,8 @@ function Setup() {
       const signed = await api<Who>("POST", "setup", { token, password });
       forgetSetupToken();
       setCsrf(signed.csrf);
-      rememberStaff(signed.dashboards);
       form.reset();
-      router.replace(`/hub/${signed.dashboards[0] ?? "sign-in"}`);
+      router.replace(`/staff/${signed.dashboards[0] ?? "sign-in"}`);
     } catch (err) {
       setStatus((err as Error).message);
       setBusy(false);
@@ -194,7 +191,7 @@ function Help() {
     <section className="max-w-3xl">
       <p className="text-lg leading-relaxed text-white/70">
         The Horizon Team and the Mods run these two dashboards together. Here is how they work.{" "}
-        <Link href="/hub/sign-in" className={LINK}>
+        <Link href="/staff/sign-in" className={LINK}>
           Back to the dashboards
         </Link>
         .
@@ -288,7 +285,7 @@ function Help() {
             <strong className="text-white">Statistics:</strong> daily counts only, kept 120 days: no messages, nothing from anyone&apos;s private DMs.
           </>,
           <>
-            <strong className="text-white">The board, the roadmap notes and the decisions:</strong> kept until the Team removes them; decisions are never deleted, only
+            <strong className="text-white">The board and decisions:</strong> kept until the Team removes them; decisions are never deleted, only
             withdrawn.
           </>,
         ]}
@@ -317,7 +314,7 @@ function Signed({ view, who, onSignedOut }: { view: Dashboard; who: Who; onSigne
           {who.dashboards.map((d, i) => (
             <span key={d}>
               {i > 0 && " or "}
-              <Link href={`/hub/${d}`} className={LINK}>
+              <Link href={`/staff/${d}`} className={LINK}>
                 Open the {NAMES[d]} dashboard
               </Link>
             </span>
@@ -337,34 +334,29 @@ export function StaffApp({ view, host }: { view: string; host: CodeHost }) {
   const router = useRouter();
   const [who, setWho] = useState<Who | null | undefined>(undefined);
   const [message, setMessage] = useState("");
-  const needsSession = view !== "setup" && view !== "staff-help";
-  const hinted = useStaffTabs();
+  const needsSession = view !== "setup" && view !== "help";
 
   useEffect(() => {
     if (!needsSession) return;
     api<Who>("GET", "me").then(
       (w) => {
         setCsrf(w.csrf);
-        rememberStaff(w.dashboards);
         setWho(w);
       },
       (e: ApiError) => {
-        if (e.status === 401) {
-          rememberStaff([]);
-          setWho(null);
-        }
+        if (e.status === 401) setWho(null);
         else setMessage(e.message);
       },
     );
   }, [needsSession]);
 
   useEffect(() => {
-    if (who && !isDashboard(view) && who.dashboards[0]) router.replace(`/hub/${who.dashboards[0]}`);
+    if (who && !isDashboard(view) && who.dashboards[0]) router.replace(`/staff/${who.dashboards[0]}`);
   }, [who, view, router]);
 
   useEffect(() => {
     const [, title] = TITLES[view] ?? TITLES["sign-in"];
-    document.title = `${title} · Horizon hub`;
+    document.title = `${title} · Horizon`;
   }, [view]);
 
   const signOut = async (all: boolean) => {
@@ -372,13 +364,12 @@ export function StaffApp({ view, host }: { view: string; host: CodeHost }) {
       await api("POST", all ? "logout-all" : "logout");
     } catch {}
     setCsrf("");
-    rememberStaff([]);
     setWho(null);
     setMessage(all ? "Signed out on every device." : "Signed out.");
   };
 
   let body: ReactNode;
-  if (view === "staff-help") body = <Help />;
+  if (view === "help") body = <Help />;
   else if (view === "setup") body = <Setup />;
   else if (message && who === undefined) body = null;
   else if (who === undefined) body = <p className="text-sm text-white/50">Checking your session…</p>;
@@ -400,7 +391,15 @@ export function StaffApp({ view, host }: { view: string; host: CodeHost }) {
         <div className="mx-auto w-full max-w-6xl px-6 pt-32 pb-8 sm:pt-36 lg:px-10">
           <Header view={view} message={message} />
         </div>
-        <HubStaffBar dashboards={who ? who.dashboards : hinted} current={view} />
+        {who && (
+          <nav aria-label="Staff" className="mx-auto flex max-w-6xl gap-2 px-6 lg:px-10">
+            {who.dashboards.map((d) => (
+              <Link key={d} href={`/staff/${d}`} aria-current={d === view ? "page" : undefined} className={d === view ? PRIMARY_SM : SECONDARY_SM}>
+                {NAMES[d]}
+              </Link>
+            ))}
+          </nav>
+        )}
         <div className="mx-auto w-full max-w-6xl px-6 pt-10 pb-24 lg:px-10">{body}</div>
       </main>
     </CodeHostContext>

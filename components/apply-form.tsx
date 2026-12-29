@@ -74,8 +74,8 @@ export function ApplyForm() {
         <p className="text-lg leading-relaxed text-white/75">
           Sent, thank you. The members who vote on it will read it over the next few days; Kira DMs you the answer on Discord.
         </p>
-        <Link href="/hub" className={SECONDARY}>
-          Back to the hub
+        <Link href="/people" className={SECONDARY}>
+          Meet the team
         </Link>
       </div>
     );

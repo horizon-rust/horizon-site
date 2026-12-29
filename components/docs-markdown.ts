@@ -3,7 +3,7 @@ import { REPO_URL } from "./code-host.ts";
 // A GitHub URL, like every repository link in the docs: pages pass the HTML through codeHtml (code-host.ts).
 const REPO_BLOB = `${REPO_URL}/blob/main/`;
 const OFFICIAL = "https://playhorizon.dev";
-const LOCAL_PATHS = /^\/(docs(\/|$|#)|hub(\/|$|#)|releases(\/|$|#)|benchmarks(\/|$|#)|mods(\/?(#|$)|\/[a-z0-9_]+\/?(#|$))|#|$)/;
+const LOCAL_PATHS = /^\/(docs(\/|$|#)|people(\/|$|#)|releases(\/|$|#)|benchmarks(\/|$|#)|mods(\/?(#|$)|\/[a-z0-9_]+\/?(#|$))|#|$)/;
 
 export type DocHeading = { level: number; text: string; id: string };
 export type ImageSize = (src: string) => { width: number; height: number } | null;

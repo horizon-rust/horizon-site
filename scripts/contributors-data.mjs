@@ -1,4 +1,4 @@
-// Builds contributors.json for the home page and the hub: per person, the merged pull requests they worked on plus
+// Builds contributors.json for the home page: per person, the merged pull requests they worked on plus
 // the pull requests of other people they reviewed, in horizon-rust/horizon and in the mod fork (arismoko/horizon)
 // before the mod API merge. The contributors-data workflow runs it every six hours on the contributors-data branch.
 //

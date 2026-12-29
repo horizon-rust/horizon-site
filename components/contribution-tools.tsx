@@ -1,11 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { codeHostName, codeUrl, REPO_URL, type CodeHost } from "@/components/code-host";
 import { CheckIcon, ExternalLinkIcon } from "@/components/icons";
 import { MC_VERSION } from "@/components/site";
-
 
 function useCopied() {
   const [copied, setCopied] = useState(false);
@@ -190,107 +188,11 @@ export function BugReport({ version, host }: { version: string; host: CodeHost }
       </p>
       <p id={`${id}-note`} className="mt-1 text-[13px] leading-relaxed text-white/45">
         Issues are public, so leave out passwords and personal details. A screenshot or your log file helps: add it once the issue is open (
-        <Link href="/docs/troubleshooting" className="text-white/70 underline underline-offset-4 hover:text-white">
+        <a href="#where-the-files-are" className="text-white/70 underline underline-offset-4 hover:text-white">
           where the log is
-        </Link>
+        </a>
         ). No {name} account? Copy it for Discord and post it in #horizon-bugs, where Kira turns it into an issue.
       </p>
     </form>
-  );
-}
-
-const CHIP_BUTTON = "h-8 rounded-lg px-3 text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#a98fff]";
-const CHIP_ON = "bg-[#6b4bff]/30 text-[#e4dcff] ring-1 ring-[#a98fff]/40 ring-inset";
-const CHIP_OFF = "bg-white/[0.05] text-white/60 hover:bg-white/[0.09] hover:text-white";
-
-export function BoardFilter({ items }: { items: { id: string; title: string }[] }) {
-  const root = useRef<HTMLDivElement>(null);
-  const [query, setQuery] = useState("");
-  const [item, setItem] = useState("");
-  const [shown, setShown] = useState<number | null>(null);
-
-  useEffect(() => {
-    const board = root.current?.parentElement?.querySelector<HTMLElement>("[data-board]");
-    if (!board) return;
-    const terms = query.toLowerCase().replace(/#/g, "").split(/\s+/).filter(Boolean);
-    const active = terms.length > 0 || item !== "";
-    let total = 0;
-    for (const column of board.querySelectorAll<HTMLElement>("[data-board-column]")) {
-      let count = 0;
-      for (const card of column.querySelectorAll<HTMLElement>("[data-board-card]")) {
-        const text = card.dataset.search ?? "";
-        const inItem = item === "" || (item === "-" ? card.dataset.item !== "" : card.dataset.item === item);
-        const visible = inItem && terms.every((t) => text.includes(t));
-        card.hidden = !visible;
-        if (visible) count++;
-      }
-      const label = column.querySelector<HTMLElement>("[data-col-count]");
-      if (label) label.textContent = active ? `${count} of ${label.dataset.total}` : (label.dataset.total ?? "");
-      if (active) column.querySelectorAll("details").forEach((d) => (d.open = true));
-      total += count;
-    }
-    const frame = requestAnimationFrame(() => setShown(active ? total : null));
-    return () => cancelAnimationFrame(frame);
-  }, [query, item]);
-
-  return (
-    <div ref={root} className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center">
-      <input
-        type="search"
-        aria-label="Filter the cards"
-        placeholder="Filter by title, #number or author"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        className={`${FIELD} h-10 text-sm sm:max-w-xs`}
-      />
-      {items.length > 0 && (
-        <select aria-label="Roadmap item" value={item} onChange={(e) => setItem(e.target.value)} className={`${FIELD} h-10 text-sm sm:max-w-xs`}>
-          <option value="">Every card</option>
-          <option value="-">Cards of a roadmap item</option>
-          {items.map((i) => (
-            <option key={i.id} value={i.id}>
-              {i.title}
-            </option>
-          ))}
-        </select>
-      )}
-      {shown !== null && (
-        <p className="text-sm text-white/50 sm:ml-2" role="status">
-          {shown} {shown === 1 ? "card matches" : "cards match"}
-        </p>
-      )}
-    </div>
-  );
-}
-
-const JOURNAL_KINDS = [
-  { id: "all", label: "Everything" },
-  { id: "release", label: "Game releases" },
-  { id: "launcher", label: "Launcher" },
-  { id: "week", label: "Weekly summaries" },
-  { id: "merged", label: "Not released yet" },
-];
-
-export function JournalFilter({ present }: { present: string[] }) {
-  const root = useRef<HTMLDivElement>(null);
-  const [kind, setKind] = useState("all");
-  const kinds = JOURNAL_KINDS.filter((k) => k.id === "all" || present.includes(k.id));
-
-  useEffect(() => {
-    const list = root.current?.parentElement?.querySelector<HTMLElement>("[data-journal]");
-    if (!list) return;
-    for (const entry of list.querySelectorAll<HTMLElement>("[data-journal-kind]")) {
-      entry.hidden = kind !== "all" && entry.dataset.journalKind !== kind;
-    }
-  }, [kind]);
-
-  return (
-    <div ref={root} role="group" aria-label="Show" className="mt-6 flex flex-wrap gap-1.5">
-      {kinds.map((k) => (
-        <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)} className={`${CHIP_BUTTON} ${kind === k.id ? CHIP_ON : CHIP_OFF}`}>
-          {k.label}
-        </button>
-      ))}
-    </div>
   );
 }

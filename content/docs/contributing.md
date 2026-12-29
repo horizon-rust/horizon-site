@@ -1,8 +1,10 @@
 # Contribute
 
-Horizon is open source and takes pull requests. The one rule that shapes everything: **it plays exactly like vanilla.** Wherever vanilla has a feature, vanilla is the specification.
+Horizon is open source and takes pull requests. For features in the original game, vanilla is the specification.
 
 Questions and ideas are welcome on [Discord](https://discord.gg/HcTeMZxe5E). Bugs and feature requests go in [the issue tracker](https://github.com/horizon-rust/horizon/issues). Check for an existing pull request and choose an unassigned issue that is available to claim. Comment `/claim` before starting and `/unclaim` if you stop.
+
+You can also [report a bug](/docs/troubleshooting#report) or [run a benchmark](/docs/performance) and share your results. See [everyone who has contributed](/#contributors).
 
 ## The repository
 

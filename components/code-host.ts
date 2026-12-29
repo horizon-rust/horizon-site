@@ -209,11 +209,6 @@ export function parseRef(text: string): Ref | null {
   return m && Number(m[2]) > 0 ? { n: Number(m[2]), mr: m[1] === "!" } : null;
 }
 
-// References in prose: group 1 is what comes before, 2 the reference as written, 3 its sign, 4 its number. Not inside
-// a word, a path, a markdown link's text or inline code's opening tick.
-export const REF_PATTERN = /(^|[^\w[/`])((?:horizon-rust\/horizon)?([#!])(\d+))\b/g;
-export const refsIn = (text: string): Ref[] => [...text.matchAll(REF_PATTERN)].map((m) => ({ n: Number(m[4]), mr: m[3] === "!" }));
-
 // A reference that follows the host in use: GitHub's own, or a bare #N up to LAST_GITHUB_HASH_NUMBER. An explicit `!N`
 // is GitLab's, and so is a #N above that.
 const fromGitHub = (ref: Ref) => Boolean(ref.github) || (!ref.mr && ref.n <= LAST_GITHUB_HASH_NUMBER);
@@ -230,15 +225,6 @@ export function refHref(ref: Ref, host: CodeHost, kinds: RefKinds = NO_KINDS): s
   if (host === "github") return `${REPO_URL}/${mr ? "pull" : "issues"}/${ref.n}`;
   if (!mr && kinds.unresolved.has(ref.n)) return null;
   return `${GITLAB_ORG}/horizon/-/${mr ? "merge_requests" : "issues"}/${ref.n}`;
-}
-
-export const refText = (ref: Ref) => `${ref.mr && !ref.github ? "!" : "#"}${ref.n}`;
-
-// What a reference points at, so two references to one item match: GitHub's issues and pull requests share one count
-// (`gh:N`, which GitLab's import kept as !N up to LAST_GITHUB_NUMBER), GitLab's own items are `mr:N` or `issue:N`.
-export function refKey(ref: Ref): string {
-  if (fromGitHub(ref) || (ref.mr && ref.n <= LAST_GITHUB_NUMBER)) return `gh:${ref.n}`;
-  return `${ref.mr ? "mr" : "issue"}:${ref.n}`;
 }
 
 // Which of `iids` are merge requests in GitLab's horizon-rust/<repo>, from its public API (no token; it answers any
@@ -278,9 +264,9 @@ export async function gitlabMergeRequests(
 }
 
 // RefKinds from a lookup: what it found, and what it was asked but couldn't check.
-export function kindsOf(asked: readonly number[], lookup: { mrs: readonly number[]; checked: readonly number[] }, known: readonly number[] = []): RefKinds {
+export function kindsOf(asked: readonly number[], lookup: { mrs: readonly number[]; checked: readonly number[] }): RefKinds {
   const checked = new Set(lookup.checked);
-  return { mrs: new Set([...known, ...lookup.mrs]), unresolved: new Set(asked.filter((n) => !checked.has(n))) };
+  return { mrs: new Set(lookup.mrs), unresolved: new Set(asked.filter((n) => !checked.has(n))) };
 }
 
 export const TREE_PAGES = 20;
@@ -306,7 +292,7 @@ export async function gitlabFolderFiles(repo: string, path: string, fetchFn: typ
 }
 
 // The first of `urls` that `read` answers with a 2xx. Used for main-branch files: GitHub's raw file, then GitLab's when
-// GitHub errors or doesn't answer (rawMainFile), so the docs, roadmap and mod policy don't depend on GitHub being up.
+// GitHub errors or doesn't answer (rawMainFile), so the docs and mod policy don't depend on GitHub being up.
 // When none answers 2xx, the last answer comes back (callers report its status); when none answers at all, the last
 // error is thrown.
 export async function firstOk(urls: readonly string[], read: (url: string) => Promise<Response>): Promise<Response> {

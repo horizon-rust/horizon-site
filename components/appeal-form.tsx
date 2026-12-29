@@ -5,7 +5,7 @@ import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react
 import { api } from "@/components/staff/api";
 import { AREA, CARD, Field, INPUT, LINK, PRIMARY, SECONDARY, Status } from "@/components/staff/ui";
 
-// /hub/appeal: for people banned from Horizon's Discord (they can't see the server) and players banned from the official
+// /appeal: for people banned from Horizon's Discord (they can't see the server) and players banned from the official
 // Minecraft server. Timeouts and quarantines are appealed inside Discord. Who you are comes from the link Kira DMs before a
 // ban, or from signing in with Discord. Kira's side: src/features/modcases.js (routes appeal/*).
 
@@ -25,7 +25,7 @@ function readHash() {
   try {
     const h = window.location.hash.slice(1);
     if (h) {
-      window.history.replaceState(null, "", "/hub/appeal");
+      window.history.replaceState(null, "", "/appeal");
       if (NOTES[h]) sessionStorage.setItem(`${KEY}:note`, h);
       else localStorage.setItem(KEY, h);
     }
@@ -215,7 +215,7 @@ export function AppealForm() {
   return (
     <main className="mx-auto w-full max-w-6xl px-6 pt-32 pb-24 sm:pt-36 lg:px-10">
       <p className="text-sm font-medium text-white/60">
-        Hub <span className="mx-1.5 text-white/30">·</span> Appeal
+        Horizon <span className="mx-1.5 text-white/30">·</span> Appeal
       </p>
       <h1 className="mt-3 mb-6 font-display text-[clamp(2rem,5vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-white">Appeal a ban</h1>
       {body}

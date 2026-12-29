@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 
-// The hub's People tab: who runs Horizon, as the Discord server's roles say, top to bottom. Kira builds it from its
+// Who runs Horizon, as the Discord server's roles say, top to bottom. Kira builds it from its
 // member cache and serves it as GET /staff.json (kira's src/org-chart.js: names, roles, Discord avatars, and GitHub
 // logins only where they are confirmed). A role given on Discord shows here within about ten minutes, no deploy.
 const KIRA = (process.env.KIRA_URL || "https://mcp.playhorizon.dev").replace(/\/+$/, "");
@@ -8,8 +8,7 @@ const KIRA = (process.env.KIRA_URL || "https://mcp.playhorizon.dev").replace(/\/
 export type OrgPerson = { name: string; username: string; avatar: string | null; github: string | null; job: string | null };
 export type OrgTier = { key: string; post: string; people: OrgPerson[] };
 
-// "council" comes once Kira's governance is on (GOVERNANCE.md); until then Kira never sends it.
-const TIER_KEYS = ["owner", "council", "team", "chiefmod", "mod", "support"];
+const TIER_KEYS = ["owner", "council", "team", "chiefmod", "seniormod", "juniormod", "mod", "support"];
 // next.config.ts lets next/image load these two forms only.
 const AVATAR = /^https:\/\/cdn\.discordapp\.com\/(avatars\/\d{5,25}\/\w{1,64}\.png\?size=128|embed\/avatars\/\d\.png)$/;
 const LOGIN = /^[a-z\d](?:[a-z\d-]{0,38})$/i;
