@@ -31,7 +31,8 @@ node scripts/site-routes-test.mjs http://localhost:3000  # against the running p
 app/                    /, /download, /mods, /mods/<id>, /mods/submit, /mods/mine, /mods/policy, /releases,
                         /benchmarks, /stats, /docs, /docs/<page>, /privacy, /apply, /market, /people and /appeal
 app/(en)/staff/         /staff/sign-in, /staff/setup, /staff/help, /staff/team and /staff/mod
-app/api/                the registry and players proxies, release view counts, and an account's registry
+app/api/                the registry and players proxies, release view counts, the server builds as plain JSON
+                        (/api/server-builds, for hosting panels), and an account's registry
                         submissions (/api/mod-submissions, read from horizon-mods' pull requests for /mods/mine)
 app/staff/api/          the staff dashboards' proxy to Kira's service
 app/sitemap.ts, robots.ts, manifest.ts, opengraph-image.tsx, llms.txt/, og/docs/
