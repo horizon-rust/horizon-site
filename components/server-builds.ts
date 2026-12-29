@@ -1,6 +1,7 @@
 // The game server's builds as /api/server-builds lists them, for hosting panels and listing sites: plain JSON taken
 // from the signed releases list on the download mirror. The signature is not checked here; each file's SHA-256 is
-// passed on. Kept free of imports so `npm test` can run it under node.
+// passed on. A build with a dated release on GitHub links there; the mirror, which keeps only the newest builds, serves
+// the rest. Kept free of imports so `npm test` can run it under node.
 
 export const SERVER_FILE = "horizon-server-linux-x86_64.tar.gz";
 
@@ -16,9 +17,27 @@ export type ServerBuild = {
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
+export type GitHubNightly = {
+  tag_name: string;
+  name: string | null;
+  assets: { name: string; size: number; digest?: string | null; browser_download_url: string }[];
+};
+
+const GITHUB_FILES = "https://github.com/horizon-rust/horizon/releases/download/";
+
+// GitHub's copy of a build: the release `nightly-<date>` whose title names the same commit (a day's second Nightly
+// replaces the first there, so an earlier one of that day has none).
+function githubFile(releases: GitHubNightly[], date: string, commit: string) {
+  const release = releases.find((r) => r.tag_name === `nightly-${date}` && r.name?.endsWith(` ${commit}`));
+  const asset = release?.assets.find((a) => a.name === SERVER_FILE);
+  const sha256 = /^sha256:([0-9a-f]{64})$/.exec(asset?.digest ?? "")?.[1];
+  if (!asset || !sha256 || !asset.browser_download_url.startsWith(GITHUB_FILES)) return null;
+  return { url: asset.browser_download_url, size: asset.size, sha256 };
+}
+
 // The signed list is {"payload": <base64 JSON>, "signatures": [...]}. Its order (newest first) is kept. Releases
-// without a server file are left out. Null when the list can't be read or holds no server build.
-export function serverBuilds(envelope: unknown): ServerBuild[] | null {
+// without a server file on the mirror or GitHub are left out. Null when the list can't be read or holds no server build.
+export function serverBuilds(envelope: unknown, github: GitHubNightly[] = []): ServerBuild[] | null {
   if (!isObject(envelope) || typeof envelope.payload !== "string") return null;
   let list: unknown;
   try {
@@ -33,19 +52,16 @@ export function serverBuilds(envelope: unknown): ServerBuild[] | null {
   const builds: ServerBuild[] = [];
   for (const release of list.tags) {
     if (!isObject(release) || typeof release.tag !== "string" || typeof release.minecraft !== "string") continue;
-    const date = /^nightly-(\d{4}-\d{2}-\d{2})-[0-9a-f]+$/.exec(release.tag)?.[1];
+    const [, date, commit] = /^nightly-(\d{4}-\d{2}-\d{2})-([0-9a-f]+)$/.exec(release.tag) ?? [];
     if (!date || !Array.isArray(release.files)) continue;
-    const file = release.files.find((f: unknown) => isObject(f) && f.name === SERVER_FILE);
-    if (!isObject(file) || typeof file.size !== "number" || typeof file.sha256 !== "string") continue;
-    builds.push({
-      version: release.tag,
-      minecraft: release.minecraft,
-      date,
-      platform: "linux-x86_64",
-      url: base.replace("{tag}", release.tag).replace("{file}", SERVER_FILE),
-      size: file.size,
-      sha256: file.sha256,
-    });
+    const listed = release.files.find((f: unknown) => isObject(f) && f.name === SERVER_FILE);
+    const mirrored =
+      isObject(listed) && typeof listed.size === "number" && typeof listed.sha256 === "string"
+        ? { url: base.replace("{tag}", release.tag).replace("{file}", SERVER_FILE), size: listed.size, sha256: listed.sha256 }
+        : null;
+    const file = githubFile(github, date, commit) ?? mirrored;
+    if (!file) continue;
+    builds.push({ version: release.tag, minecraft: release.minecraft, date, platform: "linux-x86_64", ...file });
   }
   return builds.length ? builds : null;
 }

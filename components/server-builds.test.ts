@@ -29,3 +29,19 @@ test("the server builds come out of the signed list, without the other releases"
   ]);
   assert.equal(serverBuilds({ payload: "not base64!" }), null);
 });
+
+test("a build with a dated release on GitHub of the same commit links there", () => {
+  const url = "https://github.com/horizon-rust/horizon/releases/download/nightly-2026-12-27/horizon-server-linux-x86_64.tar.gz";
+  const sha = "a".repeat(64);
+  const list = envelope({
+    bases: ["https://dl.example/{tag}/{file}"],
+    tags: [
+      { tag: "nightly-2026-12-27-32847fd", minecraft: "26.4.1", files: [server] },
+      { tag: "nightly-2026-12-27-050b304", minecraft: "26.4.1", files: [] },
+    ],
+  });
+  const builds = serverBuilds(list, [
+    { tag_name: "nightly-2026-12-27", name: "Nightly 2026-12-27 · 32847fd", assets: [{ ...server, digest: `sha256:${sha}`, browser_download_url: url }] },
+  ]);
+  assert.deepEqual(builds?.map((b) => [b.version, b.url, b.sha256]), [["nightly-2026-12-27-32847fd", url, sha]]);
+});
