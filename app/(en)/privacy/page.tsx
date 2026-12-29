@@ -134,7 +134,8 @@ export default function PrivacyPage() {
           <p>
             <strong>Horizon logos</strong> is also on by default. To stop the separate lookups of other players&apos;
             account IDs, turn off Horizon logos and set <strong>Other players&apos; cosmetics</strong> to Hidden.
-            See the <Out href="https://github.com/horizon-rust/horizon/blob/main/docs/cosmetics.md#horizon-players-mark">cosmetics guide</Out>.
+            If Hidden is already displayed, cycle back to it to save your choice. Otherwise, acquiring your first cosmetic
+            can change the default to Shown. See the <Out href="https://github.com/horizon-rust/horizon/blob/main/docs/cosmetics.md#horizon-players-mark">cosmetics guide</Out>.
           </p>
           <h3 className="text-lg font-semibold text-white">Optional reports</h3>
           <p>
