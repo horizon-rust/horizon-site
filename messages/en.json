@@ -64,14 +64,6 @@
       "downloadsTitle": "Downloads of the launcher from GitHub, all versions, updates included",
       "downloads": "<n>{n}</n> downloads"
     },
-    "frameRate": {
-      "eyebrow": "Benchmarks",
-      "title": "<accent>{ratio}×</accent> the frame rate.",
-      "lead": "Average frames per second in vanilla 26.3 with no mods installed.",
-      "standard": "Standard launcher",
-      "sliderLabel": "Standard launcher frame rate",
-      "hint": "Drag the standard launcher bar to try your own frame rate. Results vary with hardware."
-    },
     "about": {
       "eyebrow": "What it is",
       "title": "Same inputs, identical outputs.",
@@ -147,7 +139,7 @@
     },
     "gallery": {
       "eyebrow": "Drawn by",
-      "title": "The same game you love, <accent>6× faster.</accent>",
+      "title": "From the Nether to <accent>the ocean.</accent>",
       "lead": "Every frame here was rendered by Horizon, with vanilla's block models, lighting, sky and fog.",
       "shots": {
         "nether": "A piglin with a golden sword in a crimson forest above a sea of lava in the Nether",

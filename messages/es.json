@@ -64,14 +64,6 @@
       "downloadsTitle": "Descargas del launcher desde GitHub, todas las versiones, actualizaciones incluidas",
       "downloads": "<n>{n}</n> descargas"
     },
-    "frameRate": {
-      "eyebrow": "Benchmarks",
-      "title": "<accent>{ratio}×</accent> los fotogramas.",
-      "lead": "Fotogramas por segundo de media en vanilla 26.3 sin mods instalados.",
-      "standard": "Launcher estándar",
-      "sliderLabel": "Fotogramas del launcher estándar",
-      "hint": "Arrastra la barra del launcher estándar para probar tus propios fotogramas. Los resultados varían según el hardware."
-    },
     "about": {
       "eyebrow": "Qué es",
       "title": "Mismas entradas, salidas idénticas.",
@@ -147,7 +139,7 @@
     },
     "gallery": {
       "eyebrow": "Dibujado por",
-      "title": "El juego que te encanta, <accent>6× más rápido.</accent>",
+      "title": "Del Nether al <accent>océano.</accent>",
       "lead": "Cada fotograma de aquí lo renderizó Horizon, con los modelos de bloques, la iluminación, el cielo y la niebla de vanilla.",
       "shots": {
         "nether": "Un piglin con una espada de oro en un bosque carmesí sobre un mar de lava en el Nether",

@@ -59,86 +59,6 @@ body {
   }
 }
 
-.fps-range {
-  appearance: none;
-  background: transparent;
-  cursor: pointer;
-  animation: fade-in 0.4s ease var(--delay, 0ms) backwards;
-}
-
-.fps-range:focus {
-  outline: none;
-}
-
-.fps-range::-webkit-slider-runnable-track {
-  height: 100%;
-  background: transparent;
-}
-
-.fps-range::-moz-range-track {
-  background: transparent;
-}
-
-.fps-range::-webkit-slider-thumb {
-  appearance: none;
-  width: 6px;
-  height: 20px;
-  margin-top: 2px;
-  border-radius: 2px;
-  background: #fff;
-  cursor: ew-resize;
-}
-
-.fps-range::-moz-range-thumb {
-  width: 6px;
-  height: 20px;
-  border: 0;
-  border-radius: 2px;
-  background: #fff;
-  cursor: ew-resize;
-}
-
-.fps-range:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid #a98fff;
-  outline-offset: 2px;
-}
-
-.fps-range:focus-visible::-moz-range-thumb {
-  outline: 2px solid #a98fff;
-  outline-offset: 2px;
-}
-
-@keyframes overload-shake {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  25% {
-    translate: calc(var(--amp) * -1px) calc(var(--amp) * 0.6px);
-  }
-  50% {
-    translate: calc(var(--amp) * 0.8px) calc(var(--amp) * -0.6px);
-  }
-  75% {
-    translate: calc(var(--amp) * -0.5px) calc(var(--amp) * -0.4px);
-  }
-}
-
-.overload-shake {
-  animation: overload-shake var(--shake, 0.2s) linear infinite;
-}
-
-@keyframes overload-flow {
-  to {
-    background-position: 160px 0;
-  }
-}
-
-.overload-flow {
-  background: linear-gradient(90deg, #6b4bff, #c9bbff 25%, #7c5cff 50%, #e4dcff 75%, #6b4bff) 0 0 / 160px 100%;
-  animation: overload-flow var(--flow, 1s) linear infinite;
-}
-
 @supports (animation-timeline: view()) {
   .reveal {
     animation: rise linear both;
@@ -559,9 +479,6 @@ body {
   .logo-float,
   .rise,
   .stat-bar,
-  .fps-range,
-  .overload-shake,
-  .overload-flow,
   .race-fill,
   .race-time {
     animation: none;
