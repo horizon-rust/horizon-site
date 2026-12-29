@@ -29,12 +29,17 @@ const GITHUB_FILES = "https://github.com/horizon-rust/horizon/releases/download/
 
 // GitHub's copy of a build: the release `nightly-<date>` whose title names the same commit (a day's second Nightly
 // replaces the first there, so an earlier one of that day has none). The newest is still the rolling `nightly` release,
-// whose link serves the next build once that is out.
+// whose link serves the next build once that is out. A build with neither may still be in the SDK release of its commit,
+// as `game-<hash>-<file>`.
 function githubFile(releases: GitHubNightly[], date: string, commit: string) {
   const release = releases.find(
     (r) => (r.tag_name === `nightly-${date}` && r.name?.endsWith(` ${commit}`)) || (r.tag_name === "nightly" && r.name === `Nightly ${date} · ${commit}`),
   );
-  const asset = release?.assets.find((a) => a.name === SERVER_FILE);
+  const asset =
+    release?.assets.find((a) => a.name === SERVER_FILE) ??
+    releases
+      .find((r) => r.tag_name.startsWith(`sdk-${commit}`))
+      ?.assets.find((a) => a.name.startsWith("game-") && a.name.endsWith(`-${SERVER_FILE}`));
   const sha256 = /^sha256:([0-9a-f]{64})$/.exec(asset?.digest ?? "")?.[1];
   if (!asset || !sha256 || !asset.browser_download_url.startsWith(GITHUB_FILES)) return null;
   return { url: asset.browser_download_url, size: asset.size, sha256 };

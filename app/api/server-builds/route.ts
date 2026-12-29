@@ -13,7 +13,7 @@ function refuse(error: string) {
   return Response.json({ error }, { status: 502, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 }
 
-// The Nightlies on GitHub, rolling and dated, over every page of releases. A failure leaves the mirror's builds alone for a while.
+// The Nightlies and SDK releases on GitHub, over every page of releases. A failure leaves the mirror's builds alone for a while.
 async function githubNightlies(): Promise<GitHubNightly[]> {
   "use cache";
   cacheTag(TAGS.releases);
@@ -25,8 +25,8 @@ async function githubNightlies(): Promise<GitHubNightly[]> {
       const batch: GitHubNightly[] = await res.json();
       // Only what the list needs: the release notes would fill the cache.
       for (const { tag_name, name, assets } of batch) {
-        if (tag_name !== "nightly" && !tag_name.startsWith("nightly-")) continue;
-        nightlies.push({ tag_name, name, assets: assets.map(({ name, size, digest, browser_download_url }) => ({ name, size, digest, browser_download_url })) });
+        if (tag_name !== "nightly" && !tag_name.startsWith("nightly-") && !tag_name.startsWith("sdk-")) continue;
+        nightlies.push({ tag_name, name, assets: assets.filter(({ name }) => name.endsWith("horizon-server-linux-x86_64.tar.gz")).map(({ name, size, digest, browser_download_url }) => ({ name, size, digest, browser_download_url })) });
       }
       if (batch.length < 100) break;
     }

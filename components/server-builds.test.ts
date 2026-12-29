@@ -58,3 +58,15 @@ test("the newest build links to GitHub's rolling nightly release", () => {
   ]);
   assert.equal(builds?.[0].url, url);
 });
+
+test("a build GitHub only keeps in its commit's SDK release links there", () => {
+  const url = "https://github.com/horizon-rust/horizon/releases/download/sdk-f1bb66f353/game-bb09-horizon-server-linux-x86_64.tar.gz";
+  const list = envelope({
+    bases: ["https://dl.example/{tag}/{file}"],
+    tags: [{ tag: "nightly-2026-11-22-f1bb66f", minecraft: "26.3", files: [server] }],
+  });
+  const builds = serverBuilds(list, [
+    { tag_name: "sdk-f1bb66f353", name: null, assets: [{ ...server, name: `game-bb09-${server.name}`, digest: `sha256:${"a".repeat(64)}`, browser_download_url: url }] },
+  ]);
+  assert.equal(builds?.[0].url, url);
+});
