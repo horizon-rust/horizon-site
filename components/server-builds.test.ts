@@ -46,3 +46,15 @@ test("a build with a dated release on GitHub of the same commit links there", ()
   ]);
   assert.deepEqual(builds?.map((b) => [b.build, b.version, b.url, b.sha256]), [[2, "nightly-2026-12-27-32847fd", url, sha]]);
 });
+
+test("the newest build links to GitHub's rolling nightly release", () => {
+  const url = "https://github.com/horizon-rust/horizon/releases/download/nightly/horizon-server-linux-x86_64.tar.gz";
+  const list = envelope({
+    bases: ["https://dl.example/{tag}/{file}"],
+    tags: [{ tag: "nightly-2026-12-29-fbf1ec3", minecraft: "26.4.1", files: [server] }],
+  });
+  const builds = serverBuilds(list, [
+    { tag_name: "nightly", name: "Nightly 2026-12-29 · fbf1ec3", assets: [{ ...server, digest: `sha256:${"a".repeat(64)}`, browser_download_url: url }] },
+  ]);
+  assert.equal(builds?.[0].url, url);
+});

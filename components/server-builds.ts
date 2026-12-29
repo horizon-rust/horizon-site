@@ -1,7 +1,7 @@
 // The game server's builds as /api/server-builds lists them, for hosting panels and listing sites: plain JSON taken
 // from the signed releases list on the download mirror. The signature is not checked here; each file's SHA-256 is
-// passed on. A build with a dated release on GitHub links there; the mirror, which keeps only the newest builds, serves
-// the rest. Kept free of imports so `npm test` can run it under node.
+// passed on. A build GitHub still has links there; only one it doesn't (or all, when GitHub can't be read) links to the
+// mirror. Kept free of imports so `npm test` can run it under node.
 
 export const SERVER_FILE = "horizon-server-linux-x86_64.tar.gz";
 
@@ -28,9 +28,12 @@ export type GitHubNightly = {
 const GITHUB_FILES = "https://github.com/horizon-rust/horizon/releases/download/";
 
 // GitHub's copy of a build: the release `nightly-<date>` whose title names the same commit (a day's second Nightly
-// replaces the first there, so an earlier one of that day has none).
+// replaces the first there, so an earlier one of that day has none). The newest is still the rolling `nightly` release,
+// whose link serves the next build once that is out.
 function githubFile(releases: GitHubNightly[], date: string, commit: string) {
-  const release = releases.find((r) => r.tag_name === `nightly-${date}` && r.name?.endsWith(` ${commit}`));
+  const release = releases.find(
+    (r) => (r.tag_name === `nightly-${date}` && r.name?.endsWith(` ${commit}`)) || (r.tag_name === "nightly" && r.name === `Nightly ${date} · ${commit}`),
+  );
   const asset = release?.assets.find((a) => a.name === SERVER_FILE);
   const sha256 = /^sha256:([0-9a-f]{64})$/.exec(asset?.digest ?? "")?.[1];
   if (!asset || !sha256 || !asset.browser_download_url.startsWith(GITHUB_FILES)) return null;
