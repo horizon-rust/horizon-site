@@ -83,16 +83,6 @@ function apiLinks(text: string, from: string, slugs: Set<string>) {
   });
 }
 
-async function parityNumbers(host: CodeHost) {
-  try {
-    const { text: readme } = await repoFile("README.md", host);
-    const harnesses = readme.match(/all (\d[\d,]*) (?:parity )?harnesses/)?.[1];
-    return { harnesses: harnesses ?? "281" };
-  } catch {
-    return { harnesses: "281" };
-  }
-}
-
 export async function getDocsNav(): Promise<DocGroup[]> {
   "use cache";
   return JSON.parse(await readFile(join(CONTENT, "nav.json"), "utf8"));
@@ -107,7 +97,6 @@ async function docsFrom(host: CodeHost): Promise<Doc[]> {
   cacheTag(TAGS.main);
   const nav = await getDocsNav();
   const slugs = new Set(nav.flatMap((g) => g.pages));
-  const { harnesses } = await parityNumbers(host);
   let failed = false;
   const docs = await Promise.all(
     nav.flatMap(({ group, pages }) =>
@@ -143,7 +132,6 @@ async function docsFrom(host: CodeHost): Promise<Doc[]> {
         }
         text = text.replace(/\r\n?/g, "\n");
         if (api) text = apiLinks(text.replace(/^<!--[\s\S]*?-->\n/, ""), source, slugs);
-        text = text.replaceAll("{{HARNESSES}}", harnesses);
         const m = text.match(/^# (.+)\n\n((?:[^\n]+\n)+)\n/);
         const title = m ? m[1].replace(/`/g, "").trim() : (API_TITLES[slug] ?? slug);
         const lede = m ? m[2].trim().replace(/\n/g, " ") : "";

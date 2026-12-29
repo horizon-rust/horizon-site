@@ -34,7 +34,7 @@
     "licencesTitle": "Licences",
     "licences": "Horizon's original work is under the <lgpl>GNU LGPL, version 3 or later</lgpl> (code merged before the move from MIT stays available under the <mit>MIT licence</mit>). The fonts are Geist, Geist Mono and Bricolage Grotesque, under the <ofl>SIL Open Font License</ofl>. Every asset on this site is listed in LEGAL.md.",
     "privacyTitle": "Privacy",
-    "privacy": "This site sets no cookies, has no analytics or trackers and loads nothing from third parties except GitHub. When you open a release, the server keeps a one-way hash of your IP address so that release counts each visitor once; the address itself is never stored. To show the latest releases, patch notes, links and contributors, your browser asks api.github.com and raw.githubusercontent.com for them, and avatars.githubusercontent.com for the contributors' pictures; <github>GitHub's privacy statement</github> covers those requests. The launcher sends nothing unless you allow it: <telemetry>what it can send, and how to delete it</telemetry>.",
+    "privacy": "The site counts release views using a one-way hash of your IP address. Signing in sets a session cookie. <github>GitHub’s privacy statement</github> covers requests to GitHub. See <telemetry>what the game shares by default and how to change it</telemetry>.",
     "legal": {
       "privacy": "Privacy policy",
       "terms": "Terms of sale",
@@ -81,7 +81,7 @@
       "points": {
         "copy": {
           "title": "Your own copy",
-          "body": "Install Java Edition with the official launcher and play {mcVersion} once. Horizon builds its resources from those files on your machine, and never downloads or shares game files."
+          "body": "Sign in with a Microsoft account that owns Java Edition. Horizon can reuse a {mcVersion} installation or download the files it needs from Mojang."
         },
         "native": {
           "title": "Native on three platforms",
@@ -684,13 +684,13 @@
   "stats": {
     "meta": {
       "title": "Horizon player count: how many play right now",
-      "description": "How many people play Horizon right now, its peaks and its history, from the anonymous ping every running game sends."
+      "description": "Current and historical player counts from games with the anonymous ping enabled."
     },
     "kicker": "Players",
     "kickerLive": "Live, every minute",
     "titleA": "Who plays Horizon",
     "titleB": "right now.",
-    "lead": "Every running game sends an anonymous “I'm playing” ping once a minute: no account, no address, nothing you do in the game (<link>what it holds</link>). The count below is exact, and the history keeps only totals.",
+    "lead": "By default, the game sends an anonymous ping every minute. You can turn it off in the launcher. See <link>what the ping contains</link>. The history keeps only totals.",
     "live": {
       "ranges": {
         "24h": "24 hours",

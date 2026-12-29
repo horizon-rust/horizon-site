@@ -4,11 +4,11 @@ Short answers, with a link when there is more to say.
 
 ## Do I need to buy Minecraft?
 
-Yes. Horizon contains no Minecraft code, assets or data. It builds its game files from your own copy of Minecraft: Java Edition 26.4.1, on your computer. See [Install](/docs/install).
+Yes. Horizon contains no Minecraft code, assets or data. The launcher prepares game files on your computer from an existing Minecraft: Java Edition 26.4.1 install, or downloads the needed files from Mojang for a signed-in account that owns Java Edition. See [Install](/docs/install).
 
 ## Is Horizon official?
 
-No. It is not an official Minecraft product, and it is not approved by or associated with Mojang or Microsoft. It is open source, under the MIT licence.
+No. It is not an official Minecraft product, and it is not approved by or associated with Mojang or Microsoft. Its original work is open source under LGPL-3.0-or-later; code merged before the move from MIT remains available under the MIT licence. Dependencies keep their own licences. See the [project notice](https://github.com/horizon-rust/horizon#licence).
 
 ## Is Horizon the same as Minecraft Rust Edition?
 
@@ -40,7 +40,7 @@ In the game folder: `~/.local/share/horizon` on Linux, `~/Library/Application Su
 
 ## Does it change my normal Minecraft install?
 
-No. Horizon only reads your Minecraft files when it prepares, and keeps what it needs in its own folder.
+No. Horizon can read your existing Minecraft files when it prepares, and keeps the prepared resources in its own folder. It can also download the required files from Mojang for an eligible signed-in account.
 
 ## Why does preparing need Java 25?
 
@@ -52,23 +52,23 @@ The harnesses compare Horizon with the real game on the same inputs, subsystem b
 
 ## Which systems does it run on?
 
-Linux x86-64, macOS on Apple Silicon or Intel, and Windows x64 or ARM64. See [supported systems](/docs/#supported-systems).
+Linux x86-64, macOS with Metal on Apple Silicon or Intel, and Windows x64 or ARM64. See [supported systems](/docs/#supported-systems).
 
 ## Are shader packs supported?
 
-Yes. Horizon's own `.hshader` packs and Iris/OptiFine packs both load from the `shaderpacks` folder; pick one in Options > Horizon Settings > Shader Packs. See [Settings](/docs/settings#shader-packs).
+Yes. Horizon's own `.hshader` packs and Iris/OptiFine packs both load from the `shaderpacks` folder; pick one in Options > Video Settings > Shaders > Shader Packs. See [Settings](/docs/settings#shader-packs).
 
 ## Does Horizon collect data?
 
-Only if you say yes, and each kind has its own switch. Everything is off by default. The one thing sent without asking is an anonymous "I'm playing" ping, for the count of how many play right now: it holds a random number made each time the game starts, the version, your OS and whether a world is open to LAN, and nothing about you. See [Privacy](/privacy).
+Optional reports have separate switches and are off by default. The game also sends an anonymous player-count ping with a random per-start number, version, OS and whether a world is open to LAN. Separately, a signed-in game sends account presence while **Show me as Horizon** is on, the default. **Horizon logos** is also on by default and looks up other players; cosmetics settings can also cause lookups. Both switches are under Extras → Cosmetics. See [Privacy](/privacy) and the [cosmetics guide](https://github.com/horizon-rust/horizon/blob/main/docs/cosmetics.md#horizon-players-mark).
 
 ## How often does it update?
 
-Often. Every change players can see is released automatically after it is merged, so new versions can come out several times a day. Each one is tested before it goes out (the game has to start and draw a world), and the launcher installs it as soon as it is out. There is one version for everyone. See [Install](/docs/install#updating).
+Nightly builds arrive frequently. An instance can follow **Latest** or be pinned to a particular build; the launcher has a separate automatic-install setting. Your pinned instances stay on their chosen builds. See [Install](/docs/install#updating).
 
 ## What do the version numbers mean?
 
-Since 0.2, every release has a number: 0.2.0, then 0.2.1, 0.2.2 and so on, one for each release. The game and the launcher are both on 0.2 and count on their own, so you can play Horizon 0.2.7 with launcher 0.2.3. A bigger step, such as 0.3, is announced when it comes. Releases before 0.2 were named after the day they came out (2026.10.19.15); every 0.2 release is newer than all of them.
+Game Nightlies carry a date and build identifier. The launcher has its own numbered releases, independently of the game. Report both the game build and launcher version when filing a bug. Older numbered game releases may also appear in the version picker.
 
 ## How do I report a bug?
 

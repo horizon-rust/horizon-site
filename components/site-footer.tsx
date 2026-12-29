@@ -90,7 +90,7 @@ export function SiteFooter({ locale, host }: { locale: Locale; host?: CodeHost }
           <div>
             <Heading>{t.privacyTitle}</Heading>
             <p className="mt-3">
-              {rich(t.privacy, { github: out(GITHUB_PRIVACY_URL), telemetry: out(repo("/blob/main/docs/telemetry.md")) })}
+              {rich(t.privacy, { github: out(GITHUB_PRIVACY_URL), telemetry: out("/privacy#game") })}
             </p>
             <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
               {LEGAL.map(({ href, key }) => (

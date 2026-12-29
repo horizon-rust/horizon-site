@@ -21,7 +21,7 @@ dev server. Doc share cards are served by `app/og/docs/[...slug]/route.ts` inste
 
 ## Where the data comes from
 
-- **The game's `main` on GitHub**: `README.md` (parity numbers), `roadmap/roadmap.json` (the hub, and
+- **The game's `main` on GitHub**: `roadmap/roadmap.json` (the hub, and
   `/data/roadmap.json`, which Kira reads), `docs/api/*.md` (the `/docs/api` pages). Change those in the game's
   repository, never here.
 - **GitHub's API**: releases, contributors, the roadmap's issues and pull requests. Each loader has a cache tag (`components/github-fresh.ts`) that Kira revalidates through `POST /api/revalidate` when GitHub's webhook says it changed.

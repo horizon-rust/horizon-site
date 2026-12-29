@@ -28,10 +28,10 @@ The launcher's **Settings** page has a **Logs** row with an **Open** button. On 
 
 ## What to try first
 
-- **The game does not start, or crashes straight away.** Update the launcher and Horizon, and your graphics drivers. On Windows, try **Graphics API: DirectX 12** (see [Settings](/docs/settings#graphics-api-on-windows)).
+- **The game does not start, or crashes straight away.** Update the launcher and Horizon, and your graphics drivers. On Windows, try **Graphics API: DirectX 12** (see [Settings](/docs/settings#graphics-api)).
 - **"Not prepared" or "Minecraft 26.4.1 was not found".** Sign in with a Microsoft account that owns Java Edition and press Play: with no Minecraft installed, the launcher downloads 26.4.1 from Mojang for your account and prepares it. To use an install you already have, point the launcher at your Minecraft folder (**Choose…** next to Minecraft folder on the Play page), then choose **Prepare** again.
 - **Preparation says Java 25 is needed.** Update the launcher: it then uses the Java the Minecraft launcher downloaded for 26.4.1, or downloads it from Mojang. If it still can't (no internet, say), install a Java 25 JDK, for example Eclipse Temurin 25.
-- **Slow or stuttering.** Lower the render distance, turn LOD off, or pick the **Performance** preset. The performance overlay (Video, Advanced, Overlay) shows what is slow.
+- **Slow or stuttering.** Lower the render distance, turn LOD off, or pick the **Performance** preset. The performance overlay (Video Settings, Display) shows what is slow.
 - **A resource pack broke something.** Switch it off, or take it out of its folder.
 
 ## Reporting a bug
@@ -52,4 +52,4 @@ A Horizon bug is any place where it differs from vanilla 26.4.1, so "vanilla doe
 
 ## Data the launcher can send
 
-The launcher can send performance statistics, crash reports, bug reports and benchmarks, but only the kinds you allow, and everything is off until you say yes. See [Privacy](/privacy) for what is sent, how long it is kept and how to delete it.
+Optional performance statistics, crash reports, bug reports and benchmark uploads are off until you allow them. The game also sends an anonymous player-count ping, and signed-in account presence is on by default under **Extras → Cosmetics → Show me as Horizon**. The separately enabled **Horizon logos** setting looks up other players; cosmetics settings can also cause lookups. See [Privacy](/privacy) for what is sent, how long it is kept and how to delete it.

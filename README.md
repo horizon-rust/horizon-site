@@ -149,7 +149,7 @@ kept every duration (`SpanSummary.timing`) show the lows as unavailable: the vie
   each loader's own `cacheLife` applies, as before.
 - **Through Kira**: `components/github-api.ts` sends the REST reads to `GITHUB_PROXY_URL` (Kira's allowlisted proxy),
   so revalidating on every change doesn't run into the 60 requests an hour this host gets without a token.
-- **The game's `main`**: `README.md` (parity numbers), `roadmap/roadmap.json` (the hub) and `docs/api/*.md`.
+- **The game's `main`**: `roadmap/roadmap.json` (the hub) and `docs/api/*.md`.
 - **The mod registry**: the index at horizon-rust.github.io/horizon-mods, ratings and submissions through
   `REGISTRY_UPSTREAM`. When Pages doesn't answer, the index comes from the copy on Horizon's mirror
   (`modsMirror()` in `components/mods-logic.ts`: `dl.playhorizon.dev/mods/pages/` and `mods/releases/<tag>/<file>`).

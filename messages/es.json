@@ -34,7 +34,7 @@
     "licencesTitle": "Licencias",
     "licences": "El trabajo original de Horizon está bajo la <lgpl>GNU LGPL, versión 3 o posterior</lgpl> (el código anterior al cambio sigue disponible bajo la <mit>licencia MIT</mit>). Las fuentes son Geist, Geist Mono y Bricolage Grotesque, bajo la <ofl>SIL Open Font License</ofl>. Todos los recursos de este sitio figuran en LEGAL.md.",
     "privacyTitle": "Privacidad",
-    "privacy": "Este sitio no usa cookies, no tiene analíticas ni rastreadores y no carga nada de terceros salvo GitHub. Cuando abres una versión, el servidor guarda un hash irreversible de tu dirección IP para que esa versión cuente cada visitante una sola vez; la dirección en sí nunca se guarda. Para mostrar las últimas versiones, notas de parche, enlaces y colaboradores, tu navegador los pide a api.github.com y raw.githubusercontent.com, y las fotos de los colaboradores a avatars.githubusercontent.com; la <github>declaración de privacidad de GitHub</github> cubre esas peticiones. El launcher no envía nada salvo que lo permitas: <telemetry>qué puede enviar y cómo borrarlo</telemetry>.",
+    "privacy": "El sitio cuenta las visitas a cada versión mediante un hash irreversible de tu dirección IP. Al iniciar sesión se guarda una cookie de sesión. Las solicitudes a GitHub se rigen por la <github>declaración de privacidad de GitHub</github>. Consulta <telemetry>qué comparte el juego por defecto y cómo cambiarlo</telemetry>.",
     "legal": {
       "privacy": "Política de privacidad",
       "terms": "Condiciones de venta",
@@ -81,7 +81,7 @@
       "points": {
         "copy": {
           "title": "Tu propia copia",
-          "body": "Instala Java Edition con el launcher oficial y juega a la {mcVersion} una vez. Horizon crea sus recursos a partir de esos archivos en tu equipo, y nunca descarga ni comparte archivos del juego."
+          "body": "Inicia sesión con una cuenta de Microsoft que tenga Java Edition. Horizon puede usar una instalación de la versión {mcVersion} o descargar los archivos necesarios de Mojang."
         },
         "native": {
           "title": "Nativo en tres plataformas",
@@ -684,13 +684,13 @@
   "stats": {
     "meta": {
       "title": "Jugadores de Horizon: cuántos juegan ahora mismo",
-      "description": "Cuántas personas juegan a Horizon ahora mismo, sus picos y su historial, a partir del ping anónimo que envía cada partida en marcha."
+      "description": "Recuento actual e histórico de jugadores a partir de las partidas con el ping anónimo activado."
     },
     "kicker": "Jugadores",
     "kickerLive": "En directo, cada minuto",
     "titleA": "Quién juega",
     "titleB": "a Horizon ahora.",
-    "lead": "Cada partida en marcha envía un ping anónimo de “estoy jugando” una vez por minuto: sin cuenta, sin dirección, nada de lo que haces en el juego (<link>qué contiene</link>, en inglés). El recuento de abajo es exacto, y el historial solo guarda totales.",
+    "lead": "Por defecto, el juego envía un ping anónimo cada minuto. Puedes desactivarlo en el launcher. Consulta <link>qué incluye el ping</link> (en inglés). El historial solo guarda los totales.",
     "live": {
       "ranges": {
         "24h": "24 horas",
