@@ -1,57 +1,58 @@
 # Test a mod
 
-A few checks catch most mistakes before players see them: unit tests for a code mod, `cargo horizon-mod check`, and the game with your mod in it.
+Run fast local checks before players ever see your mod: unit tests for logic, `cargo horizon-mod check` for packaging and SDK compatibility, and a quick pass inside the game.
 
 ## Code mods
 
-### Unit tests
+### Unit tests and `FakeHost`
 
-Code that doesn't call the game (formatting, maths, parsing a command's arguments) is ordinary Rust: test it with `#[test]` and `cargo test`.
+- Pure Rust logic (formatting, math, argument parsing) tests normally with `#[test]` and `cargo test`.
+- Code that interacts with the game can enable the `testing` feature on `horizon-mod-api` in `[dev-dependencies]` and drive hooks against `mod_api::testing::FakeHost`—setting up fake players, blocks, and items without launching the game. See [Testing a mod](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/concepts/testing.md) in the Modding Book.
 
-For code that calls the game, turn on the `testing` feature of `horizon-mod-api` in your test dependencies. `mod_api::testing::FakeHost` is a host without the game: set up players, blocks and items in its fakes, call your code with it, then look at what changed. [Testing a mod](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/concepts/testing.md) has an example.
+### Static checks and Nightly fit
 
-### Check it
-
-In the mod's folder:
+Inside your mod folder:
 
 ```sh
 cargo horizon-mod check
 ```
 
-It checks the package rules, runs `cargo check` for your computer and for WebAssembly against the pinned SDK, and says what the mod uses of the API. The WebAssembly check needs Rust's `wasm32-unknown-unknown` target: `rustup target add wasm32-unknown-unknown`. `cargo horizon-mod fits` says whether the mod still fits the current Nightly; a mod's own scheduled CI can run it to learn of a break before players do. A mod made for exactly one build (one with a nested `[native.*]` table, or that declares game internals) gets no verdict: `fits` answers "cannot tell", and `check` says the mod has no usage table ([Commands](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/reference/sdk/05-commands.md)).
+This validates manifest and package rules, runs `cargo check` for both native and WebAssembly targets against the pinned SDK (requires `rustup target add wasm32-unknown-unknown`), and summarizes which APIs your mod uses.
 
-### In the game
+Use `cargo horizon-mod fits`—locally or on a scheduled CI job—to check whether your mod still fits the latest Nightly. Mods pinned to a single build via nested `[native.*]` tables or declared game internals cannot be checked automatically (`fits` reports "cannot tell"; see [CLI commands](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/reference/sdk/05-commands.md)).
 
-Build and play it as on [Make a mod](/docs/make-a-mod#see-it-in-the-game): `horizon-launcher native-build` for a native mod, or the `.hmod` in `horizon-mods/` for a WebAssembly mod. Things to try each time:
+### Test in-game
 
-- **Options > Mods**: your mod's row, its details, and its **Config** page if it has settings. A mod that could not load shows the reason in red.
-- Every command, with no arguments, with good ones and with wrong ones.
-- Single player, a LAN world and a server. In single player the server's hooks run in your game too ([Multiplayer](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/how-to/native-mods/11-multiplayer.md)).
-- Quitting and starting again, for a mod that keeps settings or data.
+Load your mod as described in [See it in the game](/docs/make-a-mod#see-it-in-the-game) and verify:
 
-A native mod runs inside the game, so a panic in your code stops the game. Use `Option` and `Result` for what can go wrong.
+- **Options → Mods:** Your mod's metadata, **Config** screen (if any), and zero red load errors.
+- **Commands and edge cases:** Empty arguments, valid inputs, and invalid inputs.
+- **All play modes:** Single player, Open to LAN, and a dedicated server ([Multiplayer modding](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/how-to/native-mods/11-multiplayer.md)).
+- **Persistence:** Quit and relaunch to confirm settings and attachments save cleanly.
+
+> **Avoid panics in native mods.** Native mods run inside the game process, so an uncaught panic crashes the game. Prefer `Option` and `Result` for recoverable errors.
 
 ## Content mods
 
-Start the game with your mod as a dev mod ([how](/docs/content-mods#try-it-and-share-it)) and read the log (`logs/latest.log` in the game folder): a file the game can't read is logged and skipped. After each change to the files, start the game again. Things to try:
+Load your folder with `--dev-mod` ([Try it and share it](/docs/content-mods#try-it-and-share-it)) and inspect `logs/latest.log` in your game folder after startup—invalid assets or recipes are logged and skipped. Check:
 
-- Each block: place it, mine it with and without the right tool, and look at what it drops.
-- Each recipe in a crafting table or furnace, and in the recipe book.
-- The names and textures, in the inventory and in the world.
+- Every block: placement, mining with and without the required tool, and drops.
+- Every recipe: crafting table, furnace, and recipe book.
+- Every name and texture: inventory, hotbar, and in-world rendering.
 
 ## Check it as the registry does
 
-Before you publish, run what the registry runs on the file you will submit:
+Before submitting, run the exact check the registry runs on your packaged archive:
 
 ```sh
 cargo horizon-mod check target/horizon-mod/greeter.hmod
 ```
 
-It checks the file's size and SHA-256, its manifest and its content, without running any code. It also checks modpacks (`.hpack`), resource packs (`.zip`) and shader packs (`.hshader`).
+This verifies archive size, SHA-256, manifest, and contents without executing code. It also checks `.hpack` modpacks, `.zip` resource packs, and `.hshader` shader packs.
 
-- `--json` prints the report as JSON, for scripts.
-- `--key <public key> --signature <file>.minisig` also checks your signature ([Publish](/docs/publish-a-mod#sign-it)).
+- Add `--json` for machine-readable CI output.
+- Add `--key <public key> --signature <file>.minisig` to verify your signature ([Sign it](/docs/publish-a-mod#sign-it)).
 
-The registry's checks run the same `check`, and a few of their own ([its README](https://github.com/horizon-rust/horizon-mods#submit)). A person still reviews every mod, and a native mod's source gets a security review ([Publish](/docs/publish-a-mod)).
+The registry runs this check plus its own policy checks ([horizon-mods README](https://github.com/horizon-rust/horizon-mods#submit)), followed by human review (and a source security review for native mods).
 
-Next: [publish it](/docs/publish-a-mod).
+Next: [Publish a mod](/docs/publish-a-mod).

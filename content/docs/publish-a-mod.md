@@ -1,59 +1,62 @@
 # Publish a mod
 
-Horizon's registry lists mods, modpacks and resource packs made for Horizon. Players find them at [playhorizon.dev/mods](/mods) and on the launcher's Mods page, which checks every file against the SHA-256 the registry lists before it installs it. A person reviews each project before it is published. The registry lives in [horizon-rust/horizon-mods](https://github.com/horizon-rust/horizon-mods).
+Horizon's mod registry ([horizon-rust/horizon-mods](https://github.com/horizon-rust/horizon-mods)) powers [playhorizon.dev/mods](/mods) and the launcher's **Mods** browser. Every download is verified against its registry SHA-256 before installation, and every new project is reviewed by a person.
 
 ## Before you submit
 
-1. **Choose a version.** Set `version` in `horizon-mod.toml`, such as `1.0.0`. Every version you publish needs a new one, and a published file never changes.
-2. **Make the file.** `cargo horizon-mod build` (with `--wasm` for a WebAssembly mod) writes `target/horizon-mod/<id>.hmod`. That file is what you submit.
-3. **Check it.** `cargo horizon-mod check target/horizon-mod/<id>.hmod` must pass ([Test a mod](/docs/test-a-mod#check-it-as-the-registry-does)).
-4. **Publish the source.** Put the mod's source in a public repository, under a licence that lets players use it (MIT, Apache-2.0, GPL and so on, as an [SPDX](https://spdx.org/licenses/) name). Reviewers read it, and the file must be made from it.
+1. **Bump your version.** Set a unique `version` in `horizon-mod.toml` (e.g. `1.0.0`). Published files are immutable.
+2. **Build the `.hmod`.** Run `cargo horizon-mod build` (add `--wasm` for WebAssembly mods) to produce `target/horizon-mod/<id>.hmod`.
+3. **Run the registry check.** Confirm `cargo horizon-mod check target/horizon-mod/<id>.hmod` passes cleanly ([Test a mod](/docs/test-a-mod#check-it-as-the-registry-does)).
+4. **Publish your source.** Host the source in a public repository under an [SPDX](https://spdx.org/licenses/) open-source licence (such as `MIT`, `Apache-2.0`, or `GPL-3.0-or-later`). Reviewers verify the package against your source.
 
 ## Sign it
 
-Signing is optional and recommended. When your project has a public key, every later version must be signed with the matching secret key, so nobody else can publish an update in your name.
+Signing is optional but strongly recommended. Once your registry entry records a public key, all future updates must be signed by the matching secret key.
 
-Horizon uses [minisign](https://jedisct1.github.io/minisign/) signatures. Install minisign (`brew install minisign`, `scoop install minisign`, or your Linux distribution's package), then make a key pair once:
+Install [minisign](https://jedisct1.github.io/minisign/) (`brew install minisign`, `scoop install minisign`, or your Linux package manager) and generate a key pair once:
 
 ```sh
 minisign -G -p horizon-mods.pub -s horizon-mods.key
 ```
 
-Keep `horizon-mods.key` and its password private and backed up: losing it means changing the project's key by hand, through the registry's maintainers. The public key is the last line of `horizon-mods.pub` (it starts with `RW`).
+Back up `horizon-mods.key` and its passphrase safely; rotating a lost key requires manual maintainer help. Your public key is the last line of `horizon-mods.pub` (starting with `RW`).
 
-Sign each file you publish, and check the signature as the registry will:
+Sign each release and verify it locally:
 
 ```sh
 minisign -S -s horizon-mods.key -m target/horizon-mod/greeter.hmod
 cargo horizon-mod check target/horizon-mod/greeter.hmod --key "RW…your public key…" --signature target/horizon-mod/greeter.hmod.minisig
 ```
 
-## Submit it
+## Submit via pull request
 
-Publish with a pull request on horizon-mods: attach the file to a release of your own repository, then open a pull request that adds or updates `mods/<id>.toml` with the version, the file's name and its SHA-256, and put the file's download link (`https://github.com/<you>/<repo>/releases/download/<tag>/<file>`) in the pull request's description. The horizon-mods README says how, step by step: [Submit](https://github.com/horizon-rust/horizon-mods#submit). Use this route for all `.hmod` and `.hshader` files. The [legacy pack form](/mods/submit) accepts only `.hpack` modpacks and `.zip` resource, data and shader packs.
+All `.hmod` mods and `.hshader` shader packs publish through a pull request on `horizon-rust/horizon-mods`:
 
-The registry fetches the linked file, checks its name and SHA-256 and runs the checker on it, then stages it for the checks, with no maintainer needed. A file linked anywhere else, or more than three in one pull request, is staged by a maintainer instead ([Staging by hand](https://github.com/horizon-rust/horizon-mods#staging-by-hand)). Then the repository's checks run `cargo horizon-mod check` on the file and post their report on the pull request.
+1. Upload your `.hmod` (and `.minisig`, if signed) to a GitHub Release on your own repository.
+2. Open a pull request on `horizon-rust/horizon-mods` adding or updating `mods/<id>.toml` with the new version, filename, and SHA-256.
+3. Include the release download URL (`https://github.com/<you>/<repo>/releases/download/<tag>/<file>`) in the PR description.
+
+Automation fetches the linked release asset, verifies its filename and SHA-256, stages it, and posts the `cargo horizon-mod check` report on your PR. External download hosts or PRs with more than three files are staged manually by a maintainer ([Staging by hand](https://github.com/horizon-rust/horizon-mods#staging-by-hand)). Full step-by-step instructions are in the [horizon-mods Submit guide](https://github.com/horizon-rust/horizon-mods#submit).
+
+> The [legacy pack form](/mods/submit) accepts only `.hpack` modpacks and `.zip` resource, data, and shader packs.
 
 ## Review and publication
 
-A reviewer reads the pull request, your source and the checks' report. A native mod runs with the player's rights, so its source also gets a security review; its description should say what it does and what it doesn't. Questions and requests for changes come as comments on the pull request: answer them there.
+A human reviewer checks your PR, source code, and automated check report. Native mods receive a security review because they run with the player's permissions—clearly explain what your mod does and does not touch.
 
-When the pull request is merged, the file becomes a release of horizon-mods within minutes, and the project gets its page at `playhorizon.dev/mods/<id>` and shows in the launcher. The [mod policy](/mods/policy) says what the registry takes.
+Once merged, your release publishes to `horizon-mods` within minutes, appears at `playhorizon.dev/mods/<id>`, and shows up in the launcher. See the [mod policy](/mods/policy) for what the registry accepts.
 
-## Updates
+## Updates and fast-track packs
 
-An update is a new version in your project's entry, made the same way. Only the entry's owners can add versions, and every version of a mod is reviewed again. If the project has a key, the new file must be signed with it. The registry's file formats are in [the mod index reference](/docs/api/mod-index).
+Publish updates by adding a new version to `mods/<id>.toml` in the same way. Only listed owners can add versions, and every code/content mod version is reviewed again.
 
-An owner's update of a resource pack, a shader pack in Horizon's own format (`.hshader`) or a data pack is merged as soon as its checks pass, without waiting for a reviewer, and then published. That needs a pull request that is ready for review (not a draft), only adds versions to that entry and is opened by an account listed in its `owner_ids`. Put the new version above any version published the same day; two new versions of the same day always wait for a reviewer. The [horizon-mods README](https://github.com/horizon-rust/horizon-mods#submit) has the full rule.
+Owner updates for **resource packs**, **`.hshader` shader packs**, and **data packs** auto-merge once automated checks pass, provided the PR is ready for review (not a draft), only adds versions to that entry, is opened by an account in `owner_ids`, and does not publish two versions on the same day. See the [mod index reference](/docs/api/mod-index) and [horizon-mods README](https://github.com/horizon-rust/horizon-mods#submit) for the exact rules.
 
-## Old .hnmod mods
+## Legacy formats and shader packs
 
-Launchers from 0.2.70 on don't load native mods in the old `.hnmod` format (`horizon-mixin.toml`, `compatibility.json`). Make the mod again as a `.hmod` ([Make a mod](/docs/make-a-mod)) and publish it as a new version.
-
-## Shader packs
-
-A shader pack is made with `horizon-shader` ([the shader API](/docs/api/shaders)). Packs for shader API 0.1 no longer load: move a pack to API 0.2.
+- **`.hnmod` mods:** Launchers from 0.2.70 onward do not load legacy `.hnmod` archives (`horizon-mixin.toml`, `compatibility.json`). Repackage as `.hmod` ([Make a mod](/docs/make-a-mod)) and publish a new version.
+- **Shader packs:** Build Horizon shader packs with `horizon-shader` targeting [shader API 0.2](/docs/api/shaders); API 0.1 packs no longer load.
 
 ## Reports and takedowns
 
-Anyone can report a project from its page. A project that does harm is taken down: the launcher then refuses its files and turns installed copies off, telling players why.
+Anyone can report a listing from its registry page. Harmful projects are taken down: the launcher refuses their files and disables installed copies with an explanation.

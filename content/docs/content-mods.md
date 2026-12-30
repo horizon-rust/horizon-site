@@ -1,34 +1,34 @@
 # Content mods
 
-A content mod adds blocks and items to the game with data files only: no code, no compiler. Each new block or item copies a vanilla one (its template) and changes what differs, and comes with its recipes, loot table, tags, model, textures and name, in the same formats as vanilla's data packs and resource packs.
+A content mod adds blocks, items, recipes, loot tables, tags, and structures using data and asset files only—no Rust code and no compiler. Each block or item inherits from a vanilla template and overrides only what differs, using standard Minecraft 26.4.1 data pack and resource pack formats.
 
-## What a content mod is
+## Project layout
 
-A folder (while you work on it) or a `.hmod` file (to share it) holding a manifest, `assets/` and `data/`. Here is a mod that adds a ruby gem and a block of ruby:
+A content mod is a folder during development and a `.hmod` zip when shared. Example layout for a `ruby` mod:
 
-```
+```text
 ruby/
 ├── horizon-mod.toml
-├── data/ruby/horizon/block/ruby_block.json        the block: a template and what differs
-├── data/ruby/horizon/item/ruby.json               the item
-├── data/ruby/recipe/ruby_block.json               recipes, as in a data pack
+├── data/ruby/horizon/block/ruby_block.json         block definition
+├── data/ruby/horizon/item/ruby.json                item definition
+├── data/ruby/recipe/ruby_block.json                crafting recipes
 ├── data/ruby/recipe/ruby_from_ruby_block.json
-├── data/ruby/loot_table/blocks/ruby_block.json    what the block drops
-├── data/minecraft/tags/block/mineable/pickaxe.json   added to vanilla's tags
+├── data/ruby/loot_table/blocks/ruby_block.json     block drops
+├── data/minecraft/tags/block/mineable/pickaxe.json vanilla tag additions
 ├── data/minecraft/tags/block/needs_iron_tool.json
-├── assets/ruby/blockstates/ruby_block.json        models and textures, as in a resource pack
+├── assets/ruby/blockstates/ruby_block.json         models & textures
 ├── assets/ruby/models/block/ruby_block.json
 ├── assets/ruby/models/item/ruby.json
 ├── assets/ruby/items/ruby.json
 ├── assets/ruby/items/ruby_block.json
 ├── assets/ruby/textures/block/ruby_block.png
 ├── assets/ruby/textures/item/ruby.png
-└── assets/ruby/lang/en_us.json                    the names players see
+└── assets/ruby/lang/en_us.json                     display names
 ```
 
 ## The manifest
 
-Every content mod has a `horizon-mod.toml` at its root:
+Place `horizon-mod.toml` at the mod root:
 
 ```toml
 id = "ruby"
@@ -41,103 +41,110 @@ side = "both"
 capabilities = ["registries"]
 ```
 
-| Key | What it is |
+| Key | Purpose |
 | --- | --- |
-| `id` | The mod's id: 1 to 64 characters of `a-z`, `0-9` and `_`. It is the namespace of its blocks and items (`ruby:ruby_block`), and names it in `horizon-mods.txt`. Keep it once you have published the mod. |
-| `name` | The name players see. |
-| `version` | Your mod's version, such as `0.1.0`. Each version you publish needs a new one. |
-| `description` | One or two sentences for the Mods screen. |
-| `authors` | A list of names. |
-| `api` | `"0.2"`, the content format. |
-| `side` | `"client"` (the default), `"both"` or `"server"`. |
+| `id` | 1–64 characters (`a-z`, `0-9`, `_`). Namespace for blocks/items (`ruby:ruby_block`) and key in `horizon-mods.txt`. Keep it stable once published. |
+| `name`, `description`, `authors` | Shown on the **Mods** screen and registry. |
+| `version` | Semver string such as `0.1.0`. Must increase on each published release. |
+| `api` | `"0.2"`, the content mod format version. |
+| `side` | `"client"` (default), `"both"`, or `"server"`. |
 | `capabilities` | `["registries"]`. |
-| `namespaces` | Optional: more namespaces the mod's files use ([below](#namespaces)). |
+| `namespaces` | Optional list of additional namespaces owned by this mod (see [Namespaces](#namespaces)). |
 
-Unknown keys are refused, so a typo is an error, not something silently ignored.
+Unknown keys are rejected as errors.
 
 ## Blocks
 
-A block is a file `data/<id>/horizon/block/<name>.json`. It becomes the block `<id>:<name>`, with the template's behaviour, states and shapes:
+Create `data/<id>/horizon/block/<name>.json` to register `<id>:<name>`. It inherits behaviour, block states, and collision shapes from `template`:
 
 ```json
 {
   "template": "minecraft:iron_block",
-  "properties": { "hardness": 4.0, "light": 3, "sounds": "minecraft:amethyst_block", "map_color": 28 }
+  "properties": {
+    "hardness": 4.0,
+    "light": 3,
+    "sounds": "minecraft:amethyst_block",
+    "map_color": 28
+  }
 }
 ```
 
 | Key | Meaning |
 | --- | --- |
-| `template` | The vanilla block it copies, such as `minecraft:iron_block`, `minecraft:oak_door` or `minecraft:diamond_ore`. A door copies a door's states and shape, an ore an ore's. |
-| `properties.hardness` | How long it takes to mine (vanilla's destroy time; `-1` cannot be broken). |
-| `properties.explosion_resistance` | How well it stands up to explosions. |
-| `properties.light` | The light it gives, 0 to 15. |
-| `properties.requires_tool` | `true`: it drops nothing unless mined with the right tool (the tags say which). |
-| `properties.friction` | How slippery it is (ice is `0.98`). |
-| `properties.map_color` | Its colour on maps, a vanilla map colour id from 0 to 61. |
-| `properties.sounds` | A vanilla block whose sounds it uses. |
-| `item` | `false` for a block with no item. By default the block gets an item of the same id. |
+| `template` | Vanilla block to copy (e.g. `minecraft:iron_block`, `minecraft:oak_door`, `minecraft:diamond_ore`). |
+| `properties.hardness` | Mining time (`-1` for unbreakable). |
+| `properties.explosion_resistance` | Blast resistance. |
+| `properties.light` | Emitted light level (`0`–`15`). |
+| `properties.requires_tool` | When `true`, drops nothing unless mined with a matching tagged tool. |
+| `properties.friction` | Surface slipperiness (ice is `0.98`). |
+| `properties.map_color` | Vanilla map colour id (`0`–`61`). |
+| `properties.sounds` | Vanilla block whose sound group to reuse. |
+| `item` | Set to `false` to skip generating a matching block item (defaults to `true`). |
 
-Every property you leave out is the template's.
+Any omitted property falls back to the template's value.
 
 ## Items
 
-An item is a file `data/<id>/horizon/item/<name>.json`, copying a vanilla item:
+Create `data/<id>/horizon/item/<name>.json` to register `<id>:<name>`:
 
 ```json
 { "template": "minecraft:diamond", "rarity": "uncommon" }
 ```
 
-It may change `max_stack_size` (1 to 99) and `rarity` (`common`, `uncommon`, `rare` or `epic`, the colour of its name).
+Optional overrides include `max_stack_size` (`1`–`99`) and `rarity` (`common`, `uncommon`, `rare`, or `epic`).
 
-## Recipes, loot, tags, models and names
+## Recipes, loot, tags, models, and structures
 
-Everything else uses vanilla 26.4.1's own formats, so the [Minecraft Wiki's](https://minecraft.wiki/w/Data_pack) pages on data packs and resource packs apply:
+Everything else uses vanilla 26.4.1 formats (the [Minecraft Wiki data pack guide](https://minecraft.wiki/w/Data_pack) applies):
 
-- **Recipes** in `data/<id>/recipe/`, **loot tables** in `data/<id>/loot_table/`.
-- **Tags**: your own in `data/<id>/tags/`. To add to vanilla's (which pickaxe mines the block, for example), put a tag file in `data/minecraft/tags/`; to add to the convention tags NeoForge and Fabric mods share, in `data/c/tags/`. They add to the tag as a data pack does; `"replace": true` drops what came before it, and the log says so.
-- **Block states, models, item models and textures** in `assets/<id>/`, as in a resource pack. Models can use vanilla's parents, such as `minecraft:block/cube_all`.
-- **Names** in `assets/<id>/lang/en_us.json`: `"block.ruby.ruby_block": "Block of Ruby"`, `"item.ruby.ruby": "Ruby"`.
-
-**Structures.** A content mod can also carry structures, template pools and structure sets in its namespace, and add its own pieces to vanilla's villages or to another mod's pools. The book's [content mods page](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/how-to/content-mods.md) has the details.
+- **Recipes and loot tables:** `data/<id>/recipe/` and `data/<id>/loot_table/`.
+- **Tags:** Put your own in `data/<id>/tags/`, vanilla additions in `data/minecraft/tags/`, and cross-mod convention tags in `data/c/tags/`. Tags append by default; `"replace": true` clears earlier entries and logs a notice.
+- **Models, block states, and textures:** `assets/<id>/`, supporting vanilla parents such as `minecraft:block/cube_all`.
+- **Translations:** `assets/<id>/lang/en_us.json` (e.g. `"block.ruby.ruby_block": "Block of Ruby"`).
+- **Structures:** Content mods can ship structures, template pools, and structure sets in their namespace, and inject pieces into vanilla villages or other mods' pools. See the Modding Book's [content mods chapter](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/how-to/content-mods.md).
 
 ## Namespaces
 
-Your files go under your mod's id (`assets/ruby/`, `data/ruby/`), plus vanilla's and the convention tags (`data/minecraft/tags/`, `data/c/tags/`). Under `minecraft`, a mod may put only tags and sources added to vanilla's atlases (`assets/minecraft/atlases/`).
+Your files live under `assets/<id>/` and `data/<id>/`, plus `data/minecraft/tags/`, `data/c/tags/`, and `assets/minecraft/atlases/`.
 
-A mod made from a Java mod whose files use other names lists them in its manifest: `namespaces = ["kaisyn", "towns_and_towers"]`. A listed namespace is the mod's own, as its id is: blocks, items and the other declarations may go under `data/<that namespace>/horizon/` too ([Namespaces and limits](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/how-to/content-mods.md#namespaces-and-limits)). `minecraft`, `c` and `horizon` can't be listed, and two mods that are on can't own the same namespace: the game keeps the first and logs the clash.
+If you are porting a Java mod whose files use additional namespaces, declare them in `horizon-mod.toml`:
 
-## Limits
+```toml
+namespaces = ["kaisyn", "towns_and_towers"]
+```
 
-- A mod's files use vanilla's resource-name characters: at most 65,536 files, 16 MiB each and 512 MiB in all.
-- A file the game can't read (a block model that doesn't parse, a recipe with a typo) is logged and skipped, as vanilla does: the rest of the mod still loads. Read the log while you work.
-- Unknown keys in a block or item file are refused, and the mod stays off with the reason on its row.
-- Multiplayer works when the server and its players run the same content mods. A player whose mods add different blocks, items, effects, entity types or menus is refused on joining ([Modpacks](https://github.com/horizon-rust/horizon/blob/main/docs/modpacks.md#registries-02-data-driven-blocks-items-and-mob-effects)).
+Declared namespaces work like your primary `id` ([Namespaces and limits](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/how-to/content-mods.md#namespaces-and-limits)). `minecraft`, `c`, and `horizon` cannot be claimed, and two enabled mods cannot own the same namespace—Horizon keeps the first and logs the conflict.
 
-## Start one
+## Limits and multiplayer
 
-Install `cargo horizon-mod`, the tool that makes, builds and checks content mods. It needs [Rust](https://rustup.rs) to install, and builds from source in a few minutes; run it again later to update it:
+- **Package limits:** Vanilla resource-name characters only; up to 65,536 files, 16 MiB per file, and 512 MiB total.
+- **Fault tolerance:** Unreadable asset or data files (bad JSON, typos in recipes) are logged and skipped while the rest of the mod loads. Unknown keys in block or item definitions refuse the mod and display the reason on its row in **Mods**.
+- **Multiplayer:** Server and clients must run the same registry-adding content mods. Players with mismatched blocks, items, effects, entity types, or menus are refused on join ([Modpacks registry rules](https://github.com/horizon-rust/horizon/blob/main/docs/modpacks.md#registries-02-data-driven-blocks-items-and-mob-effects)).
+
+## Start a content mod
+
+Install `cargo horizon-mod` (requires [Rust](https://rustup.rs)) and scaffold a starter mod:
 
 ```sh
 cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
 cargo horizon-mod new my-blocks
 ```
 
-makes a content mod with one block, Glowing Amethyst: an amethyst block that gives light, with its block state, model (using vanilla's amethyst texture), item model, name, loot table, a recipe (an amethyst block and glowstone dust) and the pickaxe tag. Rename and copy its files to add your own.
+This creates a working mod with a **Glowing Amethyst** block, complete with block state, model, item model, name, loot table, recipe, and pickaxe tag.
 
 ## Try it and share it
 
-While you work, give the game the folder as a **dev mod**, always on: in the launcher's **Settings**, put `--dev-mod "/path/to/ruby"` in **Game arguments**, then press **Play** (clear it when you are done). With a `horizon-client` you built yourself, `cargo horizon-mod run --game <path>` builds the mod and starts that game with it. The first start with a new set of mods takes a little longer while the game adds their content to its tables; after a change to the files, start the game again.
+**Iterate locally:** In the launcher's **Settings → Game arguments**, add `--dev-mod "/path/to/ruby"` and press **Play** (remove it when done). If you build `horizon-client` from source, `cargo horizon-mod run --game <path>` packages and launches automatically. Restart the game after editing files.
 
-To share it, build the `.hmod` in the mod's folder:
+**Package and verify:**
 
 ```sh
 cargo horizon-mod build
 cargo horizon-mod check target/horizon-mod/ruby.hmod
 ```
 
-`build` checks the files as the game will and packs the manifest, `assets/` and `data/` into `target/horizon-mod/<id>.hmod`, with no compiler involved. `check` reads it as the registry does and says "no code: content only, nothing to run". Players put that file in their `horizon-mods` folder and turn it on ([Mods](/docs/mods)), and you can [publish it](/docs/publish-a-mod) like any mod.
+`build` validates your files and creates `target/horizon-mod/<id>.hmod`. `check` runs the same verification the registry uses. Players drop the `.hmod` into `horizon-mods/` ([Mods](/docs/mods)), or install it once you [publish it](/docs/publish-a-mod).
 
-A content mod has no code. For behaviour (a HUD, a command, a key), make a [code mod](/docs/make-a-mod); it can come beside a content mod that holds its blocks and items.
+Need custom behaviour like a HUD, command, or event hook? Pair your content with a [code mod](/docs/make-a-mod), and check the [Modding roadmap](/docs/modding-roadmap) for upcoming data-driven templates.
 
-Next: [test it](/docs/test-a-mod).
+Next: [Test a mod](/docs/test-a-mod).

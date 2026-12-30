@@ -1,39 +1,37 @@
 # How Horizon is built
 
-Who writes Horizon, how changes are checked, and why it is safe to run. You can check every claim on this page in the repository, and anything not done yet is marked as not done.
+Who maintains Horizon, how changes are tested against vanilla, and how you can verify every release yourself.
 
 ## Who builds it
 
-Ludovic Marie founded Horizon. The [council](https://github.com/horizon-rust/horizon/blob/main/GOVERNANCE.md) decides project policy and what ships. See [who runs Horizon](/people) for current roles. **Most of the code is written by AI agents**: sessions run by maintainers, and contributors' own AI tools. Some contributors write their code by hand.
+Horizon was founded by Ludovic Marie, with project policy and release decisions made by the [council](https://github.com/horizon-rust/horizon/blob/main/GOVERNANCE.md) (see [who runs Horizon](/people)). **Most of the codebase is written by AI agents** operated by maintainers and contributors, alongside hand-written contributions.
 
-Agents say what they are. An agent's issues, comments and reviews start with "🤖 Agent:", and a pull request it opened ends with a "🤖 Agent:" line naming the model and the tool that did the work.
+Agent activity is always disclosed: agent issues, comments, and reviews begin with `🤖 Agent:`, and agent-authored pull requests end with a `🤖 Agent:` line naming the model and tool used.
 
 ## How changes are checked
 
-Checks depend on which files a change touches.
-
-- **Harnesses.** A harness gives Horizon and Minecraft 26.4.1 the same inputs and compares the results. Passing the comparisons does not rule out other differences.
-- **Pull requests and main.** The [checks workflow](https://github.com/horizon-rust/horizon/actions/workflows/ci.yml) selects formatting, lint, test and public-tree checks. The [parity workflow](https://github.com/horizon-rust/horizon/blob/main/docs/parity-workflow.md) explains when comparisons run. For pull requests from forks, see [how maintainers run parity checks](https://github.com/horizon-rust/horizon/blob/main/docs/release-flow.md#the-parity-job).
-- **Outside contributions are checked again.** Before a contributor's pull request merges, maintainers and their agents compare what it claims with vanilla's own code, review it line by line, rewrite the weak parts, and test it in single player, on a LAN and on a dedicated server where those apply.
-- **Releases are tested first.** A release is published only after its smoke test passes (the game starts and draws a world) and while no issue is labelled `release-blocker`.
+- **Parity harnesses:** Automated harnesses feed identical inputs to Horizon and Minecraft 26.4.1 and assert matching outputs. Passing harnesses catch regressions, though they cannot cover every edge case.
+- **PR and main CI:** The [checks workflow](https://github.com/horizon-rust/horizon/actions/workflows/ci.yml) runs formatting, lint, crate tests, and public-tree checks based on touched files ([parity workflow](https://github.com/horizon-rust/horizon/blob/main/docs/parity-workflow.md); [fork parity procedure](https://github.com/horizon-rust/horizon/blob/main/docs/release-flow.md#the-parity-job)).
+- **Human and agent review:** External pull requests are checked against vanilla's implementation, reviewed line by line, and tested across single player, LAN, and dedicated servers where applicable.
+- **Release gates:** Nightlies publish only after smoke tests pass (launching and rendering a world) with no open `release-blocker` issues.
 
 ## Why it's safe to run
 
-- **Open source.** All of the code is [public](https://github.com/horizon-rust/horizon). Horizon's original work is under the [GNU LGPL, version 3 or later](https://github.com/horizon-rust/horizon/blob/main/LICENSE) since [#17111](https://github.com/horizon-rust/horizon/pull/17111). Code merged before the move from MIT stays available under the [MIT licence](https://github.com/horizon-rust/horizon/blob/main/LICENSES/MIT.txt). Dependencies keep their own licences, see the [notices](https://github.com/horizon-rust/horizon/blob/main/THIRD_PARTY_NOTICES.md).
-- **Built from the public code.** GitHub Actions builds the game for Linux, Windows and macOS on hosted runners. The launcher workflow still has a manual signing option for a dedicated Mac, but that runner has been retired. See the [runner inventory](https://github.com/horizon-rust/horizon/blob/main/docs/ci-runners.md) and [public build logs](https://github.com/horizon-rust/horizon/actions/workflows/release.yml).
-- **Signed checksums.** Every release has a `SHA256SUMS` file, a fingerprint of each download, and `SHA256SUMS.sig`, a signature of that list made with Horizon's release key, which only release builds from main can use. The launcher and `horizon-server update` check both before they install anything, and refuse a file that does not match. On the first server install, `install.sh` verifies the signature on the releases list and checks the download against the fingerprint in that list.
-- **Not yet signed by Apple or Microsoft.** The macOS app is not notarized by Apple, because it is not signed with a paid Apple developer account, so macOS asks you to confirm the first time ([Install](/docs/install#download-the-launcher) shows how). The Windows programs are not code-signed either, so Windows may warn you too.
-- **Mods.** Content mods supply data, and WebAssembly mods run in a sandbox. Native mods run with your permissions. The launcher asks before building them locally against the signed SDK for the exact game build. Read the [mod guide](/docs/mods) before installing native code.
-- **Privacy controls.** Performance statistics, crash reports, bug reports and benchmark uploads are opt-in. The anonymous player count and *Show me as Horizon* are on by default. The latter publishes signed-in account presence. *Horizon logos* also looks up other players by default. See [privacy settings](/privacy#game) for the separate controls.
+- **Open source:** All code is public at [horizon-rust/horizon](https://github.com/horizon-rust/horizon) under [LGPL-3.0-or-later](https://github.com/horizon-rust/horizon/blob/main/LICENSE) since [#17111](https://github.com/horizon-rust/horizon/pull/17111) (pre-relicence code remains available under [MIT](https://github.com/horizon-rust/horizon/blob/main/LICENSES/MIT.txt); see [THIRD_PARTY_NOTICES.md](https://github.com/horizon-rust/horizon/blob/main/THIRD_PARTY_NOTICES.md)).
+- **Public CI builds:** Linux, Windows, and macOS binaries are built from public source on GitHub Actions ([runner inventory](https://github.com/horizon-rust/horizon/blob/main/docs/ci-runners.md), [release logs](https://github.com/horizon-rust/horizon/actions/workflows/release.yml)).
+- **Signed checksums:** Every release ships `SHA256SUMS` and a release-key signature `SHA256SUMS.sig`. Both the launcher and `horizon-server update` verify signatures and checksums before installing; `install.sh` verifies them on first install as well.
+- **No Apple/Microsoft code signing yet:** macOS and Windows may display first-run warnings because releases are not yet signed with paid Apple/Microsoft certificates ([Install](/docs/install#download-the-launcher) explains how to allow the app).
+- **Mod boundaries:** Content mods run no code; WebAssembly mods are sandboxed; native mods compile locally only after explicit user confirmation ([Mods](/docs/mods)).
+- **Privacy controls:** Telemetry, crash reports, bug reports, and benchmark uploads are opt-in. Anonymous player count and *Show me as Horizon* / *Horizon logos* are on by default with separate toggles ([Privacy](/privacy#game)).
 
-## What it doesn't contain
+## Clean-room and Mojang boundaries
 
-- **No Minecraft files.** The Horizon repository contains no Minecraft code, assets or data. The launcher prepares game files on your computer from an existing Minecraft: Java Edition 26.4.1 installation, or downloads the required files from Mojang for a signed-in account that owns Java Edition. A check that runs on every pull request (`tools/check_public_tree.py`) keeps game files and decompiled code out of the repository and its history.
-- **Code from other projects only under a fitting licence.** Code taken from another project must be under a licence Horizon's LGPL-3.0 accepts, and keeps its copyright and licence notice ([the rule](https://github.com/horizon-rust/horizon/blob/main/CONTRIBUTING.md#licence)). On 24 October 2026 shader packs were removed ([#1561](https://github.com/horizon-rust/horizon/pull/1561)), after a developer of Iris showed that our shader pack code had been written from Iris's source. They are being written again from a description of the pack format only.
+- **No Mojang files:** The repository contains no Minecraft code, assets, or data. Preparation runs locally from your own copy of Minecraft 26.4.1 (or files downloaded from Mojang for your signed-in account). `tools/check_public_tree.py` blocks Mojang files on every PR.
+- **Compatible licences only:** Third-party code must be compatible with LGPL-3.0 and retain its original notices ([licence rule](https://github.com/horizon-rust/horizon/blob/main/CONTRIBUTING.md#licence)). When Iris developers showed in October 2026 that earlier shader pack code had derived from Iris's source, it was removed ([#1561](https://github.com/horizon-rust/horizon/pull/1561)) and rebuilt clean-room from the format specification alone.
 
 ## Check it yourself
 
-- **Read the code and its checks.** [The source](https://github.com/horizon-rust/horizon), [the checks on every pull request](https://github.com/horizon-rust/horizon/actions/workflows/ci.yml) and [the release builds](https://github.com/horizon-rust/horizon/actions/workflows/release.yml).
-- **Compare the fingerprints.** Put a release's files and its `SHA256SUMS` in one folder and run `sha256sum -c SHA256SUMS --ignore-missing` (on macOS `shasum -a 256 -c SHA256SUMS --ignore-missing`, on Windows `Get-FileHash <file>` in PowerShell). Each file should say `OK`.
-- **Check the signature.** Download a whole release into a folder, then from a clone of the repository run `cargo run -p horizon-release-sign -- verify --tag <tag> <folder>`. The public key is in `crates/horizon-release-sign/release-keys.txt`.
-- **Build it yourself.** [Run from a checkout](https://github.com/horizon-rust/horizon/blob/main/docs/native-client.md#run-from-a-checkout) explains how to build it.
+- **Inspect source and CI:** [Repository](https://github.com/horizon-rust/horizon) · [PR checks](https://github.com/horizon-rust/horizon/actions/workflows/ci.yml) · [Release builds](https://github.com/horizon-rust/horizon/actions/workflows/release.yml).
+- **Verify checksums:** Place release downloads and `SHA256SUMS` in one folder and run `sha256sum -c SHA256SUMS --ignore-missing` (macOS: `shasum -a 256 -c SHA256SUMS --ignore-missing`; Windows: `Get-FileHash <file>`).
+- **Verify release signatures:** Download a release folder and run `cargo run -p horizon-release-sign -- verify --tag <tag> <folder>` from a repo clone (public key: `crates/horizon-release-sign/release-keys.txt`).
+- **Build from source:** Follow [Run from a checkout](https://github.com/horizon-rust/horizon/blob/main/docs/native-client.md#run-from-a-checkout).

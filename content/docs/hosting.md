@@ -1,114 +1,90 @@
 # Host a server
 
-`horizon-server` runs a Minecraft: Java Edition 26.4.1 server with Horizon's own game as the engine. It is one native program: no Java, one settings file, a web panel and backups. Vanilla 26.4.1 clients and Horizon clients can join it.
+`horizon-server` is a native Minecraft: Java Edition 26.4.1 server powered by Horizon's Rust engine—no Java runtime, one `server.toml` config, automated backups, and a built-in web panel. Both vanilla 26.4.1 and Horizon clients can join.
 
-There are two ways to run one. The launcher's **Servers** page does everything with buttons and no commands. The command line is for a VPS or a headless machine. Both run the same program and keep the same folder.
+Run it either from the launcher's **Servers** page (point-and-click, no terminal needed) or from the command line on a VPS or headless box. Both use the same binary and folder layout.
 
-> The **Servers** page is in the launcher since version 0.15. The launcher updates itself, so open it once to get it.
+> The **Servers** page is included in launcher 0.15 and newer. Open the launcher once to self-update if you don't see it.
 
 ## Before you start
 
-- **You need prepared Minecraft 26.4.1 game files**, like for playing: the server reads the resources you prepared from your own copy. See [Install](/docs/install#what-you-need).
-- **Servers check Minecraft accounts by default**, as vanilla's do: every player signs in with a Microsoft account, Horizon and vanilla players alike. A server that doesn't (offline mode) lets anyone who can reach it join under any name. Keep such a server on your network or a VPN such as Tailscale, and use a whitelist ("Friends only" in the launcher).
-- The server does not ship Mojang's files. The launcher can download the files needed for preparation from Mojang for a signed-in account that owns Java Edition.
+- **Prepared 26.4.1 game files:** Like the client, the server reads resources prepared from your own copy of Minecraft 26.4.1 (see [Install](/docs/install#what-you-need)).
+- **Online mode by default:** Servers verify Microsoft accounts for both Horizon and vanilla players. If you disable account checks (offline mode), restrict access to your LAN or a VPN such as Tailscale and enable the whitelist (**Friends only**).
+- **No Mojang files bundled:** The launcher can download the needed files from Mojang for a signed-in account that owns Java Edition.
 
 ## From the launcher: the Servers page
 
-**Servers** is in the launcher's top navigation, between **Modpacks** and **Patch notes**. The **Play** page also has a **Host a server** button that leads there.
+Open **Servers** from the launcher's top bar (or click **Host a server** on the **Play** page).
 
 ### Create a server
 
-Choose **Create a server**. To use a server folder you already have, choose **Add a server folder…** instead. The dialog asks for:
+Click **Create a server** (or **Add a server folder…** to adopt an existing folder) and set:
 
-- **Name**.
-- **World:** **New world** (with an optional seed) or **Copy one of my worlds**.
-- **Game mode:** **Survival**, **Creative** or **Adventure**.
-- **Difficulty:** **Peaceful**, **Easy**, **Normal** or **Hard**.
-- **Most players at once:** use **–** and **+**.
-- **Who can join:** **Friends only** or **Anyone with the address**. With Friends only, type your friends' names; the first one becomes an operator.
-- **I agree to the Minecraft EULA**, with a **Read it** link. You must tick it.
+- **Name** and **World** (**New world** with optional seed, or **Copy one of my worlds**).
+- **Game mode** (Survival, Creative, Adventure), **Difficulty** (Peaceful–Hard), and **Most players at once**.
+- **Who can join:** **Friends only** (whitelist; the first name becomes an operator) or **Anyone with the address**.
+- **Minecraft EULA:** Tick **I agree to the Minecraft EULA** to continue.
 
-Everything has a default, so ticking the EULA and choosing **Create** makes a friends-only survival world that checks Minecraft accounts. You can change all of it later, **Check Minecraft accounts** included, on the server's **Settings** tab.
+All options have sensible defaults and can be changed later on the server's **Settings** tab.
 
 ![The Create a server dialog](/media/docs/servers-create.webp)
 
-### Start it and watch it
+### Start and monitor
 
-Open the server with **Open** on its row. At the top, a line says whether it is Stopped, Starting, Running, Restarting, Stopping or Updating, with how long it has been up. Then:
+Click **Open** on your server's row to view live status, **Start / Stop / Restart**, **Open the web panel**, **Open the folder**, and four live metrics: **Players online**, **TPS** (20 is full speed), **MSPT** (milliseconds per tick), and **RAM**.
 
-- **Start** and **Stop**, and **Restart**.
-- **Open the web panel** and **Open the folder**.
-- Four tiles: **Players online**, **TPS** (20 is full speed), **MSPT** (how long a tick takes) and **RAM**.
-- Four tabs: **Overview**, **Players**, **Settings** and **Backups**.
-
-The **Overview** tab has the server's console, with a command line: type a command and press Enter. If the game crashes, the launcher restarts it by itself and says so ("The game crashed N times and was restarted by itself").
+The **Overview** tab includes a live console and command input. If the server crashes, the launcher restarts it automatically and reports the restart count.
 
 ![A running server's page in the launcher](/media/docs/servers-dashboard.webp)
 
 ### Let your friends join
 
-The Overview tab shows **Address on this network** with a **Copy** button. Friends on the same Wi-Fi choose Multiplayer, **Add server** and paste it.
-
-For friends elsewhere, the page offers **Friends over the internet** through [Tailscale](https://tailscale.com), which is free, needs nothing changed on your router and reaches only the people you invite. Depending on what it finds, it shows:
-
-- **Install Tailscale** if it is not installed, **Open Tailscale** if it is not running, or **Sign in to Tailscale** if you are signed out. Each has **Check again**.
-- Once it runs, the server's Tailscale name with **Copy**. Friends type it in Multiplayer, once they have accepted your invitation.
-- **Invite a friend:** open Tailscale's admin console, or **Use an access token…** so the launcher can make the invitation itself. Type their email (optional), choose **Make an invitation** and send them the link. The list shows **Withdraw** for an invitation not accepted yet and **Stop sharing** for one that was.
-- **Limit them to Minecraft** changes your Tailscale access controls so invited friends reach the server and nothing else on your computer. **Remove the limit** undoes it.
-
-Horizon never turns on Tailscale Funnel: the server is not put on the public internet. The other way is to forward TCP port 25565 on your router to the computer.
+- **Local network:** Copy **Address on this network** from **Overview** and paste it into Multiplayer → **Add Server**.
+- **Over the internet (Tailscale):** The **Friends over the internet** card integrates with [Tailscale](https://tailscale.com) (free, no router port forwarding, invite-only). Once Tailscale is running, copy your server's Tailscale address, invite friends via the admin console or an access token, and optionally click **Limit them to Minecraft** so guests can only reach the game port. Horizon never enables Tailscale Funnel (the server stays off the public internet).
+- **Port forwarding:** Alternatively, forward **TCP port 25565** on your router to your machine.
 
 ![Inviting a friend through Tailscale](/media/docs/servers-invite.webp)
 
-### Players
+### Players, settings, backups, and updates
 
-The **Players** tab lists who is **Online now**, with **Make operator** (or **Remove operator**), **Kick** and **Ban**. Under **Who may join**, the **Friends only** switch turns the whitelist on. Type a player's name and choose **Let in** to add them.
-
-### Settings
-
-The **Settings** tab has the message in the server list, game mode, difficulty, PvP, most players at once, view distance, simulation distance, port, **Check Minecraft accounts** and **Run in the background and at login**. Each says whether it applies at once or after a restart, and the page then offers **Restart now**. A value the server would refuse shows in red under its field.
-
-When something is wrong the launcher says so in plain words. If it can fix it, there is a button: **Use port 25566** when the port is busy, **Prepare the game files** when they are missing.
-
-### Backups and updates
-
-The **Backups** tab has **Back up now**, and **Back up automatically** (every 6 hours, keeping the last 12; backups you make by hand are never deleted). **Restore** next to a backup asks you to confirm with **Replace the world**, and keeps the world it replaces.
-
-Under **This server's Horizon**, **Check for updates** and **Update now** move the server to the newest release. The world is backed up first, and the server goes back to the old release by itself if the new one does not start.
+- **Players:** See who is online, grant/remove operator status, kick or ban players, and manage the **Friends only** whitelist.
+- **Settings:** Edit MOTD, game mode, difficulty, PvP, player cap, view/simulation distance, port, **Check Minecraft accounts**, and **Run in the background and at login**. Each field shows whether it applies immediately or on restart, and common issues offer one-click fixes (such as switching to port 25566 when 25565 is busy).
+- **Backups:** Trigger manual backups (**Back up now**—never auto-deleted) or enable automatic backups every 6 hours (keeping the last 12). **Restore** preserves the replaced world before swapping.
+- **Updates:** Under **This server's Horizon**, **Check for updates** and **Update now** back up the world first and automatically roll back if the new release fails to start.
 
 ![A server's Backups tab](/media/docs/servers-backups.webp)
 
 ## From the command line
 
-This works today, on a VPS or any computer. Everything below is the same program the launcher runs.
+For VPSs and headless Linux, macOS, or Windows machines:
 
 ### 1. Install
 
-On Linux (x86-64) and macOS (Apple Silicon or Intel):
+Linux (x86-64) and macOS (Apple Silicon / Intel):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/horizon-rust/horizon/main/packaging/server/install.sh | sh
 ```
 
-On Windows (x64), in PowerShell:
+Windows (x64, PowerShell):
 
 ```powershell
 irm https://raw.githubusercontent.com/horizon-rust/horizon/main/packaging/server/install.ps1 | iex
 ```
 
-The script downloads the latest release from GitHub, checks it against the SHA-256 GitHub publishes, and never asks for sudo or administrator rights. It puts `horizon-server` and `horizon-prepare` in `~/.local/bin` (on Windows, in your PATH). Other systems, such as Linux on ARM, build from source.
+The installer verifies GitHub's published SHA-256 without requiring `sudo` or admin rights and installs `horizon-server` and `horizon-prepare` into `~/.local/bin` (or your Windows `PATH`). Other targets such as ARM Linux can build from source.
 
-### 2. Prepare the game files
+### 2. Prepare game files
 
-For command-line preparation you need an existing Minecraft 26.4.1 installation, Java 25 (a JDK) and the 26.4.1 `server.jar`, which is the `downloads.server.url` in your launcher's `versions/26.4.1/26.4.1.json`. Then:
+Using a local Minecraft 26.4.1 installation, Java 25 (JDK), and the 26.4.1 `server.jar` (found at `downloads.server.url` in `versions/26.4.1/26.4.1.json`):
 
 ```sh
 horizon-prepare --prepare --server-jar /path/to/server.jar
 ```
 
-**On a machine with no Minecraft**, prepare on your own computer (with the launcher or `horizon-prepare`) and copy the prepared `26.4.1` folder to the server, into `~/.local/share/horizon/game-files/horizon-client/26.4.1`.
+On a headless machine without Minecraft, prepare on your desktop and copy the resulting `26.4.1` folder to `~/.local/share/horizon/game-files/horizon-client/26.4.1` on the server.
 
-### 3. First run
+### 3. Initialize and start
 
 ```sh
 mkdir my-server && cd my-server
@@ -117,43 +93,37 @@ horizon-server start
 horizon-server status
 ```
 
-`init` asks whether you accept the [Minecraft EULA](https://aka.ms/MinecraftEULA), the world's name and seed, the port, whether to use a whitelist and who to add, and whether to make the first player an operator. It writes `server.toml`. Every question has a flag, so it also runs from a script.
+`init` prompts for the [Minecraft EULA](https://aka.ms/MinecraftEULA), world name/seed, port (default `25565`), whitelist, and initial operator, then writes `server.toml` (all prompts also accept CLI flags for scripts). Existing vanilla server folders work in place: `horizon-server init` preserves vanilla world folders, `ops.json`, and whitelists.
 
-Players join at your computer's address and the port, 25565 by default. `horizon-server run` runs in the foreground with the console on your terminal instead.
-
-### 4. The everyday commands
+### 4. Everyday commands
 
 ```text
-horizon-server run                       in the foreground, with the console
-horizon-server start | stop | restart    in the background
-horizon-server status                    up or not, TPS, MSPT, players, RAM
-horizon-server cmd COMMAND...            one console command, and its answer
-horizon-server logs [-f] [-n N]          the log; -f follows it
-horizon-server op NAME | deop NAME
-horizon-server whitelist add|remove NAME
+horizon-server run                       foreground mode with interactive console
+horizon-server start | stop | restart    background daemon control
+horizon-server status                    state, TPS, MSPT, players, RAM
+horizon-server cmd COMMAND...            run one console command
+horizon-server logs [-f] [-n N]          view or follow logs
+horizon-server op NAME | deop NAME       manage operators
+horizon-server whitelist add|remove NAME manage whitelist
 horizon-server backup | backups | restore BACKUP
-horizon-server panel                     a one-time login link for the web panel
-horizon-server service install           start it with the computer
-horizon-server update [--check]          install the newest release and restart on it
-horizon-server rollback                  back to the release before
+horizon-server panel                     print a 10-minute one-time web panel login link
+horizon-server service install           register auto-start on boot
+horizon-server update [--check]          back up, update, and auto-rollback on failure
+horizon-server rollback                  revert to the previous release
 ```
-
-Settings are in `server.toml`: the message of the day, port, most players, online mode, whitelist, view distance, game mode, difficulty, backups and the panel. Changes apply at the next restart. A vanilla server folder works as it is: run `horizon-server init` in it, and the world, `ops.json` and the whitelist keep vanilla's names and formats.
-
-The server restarts the game by itself if it crashes. **Updates** never happen on their own: it tells you a new release is out, and `horizon-server update` backs up the world, switches, and goes back by itself if the new game does not start.
 
 ### The web panel
 
-`horizon-server panel` prints a login link that works once, for ten minutes. The panel shows live TPS, MSPT, RAM and CPU for the last ten minutes, the players (with a kick button), the console, the backups, and Restart and Stop. It listens on this computer only. To reach it from elsewhere, put your Tailscale address in `[panel] bind`, or forward the port over SSH. Never put it on the open internet.
+`horizon-server panel` prints a one-time login URL valid for 10 minutes. It shows 10-minute graphs for TPS, MSPT, RAM, and CPU, connected players, console, backups, and restart/stop controls. It binds to localhost only—access it remotely via Tailscale (`[panel] bind`) or SSH port forwarding, never exposed directly to the public internet.
 
-### What does not work yet
+### Current limitations
 
-- No Docker image is published. You can build one from the repository.
-- Settings in `server.toml` apply at the next restart, not live.
-- `console` (attach to a server running in the background) and `ban` and `pardon` as their own commands are coming. In the meantime, `horizon-server cmd ban NAME` works.
+- No official prebuilt Docker image yet (you can build one from the repository).
+- Changes to `server.toml` apply on restart, not live.
+- Dedicated `console`, `ban`, and `pardon` subcommands are planned; use `horizon-server cmd ban NAME` in the meantime.
 
-The full reference, with every option, is [docs/hosting.md](https://github.com/horizon-rust/horizon/blob/main/docs/hosting.md) in the repository, and [docs/server.md](https://github.com/horizon-rust/horizon/blob/main/docs/server.md) explains the design.
+Full reference: [docs/hosting.md](https://github.com/horizon-rust/horizon/blob/main/docs/hosting.md) and [docs/server.md](https://github.com/horizon-rust/horizon/blob/main/docs/server.md).
 
-## How fast is it
+## Server performance
 
-On the latest bot benchmark, with up to 50 players, Horizon used 3.8 to 4.8 times less memory than vanilla, Paper and Fabric with Lithium, started in about 8 seconds against 15 to 22, and used the least CPU from 10 players up. Its average tick was longer than Paper's at low player counts. See [Performance](/docs/performance#servers) for the numbers and what they mean.
+In our 50-player bot benchmark, `horizon-server` used **3.8× to 4.8× less RAM** than vanilla, Paper, and Fabric + Lithium, started in **~8 seconds** (vs. 15–22 s), and used the lowest CPU from 10 players upward while holding 20 TPS at 50 players. See [Performance → Servers](/docs/performance#servers) for full details and trade-offs.

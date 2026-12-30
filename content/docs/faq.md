@@ -1,79 +1,77 @@
 # FAQ
 
-Short answers, with a link when there is more to say.
+Quick answers to the most common questions about Horizon, with links to deeper guides.
 
 ## Do I need to buy Minecraft?
 
-Yes. Horizon contains no Minecraft code, assets or data. The launcher prepares game files on your computer from an existing Minecraft: Java Edition 26.4.1 install, or downloads the needed files from Mojang for a signed-in account that owns Java Edition. See [Install](/docs/install).
+Yes. Horizon ships no Minecraft code, assets, or data. You need a Microsoft account that owns Minecraft: Java Edition; the launcher prepares resources locally from an existing 26.4.1 installation or downloads what it needs from Mojang. See [Install](/docs/install).
 
 ## Is Horizon official?
 
-No. It is not an official Minecraft product, and it is not approved by or associated with Mojang or Microsoft. Its original work is open source under LGPL-3.0-or-later; code merged before the move from MIT remains available under the MIT licence. Dependencies keep their own licences. See the [project notice](https://github.com/horizon-rust/horizon#licence).
+No. Horizon is unofficial and is not approved by or associated with Mojang or Microsoft. Its original code is open source under LGPL-3.0-or-later (code merged before the relicence remains available under MIT; dependencies keep their own licences). See the [project notice](https://github.com/horizon-rust/horizon#licence).
 
-## Is Horizon the same as Minecraft Rust Edition?
+## Is Horizon the same as "Minecraft Rust Edition"?
 
-"Minecraft Rust Edition" is a name some players use for Horizon, because Horizon is Minecraft: Java Edition rewritten in Rust. It is not an edition made by Mojang or Microsoft. Other projects use the name too, including a fork of Horizon. The original is the one on this site, with its source at [horizon-rust/horizon](https://github.com/horizon-rust/horizon). See [What Horizon is](/docs/).
+Some players call Horizon "Minecraft Rust Edition" because it rewrites Minecraft: Java Edition in Rust. It is not an official Mojang edition, and other projects (including forks) use that phrase too. The original project lives here at `playhorizon.dev` and [horizon-rust/horizon](https://github.com/horizon-rust/horizon). See [What Horizon is](/docs/).
 
-## Will my Forge, NeoForge or Fabric mods work?
+## Will my Forge, NeoForge, or Fabric mods work?
 
-No. Java mod jars do not run in Horizon. Horizon has its own mod system, and the launcher can carry over the data-and-assets part of some Java mods. See [Modpacks](/docs/modpacks) and [Mods and data packs](/docs/mods).
+No. Java mod jars do not run directly in Horizon. Horizon has its own `.hmod` mod system (content, WebAssembly, and native Rust mods), and the launcher can carry over data-and-assets content from Java modpacks. See [Mods and data packs](/docs/mods), [Modpacks](/docs/modpacks), and the [Modding roadmap](/docs/modding-roadmap).
 
 ## Can I join public servers?
 
-Yes. Signed in with a Microsoft account that owns Minecraft: Java Edition, Horizon joins servers that check accounts as vanilla does, secure chat included. Realms does not work yet. See [Multiplayer](/docs/multiplayer).
+Yes. Signed in with an owning Microsoft account, Horizon joins online-mode vanilla 26.4.1 and 26.3 servers with signed chat, as well as Horizon servers. Realms is not supported yet. See [Multiplayer](/docs/multiplayer).
 
 ## Do I need a Microsoft account?
 
-Yes, one that owns Minecraft: Java Edition. Like other launchers, Horizon's launcher starts the game only while such an account is signed in. You can then also play under an offline name. If you played without an account before, your worlds, offline names and settings stay where they are.
+Yes—one that owns Minecraft: Java Edition. Once signed in, you can also play under an offline name. Existing worlds, offline names, and settings are never removed.
 
 ## Can vanilla players join my Horizon world or server?
 
-Yes. A vanilla 26.4.1 client can join a Horizon server and a Horizon LAN world. See [Multiplayer](/docs/multiplayer) and [Host a server](/docs/hosting).
+Yes. Vanilla 26.4.1 clients can join both Horizon LAN worlds and `horizon-server` dedicated servers. See [Multiplayer](/docs/multiplayer) and [Host a server](/docs/hosting).
 
 ## Can I use my existing worlds?
 
-Yes. Worlds from Minecraft 1.8 to 26.3 are upgraded the way vanilla upgrades them, and saves use vanilla's format. Copy your world into the game folder's `saves` folder, and make a backup first, as you would before opening a world in any new version.
+Yes. Worlds from Minecraft 1.8 to 26.3 upgrade the same way vanilla upgrades them, and Horizon writes standard vanilla save files. Copy your world into the game folder's `saves/` directory—and always make a backup first.
 
 ## Where are my worlds and settings?
 
-In the game folder: `~/.local/share/horizon` on Linux, `~/Library/Application Support/horizon` on macOS and `%APPDATA%\horizon` on Windows. Updating the game never touches it.
+In your shared game folder (untouched by game updates):
 
-## Does it change my normal Minecraft install?
+- **Linux:** `~/.local/share/horizon`
+- **macOS:** `~/Library/Application Support/horizon`
+- **Windows:** `%APPDATA%\horizon`
 
-No. Horizon can read your existing Minecraft files when it prepares, and keeps the prepared resources in its own folder. It can also download the required files from Mojang for an eligible signed-in account.
+## Does Horizon modify my normal Minecraft install?
 
-## Why does preparing need Java 25?
+No. Horizon only reads your existing installation if you point preparation at it, and stores prepared resources in its own folder.
 
-Preparation runs vanilla's own data generator on your copy of the game, to read data such as every item's default components, and that is Java. It is needed for the preparation only. The game and the server themselves run without Java.
+## Why does preparation need Java 25?
+
+Preparation runs vanilla's own Java data generator on your copy of Minecraft 26.4.1 to extract item/block registries and defaults. Once preparation finishes, neither the game nor `horizon-server` uses Java.
 
 ## How close is Horizon to vanilla?
 
-[Automated checks](/docs/how-horizon-is-built#how-changes-are-checked) compare Horizon with the original game on the same inputs. They cannot cover every situation. If you find a difference, [report it](/docs/troubleshooting#report) with steps to reproduce it.
+[Automated parity harnesses](/docs/how-horizon-is-built#how-changes-are-checked) run identical inputs through Horizon and vanilla 26.4.1 and compare results. Harnesses cannot cover every edge case—if you spot a difference, please [report it](/docs/troubleshooting#report).
 
-## Which systems does it run on?
+## Which systems are supported?
 
-Linux x86-64, macOS with Metal on Apple Silicon or Intel, and Windows x64 or ARM64. See [supported systems](/docs/#supported-systems).
+Linux x86-64, macOS (Apple Silicon and Intel with Metal), and Windows (x64 and ARM64). See [Supported systems](/docs/#supported-systems).
 
 ## Are shader packs supported?
 
-Yes. Horizon's own `.hshader` packs and Iris/OptiFine packs both load from the `shaderpacks` folder; pick one in Options > Video Settings > Shaders > Shader Packs. See [Settings](/docs/settings#shader-packs).
+Yes. Both Horizon `.hshader` packs and Iris/OptiFine `.zip` packs load from `shaderpacks/` under **Options → Video Settings → Shaders → Shader Packs**. See [Settings](/docs/settings#shader-packs).
 
 ## Does Horizon collect data?
 
-Optional reports have separate switches and are off by default. The game also sends an anonymous player-count ping with a random per-start number, version, OS and whether a world is open to LAN. Separately, a signed-in game sends account presence while **Show me as Horizon** is on, the default. **Horizon logos** is also on by default and looks up other players; cosmetics settings can also cause lookups. Both switches are under Extras → Cosmetics. See [Privacy](/privacy) and the [cosmetics guide](https://github.com/horizon-rust/horizon/blob/main/docs/cosmetics.md#horizon-players-mark).
+Optional reports (crash reports, bug reports, performance telemetry, benchmark uploads) are **off by default**. Two features are on by default: an anonymous player-count ping (random per-launch ID, version, OS, LAN flag) and signed-in presence (**Extras → Cosmetics → Show me as Horizon** and **Horizon logos**). All controls are documented in [Privacy](/privacy) and the [cosmetics guide](https://github.com/horizon-rust/horizon/blob/main/docs/cosmetics.md#horizon-players-mark).
 
-## How often does it update?
+## How do updates and version numbers work?
 
-Nightly builds arrive frequently. An instance can follow **Latest** or be pinned to a particular build; the launcher has a separate automatic-install setting. Your pinned instances stay on their chosen builds. See [Install](/docs/install#updating).
+Game Nightlies ship frequently with a date and build identifier; instances can follow **Latest** or pin a specific build. The launcher uses separate numbered releases and self-updates. Always include both versions when reporting a bug. See [Install → Updating](/docs/install#updating).
 
-## What do the version numbers mean?
+## How can I report a bug or help out?
 
-Game Nightlies carry a date and build identifier. The launcher has its own numbered releases, independently of the game. Report both the game build and launcher version when filing a bug. Older numbered game releases may also appear in the version picker.
-
-## How do I report a bug?
-
-See [Logs, crashes and bug reports](/docs/troubleshooting).
-
-## How can I help?
-
-See [Contribute](/docs/contributing). You can also [support the project on Open Collective](https://opencollective.com/horizonrust), where every income and expense is public.
+- **Bugs:** [Logs, crashes and bug reports](/docs/troubleshooting)
+- **Contributing:** [Contribute](/docs/contributing) · [Translate Horizon](/docs/translations)
+- **Funding:** [Support Horizon on Open Collective](https://opencollective.com/horizonrust) (all income and expenses are public)
