@@ -158,6 +158,7 @@ export function SiteFooter({ locale, host }: { locale: Locale; host?: CodeHost }
             )}
           </div>
         </div>
+        <p className="mt-4 text-sm text-white/50">{t.rightsReserved}</p>
       </div>
     </footer>
   );
