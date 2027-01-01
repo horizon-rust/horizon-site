@@ -1,34 +1,30 @@
 # APIs at a glance
 
-Horizon is built to be built on. Mods, shaders, agents, server panels, launchers' scripts and tools all get a documented API with a version, a stability level and a reference generated from the code, so it never says something the game doesn't do.
+Horizon is built to be extended and automated. Mods, shaders, AI agents, server panels, and launcher scripts each get a versioned API with an explicit stability level and a reference generated directly from code.
 
-## What you can build on
+## API surfaces
 
-| Surface | For | Today | Stability |
+| Surface | Audience | What it offers today | Stability |
 | --- | --- | --- | --- |
-| **Mods** | mod authors | One `.hmod` package with a `horizon-mod.toml` manifest (`api = "0.2"`). Content mods: data-driven blocks, items, recipes and structures. Code mods: Rust on the `mod_api` crate's hooks, either native (compiled by the launcher against the prebuilt game) or WebAssembly (run in the game's sandbox) | experimental |
-| **Shaders** | shader authors | shader API 0.2: WGSL packs on stages of Horizon's renderer, with typed inputs and options. Packs for 0.1 no longer load | shader API 0.2 |
-| **Agent control** | AI agents, scripts, tests | `horizon-ctl` and its MCP server: 96 commands to watch and play the game | preview |
-| **Servers** | hosts, panels, bots | `horizon-server`'s commands, `server.toml` and a local HTTP control API | stable |
-| **Launcher** | your agent, pack makers | `horizon-launcher`'s 46 commands and its MCP server | preview |
-| **Data formats** | tools that read Horizon's files | benchmark reports, telemetry, settings, release checksums; worlds are vanilla's format | per format |
+| **Mods** | Mod authors | Unified `.hmod` packages (`api = "0.2"`): data-driven content mods, native Rust mods, and sandboxed WebAssembly mods on `horizon-mod-api` | experimental |
+| **Shaders** | Shader authors | Shader API 0.2: WGSL passes on Horizon's renderer stages with typed inputs and options (0.1 packs no longer load) | shader API 0.2 |
+| **Agent control** | AI agents, scripts, tests | `horizon-ctl` CLI and MCP server: 96 commands to inspect and drive the game | preview |
+| **Servers** | Hosts, panels, bots | `horizon-server` CLI, `server.toml`, and local HTTP control API (`/api/v1`) | stable |
+| **Launcher** | Agents, pack makers | `horizon-launcher` CLI (46 commands) and MCP server | preview |
+| **Data formats** | Tooling | Benchmark reports, telemetry, settings, and release checksums (worlds use vanilla's format) | per format |
 
-The full pages, one per surface, with their references: [the API portal](/docs/api). Mods: [make a mod](/docs/make-a-mod), [mod code](/docs/mod-code), [content mods](/docs/content-mods) and [the modding book](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/introduction.md). Mods for players: [Mods](/docs/mods). Agents: [Control Horizon with your AI agent](/docs/agents). Hosting: [Host a server](/docs/hosting).
+Explore the generated references in [the API portal](/docs/api), or jump to [Make a mod](/docs/make-a-mod), the [Modding roadmap](/docs/modding-roadmap), the [Modding Book](https://github.com/horizon-rust/horizon/blob/main/docs/modding/src/introduction.md), [AI agents](/docs/agents), or [Host a server](/docs/hosting).
 
-## What the levels mean
+## Stability levels
 
-- **Stable**: only additions within a major version. A change that would break you comes as a new major, served beside the old one for at least 180 days.
-- **Preview**: documented and tested. It may change at a new line (0.1 to 0.2), after a deprecation of at least 30 days during which old and new both work.
-- **Experimental**: opt-in only, and it may change in any release.
+- **Stable:** Additive changes only within a major version. Breaking changes ship under a new major version served alongside the old one for at least 180 days.
+- **Preview:** Documented and tested; breaking changes move to a new minor line (e.g. `0.1` → `0.2`) after at least 30 days of overlap and deprecation.
+- **Experimental:** Opt-in and may change between releases.
 
-Every API has its own version (mods declare `api = "0.2"`, the server's control API is `/api/v1`), separate from the game's release number. The whole policy: [stability and versioning](https://github.com/horizon-rust/horizon/blob/main/docs/api/stability.md).
+Each API tracks its own version independent of the game build. See [API stability and versioning](https://github.com/horizon-rust/horizon/blob/main/docs/api/stability.md).
 
-## How they are designed
+## Design principles
 
-Each API starts from what its users need to do, and from how Horizon is built: Rust, wgpu and a server thread that runs every world. Horizon's APIs are its own: they are not modelled on another mod loader's, renderer's or server platform's. Vanilla Minecraft 26.4.1 is the reference for game concepts such as ids, commands and data packs.
-
-They are safe by default (content mods are data only, WebAssembly mods run in a sandbox, native mods build only after a warning; control sockets only listen on your computer, behind a token) and cost nothing when unused.
-
-## References that can't drift
-
-Each reference is written by code from the source it describes, and a test fails when the two differ: `horizon-ctl` and the launcher from their command tables, the server from its settings template and route table. A change to an API changes its reference in the same pull request.
+- **Built for Horizon's architecture:** Rust, `wgpu`, and a dedicated server thread—not a clone of Java mod loaders or server wrappers. Vanilla Minecraft 26.4.1 remains the spec for game concepts (IDs, commands, data packs).
+- **Safe by default, zero cost when unused:** Content mods execute no code; WebAssembly mods run sandboxed; native mods require explicit user trust before local compilation; control sockets bind strictly to localhost behind user-only permissions or tokens.
+- **References that cannot drift:** CLI and HTTP references are generated from source tables and verified in CI so documentation stays in lockstep with the code.

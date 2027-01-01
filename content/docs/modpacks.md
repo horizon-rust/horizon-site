@@ -1,43 +1,41 @@
 # Modpacks
 
-Java mod jars do not run in Horizon. Instead, the launcher reads a modpack, tells you which of its mods Horizon can carry over, and brings over the ones it can. This page explains what that means today and where the limits are.
+Java mod jars do not run directly in Horizon. Instead, the launcher inspects a Java modpack, reports exactly what can carry over, and converts compatible data and assets into local Horizon content mods.
 
-> **Early.** The Modpacks page works, but no large pack runs as a whole in Horizon yet. What carries over today is mods made of data and assets: blocks, items, recipes, loot tables, tags, models, textures and structures. Mods with Java code do not, yet.
+> **Early.** No large Java modpack runs end-to-end in Horizon yet. Today's importer carries over data-driven content (blocks, items, recipes, loot tables, tags, models, textures, and jigsaw structures); Java mod code stays behind. See the [Modding roadmap](/docs/modding-roadmap) for what is planned next, including the optional Java Mod Bridge.
 
-## What the Modpacks page does
+## Importing a modpack
 
-On a Horizon instance, open **Mods → Modpacks**. The catalogue lists Horizon modpacks. You can also import a Java pack you already have.
+On a Horizon instance, open **Mods → Modpacks** to browse Horizon modpacks or import an existing Java pack:
 
-1. Choose **Import a pack file…** for a Modrinth `.mrpack` or CurseForge zip, or **Import an instance folder…** for a Prism, MultiMC or CurseForge instance.
-2. Import starts porting compatible content. The launcher copies local jars or fetches available files from the pack’s links or Modrinth and verifies their hashes. For CurseForge-only files, use **Use jars from my instance…** and select the installed folder.
-3. Read the coverage report to see which mods carried over and what is missing. Java code stays behind.
-4. Start the resulting profile with its own saves and options.
+1. Choose **Import a pack file…** (Modrinth `.mrpack` or CurseForge `.zip`) or **Import an instance folder…** (Prism, MultiMC, or CurseForge).
+2. The launcher reads local jars or fetches available files from pack links / Modrinth and verifies their hashes. For CurseForge-only jars, click **Use jars from my instance…** and select the installed folder.
+3. Review the **coverage report** to see which mods ported, which were skipped, and why.
+4. Launch the generated profile with its own isolated saves and options.
 
-Nothing is uploaded or shared. The mod jars and what is made from them stay on your computer.
+Everything runs locally—no mod jars or converted files are uploaded or redistributed.
 
-## What carries over, and what does not
+## What carries over today
 
-**Carries over today:** content mods whose substance is data and assets. Blocks and items built on vanilla's shapes, recipes, loot tables, tags, models, textures and language files, and structures that are described in data, such as the structure mods that use jigsaw pools. Loot tables and structures from the mods you carry show up in your world.
+| Category | Status |
+| --- | --- |
+| **Data & assets** | **Carries over:** vanilla-template blocks and items, recipes, loot tables, tags, models, textures, translations, and data-driven jigsaw structures. |
+| **Performance & library mods** | **Not needed:** mods like Sodium, Lithium, FerriteCore, and Java API libraries are skipped automatically and labelled in the report. |
+| **Java gameplay logic** | **Not yet:** machines, magic systems, custom mob AI, code-driven worldgen/biomes, KubeJS scripts, and Java UI/map mods must be built as native/Wasm [Horizon mods](/docs/make-a-mod). |
 
-**Not yet:**
+If two ported mods claim the same namespace, Horizon enables the first, leaves the second off, and lists the clash in the pack summary.
 
-- **Mods with Java code:** machines, magic, new mob behaviour, anything that needs the mod's own logic. Each of these must be ported by hand as a Horizon [native mod](/docs/make-a-mod), and checked against the original mod running in a Java test instance. That work is under way; none of it is something you can install yet.
-- **World generation written in code:** custom biomes, terrain shaping and structure types that are Java classes.
-- **Scripts** such as KubeJS, and recipe viewers and map mods that are built around Java.
+## Measured pack coverage
 
-**Not needed:** performance mods such as Sodium, Lithium or FerriteCore (Horizon is the replacement), and libraries whose job is to give mods a common API. The report says which is which.
+| Pack | Total files | Ported content mods | Notes |
+| --- | --- | --- | --- |
+| **Vanilla Perfected** | 108 | 2 | Opens a world cleanly |
+| **Slimes Adventure** | 105 | 20 | Opens a world cleanly |
+| **All the Mods 10** | 496 (495 jars: ~290 content, ~80 libraries, rest integrations/perf/tools) | 42 | Opens a world in ~40 s vs. ~5 s unmodded |
 
-So a pack is a list of mods, and today Horizon can bring over a part of that list. The coverage report is the honest answer for your pack.
+Every ported mod is partial (data and assets only, no Java code). Full breakdown: [docs/modpacks.md](https://github.com/horizon-rust/horizon/blob/main/docs/modpacks.md).
 
-If two ported mods use the same namespace, the game can only load one of them. The launcher keeps the first, leaves the other off, and lists it under the pack.
-
-Measured on three packs: Vanilla Perfected (108 files) ports 2 mods, Slimes Adventure (105) ports 20, and All the Mods 10 (496) ports 42. Each opens a world, with no crash. Every ported mod is partial: its blocks, items, recipes and structures come over, its Java code doesn't. A world with All the Mods 10's 42 ported mods takes about 40 seconds to load, against about 5 without mods.
-
-## Example: All the Mods 10
-
-All the Mods 10 has 495 jars. Horizon's report sorts them: about 290 add content, 80 are libraries, and the rest are integrations, interface mods, tools and performance mods. A few dozen of the content mods carry over today. The measured numbers are in [docs/modpacks.md](https://github.com/horizon-rust/horizon/blob/main/docs/modpacks.md).
-
-## From the command line
+## Command line
 
 ```text
 horizon-launcher modpack list
@@ -49,4 +47,4 @@ horizon-launcher modpack remove <pack>
 
 ## Licences
 
-Mods have their own licences, and Horizon respects them: it does not redistribute anyone's jars. The ports are made on your computer, from jars you downloaded, and stay there.
+Horizon never redistributes third-party mod jars. Conversions happen strictly on your own machine from jars you already downloaded.

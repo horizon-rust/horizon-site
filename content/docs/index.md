@@ -1,33 +1,36 @@
 # What Horizon is
 
-Horizon is Minecraft: Java Edition 26.4.1 rewritten in Rust. You install it with a small launcher, and it runs on the game files from your own copy of Minecraft. It is free, open source and unofficial.
+Horizon is Minecraft: Java Edition 26.4.1 rewritten from scratch in Rust. You install it through a lightweight launcher, and it prepares its runtime resources from your own copy of Minecraft. It is free, open source, and unofficial.
 
-## In one minute
+## Why Horizon
 
-- **A new game program, not a mod.** Horizon is written from scratch in Rust. It reads the same worlds, plays by the same rules and generates the same terrain as the Java game.
-- **Checked against vanilla.** Automated tests ("harnesses") feed the same inputs to Horizon and to the real game, then compare the results. See [how changes are checked](/docs/how-horizon-is-built#how-changes-are-checked).
-- **Light and fast.** It starts quickly, uses little memory and draws efficiently. See [Performance](/docs/performance) for what is measured and what is not.
-- **A few things vanilla doesn't have.** Its own settings, added to vanilla's menus the way mods add theirs, graphics presets, distant terrain, controller support, optional extras such as dynamic lights, official mods such as Zoom and FPS Counter, an invite code to play your world with friends, and a server you can run without Java.
+- **A native Rust engine, not a Java mod.** Horizon reads vanilla worlds, follows vanilla rules, and generates the same terrain as Java Edition 26.4.1—without a JVM.
+- **Verified against vanilla.** Automated parity harnesses run the same inputs through Horizon and vanilla 26.4.1 and compare the results. See [how changes are checked](/docs/how-horizon-is-built#how-changes-are-checked).
+- **Fast startup and low memory.** No garbage-collection pauses, multi-threaded chunk meshing, and a native dedicated server (`horizon-server`). See [Performance](/docs/performance) for measured numbers.
+- **Built-in extras, off by default where they change vanilla.** Unified video settings, distant terrain (LOD), native controller support, shader packs, Play with Friends invite codes, official WebAssembly mods, and a `.hmod` modding platform.
 
 ## What Horizon is not
 
-- **Not Minecraft itself.** The Horizon repository contains no Minecraft code, assets or data. You need a Microsoft account that owns Minecraft: Java Edition. The launcher prepares game files on your computer from an existing 26.4.1 installation or downloads the required files from Mojang.
-- **Not a place where Java mods run.** Forge, NeoForge, Fabric and Quilt mod jars do **not** work in Horizon, and neither do Java Mixins. Horizon has its own mod system, and the launcher can port some Java mods' content. See [Mods and data packs](/docs/mods) and [Modpacks](/docs/modpacks).
-- **Not for other versions.** Horizon plays Java Edition 26.4.1. Worlds from older versions (1.8 to 26.3) are upgraded the way vanilla upgrades them.
+- **Not Minecraft itself.** The repository contains no Mojang code, assets, or data. You need a Microsoft account that owns Minecraft: Java Edition; the launcher prepares resources locally from an existing 26.4.1 installation or downloads the required files from Mojang.
+- **Not a Java mod loader.** Forge, NeoForge, Fabric, and Quilt jars (and Java Mixins) do not run directly in Horizon. Horizon has its own `.hmod` mod system, and the launcher can port data-and-assets content from Java modpacks. See [Mods and data packs](/docs/mods), [Modpacks](/docs/modpacks), and the [Modding roadmap](/docs/modding-roadmap).
+- **Not for other Minecraft versions.** Horizon targets Java Edition 26.4.1. Worlds from older versions (1.8 to 26.3) upgrade the same way vanilla upgrades them.
 - **Not an official Minecraft product.** It is not approved by or associated with Mojang or Microsoft.
 
 ## Supported systems
 
-- **Linux, x86-64.** A graphics card with Vulkan or OpenGL drivers.
-- **macOS, Apple Silicon or Intel.** Any M1 or newer, or an Intel Mac, on macOS 12 or later with Metal support.
-- **Windows, x64 or ARM64.** Vulkan, DirectX 12 or OpenGL.
+| Platform | Architectures | Graphics APIs |
+| --- | --- | --- |
+| **Linux** | x86-64 | Vulkan, OpenGL |
+| **macOS** | Apple Silicon (M1+) and Intel (macOS 12+) | Metal |
+| **Windows** | x64 and ARM64 | Vulkan, DirectX 12, OpenGL |
 
-There is no build for 32-bit systems or ARM Linux. The server can be built from source on other systems.
+32-bit systems and ARM Linux do not have prebuilt client binaries. `horizon-server` can be built from source on other targets.
 
-## Where to go next
+## Pick your track
 
-- **Playing:** [install and first launch](/docs/install), [settings worth knowing](/docs/settings), [multiplayer](/docs/multiplayer) and [what to do when something breaks](/docs/troubleshooting).
-- **Hosting:** [host a server](/docs/hosting), from the launcher or the command line.
-- **Going further:** [modpacks](/docs/modpacks), [mods and data packs](/docs/mods) and [performance](/docs/performance).
-- **Making mods:** [make a mod](/docs/make-a-mod), content or native, from the first file to the registry.
-- **Helping out:** [contribute](/docs/contributing) and the [FAQ](/docs/faq).
+| You are a… | Start here |
+| --- | --- |
+| **Player** | [Install and first launch](/docs/install) · [Settings worth knowing](/docs/settings) · [Multiplayer](/docs/multiplayer) · [Troubleshooting](/docs/troubleshooting) |
+| **Server owner** | [Host a server](/docs/hosting) (launcher UI or CLI) · [Server performance](/docs/performance#servers) |
+| **Modder** | [Mods and data packs](/docs/mods) · [Modding roadmap](/docs/modding-roadmap) · [Make a mod](/docs/make-a-mod) · [APIs at a glance](/docs/apis) |
+| **Contributor** | [Contribute](/docs/contributing) · [How Horizon is built](/docs/how-horizon-is-built) · [Translate Horizon](/docs/translations) · [FAQ](/docs/faq) |

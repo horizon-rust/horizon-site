@@ -1,71 +1,80 @@
 # Settings worth knowing
 
-Horizon plays like vanilla out of the box. This page covers the settings that are different or new: graphics, distant terrain, resource packs, controllers and a few optional extras.
+Horizon looks and plays like vanilla out of the box. This page highlights the settings Horizon adds or reorganizes—video, distant terrain, shaders, controllers, and optional extras.
 
-**Options → Video Settings** opens one screen for vanilla and Horizon graphics settings. Other Horizon options, including Extras and Mods, are available from **Horizon Settings**; controller settings are also under **Controls**.
+- **Options → Video Settings** unifies vanilla and Horizon graphics controls.
+- **Options → Horizon Settings** holds Extras, Mods, Controller Settings, and AI Agent controls.
 
 ## Graphics settings
 
-**Options → Video Settings** groups settings under General, Display, Quality, Performance, Shaders, Advanced and HDR. Search by name or description; the description strip explains the selected setting and its frame-time cost. Presets adjust several quality settings together.
+**Options → Video Settings** organizes options into **General**, **Display**, **Quality**, **Performance**, **Shaders**, **Advanced**, and **HDR**. Every setting is searchable by name or description, and the description bar explains its frame-time impact.
 
-Battery mode, under Performance, caps the frame rate at 60 in a world and 30 in menus, and uses fewer automatic worker threads. The performance overlay, under Display, shows frame rates and frame times. Some changes, including worker threads and the graphics API, apply on the next start.
+- **Presets** adjust multiple quality settings together.
+- **Battery mode** (Performance) caps frame rate to 60 FPS in-world and 30 FPS in menus, and scales back automatic worker threads.
+- **Performance overlay** (Display) shows live FPS and frame times.
+- **Filtering & anti-aliasing** include anisotropic filtering, FXAA, TAA, and 4× terrain MSAA where supported.
+- **Fullscreen:** Exclusive fullscreen where supported; Wayland uses borderless fullscreen.
 
-Texture filtering includes anisotropic filtering. Anti-aliasing includes FXAA, TAA and, where supported, 4× MSAA for terrain. Exclusive fullscreen is available where the platform supports it; Wayland uses borderless fullscreen.
+Changes to worker thread count or graphics API take effect on the next launch.
 
 ## Distant terrain (LOD)
 
-**LOD Distance** draws far-away terrain as simplified columns, so you can see much farther than the render distance. It is **off by default**. Turn it on in the Video settings and choose 64, 128, 256, 512 or 1024 chunks.
+**LOD Distance** renders distant terrain as simplified columns far beyond your normal render distance. It is **off by default**; enable it in Video Settings and choose **64, 128, 256, 512, or 1024 chunks**.
 
-- Keep the normal render distance modest next to it. For example 12 chunks with a LOD distance of 256. **Full Detail Distance** sets the nearby range.
-- LOD does not raise the simulation distance: far terrain is only drawn, not simulated.
-- Detail arrives gradually. A big radius does not mean everything is drawn right away.
-- Far terrain is made from the world's seed, so places you have not visited are drawn too, close to what they will be. Small features, fluid edges and lighting can differ from the real chunks.
-- Horizon caps far terrain on integrated graphics and holds it back on computers with four threads.
+- Pair a modest normal render distance (e.g. 12 chunks) with a large LOD radius (e.g. 256 chunks); **Full Detail Distance** controls the nearby transition.
+- Far terrain is visual only—simulation distance does not increase.
+- Chunks generate from the world seed, so unvisited terrain appears gradually ahead of you; small structures, fluid edges, and lighting may differ slightly from full-detail chunks.
+- Horizon automatically caps LOD distance on integrated GPUs and throttles background generation on 4-thread CPUs.
 
 ## Graphics API
 
-On Linux and Windows, choose **Options → Video Settings → Advanced → Graphics API**. Changes apply at the next start. Leave **Auto** selected unless you need to troubleshoot a driver or compare performance.
+Switch backends under **Options → Video Settings → Advanced → Graphics API** (takes effect on restart). Leave it on **Auto** unless troubleshooting a driver or benchmarking:
 
-- **Linux** offers Vulkan and OpenGL.
-- **Windows** offers Vulkan, DirectX 12 and OpenGL. If Vulkan gives you trouble, try DirectX 12.
-- **macOS** uses Metal only.
+| Platform | Backends |
+| --- | --- |
+| **Linux** | Vulkan, OpenGL |
+| **Windows** | Vulkan, DirectX 12 (good fallback if Vulkan misbehaves), OpenGL |
+| **macOS** | Metal |
 
 ## Shader packs
 
-Put a shader pack in the `shaderpacks` folder of the game folder (beside `options.txt`) and pick it in **Options > Video Settings > Shaders > Shader Packs**.
+Place shader packs in the `shaderpacks/` directory of your game folder (beside `options.txt`) and select one under **Options → Video Settings → Shaders → Shader Packs**.
 
-- **Horizon's own packs** (`.hshader`, WGSL written for Horizon's renderer) are on the launcher's **Mods** page, in the Shader packs tab, and the launcher installs them into `shaderpacks/`. Pack authors: see [Publish a mod](/docs/publish-a-mod).
-- **Iris/OptiFine packs** (a `shaders/` folder inside the `.zip`) load from the same folder, through a separate loader written from a spec of the format. Not every pack looks exactly as it does on Iris yet.
+- **Horizon `.hshader` packs** (WGSL written for Horizon's renderer) can be installed directly from the launcher's **Mods → Shader packs** tab. Authors: see [Publish a mod](/docs/publish-a-mod) and the [Shader API](/docs/api/shaders).
+- **Iris / OptiFine packs** (`.zip` containing `shaders/`) load from the same folder through Horizon's clean-room loader; visual parity with Iris is still improving.
 
 ## Resource packs
 
-Java Edition resource packs work. Put the folder or `.zip` in the `resourcepacks` folder of the game folder and pick it on the **Resource Packs** screen, which is vanilla's screen. The game reloads every loader from the pack, as vanilla does.
+Standard Java Edition 26.4.1 resource packs work out of the box. Place folders or `.zip` archives in `resourcepacks/` and enable them in **Options → Resource Packs**, or browse Modrinth directly from the launcher's **Mods** page ([Mods and data packs](/docs/mods#finding-resource-packs-and-modpacks)).
 
-The launcher's **Mods** page can download them from Modrinth (see [Mods and data packs](/docs/mods#finding-resource-packs-and-modpacks)).
-
-[Resource packs: what works](https://github.com/horizon-rust/horizon/blob/main/docs/resource-packs.md) lists everything a 26.4.1 resource pack can change and whether Horizon honours it.
+See [Resource packs: what works](https://github.com/horizon-rust/horizon/blob/main/docs/resource-packs.md) for the complete 26.4.1 feature checklist.
 
 ## Controllers
 
-Horizon plays with PlayStation (DualShock 4 and DualSense), Xbox (360, One and Series) and Nintendo Switch Pro controllers, and with the Steam Deck's built-in controls. Vanilla has no controller support at all, so this is Horizon's own. With no controller connected, nothing changes.
+Horizon includes native controller support (absent in vanilla) for **PlayStation** (DualShock 4, DualSense), **Xbox** (360, One, Series), **Nintendo Switch Pro**, and **Steam Deck** (works out of the box with Steam's default layout). With no controller connected, nothing changes.
 
-- Settings are in **Options, Controls, Controller Settings** (or **Options, Horizon Settings, Controller Settings**): on or off, vibration, look sensitivity, inverting the axes, deadzones, button glyphs and remapping.
-- Menus, the inventory and chat work with a controller, with an on-screen keyboard for text.
-- On a DualSense you can also set adaptive triggers and the lightbar.
-- On the Steam Deck, Steam's default layout works with no setup.
+- Configure under **Options → Controls → Controller Settings** (or **Horizon Settings → Controller Settings**): toggle, vibration, sensitivity, axis inversion, deadzones, button glyphs, and remapping.
+- Full menu, inventory, and chat navigation with an on-screen keyboard.
+- DualSense supports adaptive triggers and lightbar customization.
 
 ## Extras
 
-**Options, Horizon Settings, Extras** holds small, optional conveniences. Visual and gameplay extras such as these are off by default: fullbright, auto-reconnect, Mouse Tweaks-style inventory controls and inventory sorting. Zoom, FPS Counter, Keystrokes and Coordinates HUD are official WebAssembly mods. The original Minimap and Recipes projects are legacy; see the [official mod repository](https://github.com/horizon-rust/horizon-mods) for current packages. One more is **dynamic lights**: a torch, lantern or other light source that you hold, that lies dropped as an item, or a burning mob, lights the blocks around it. It is client-side only, so other players do not see it.
+**Options → Horizon Settings → Extras** contains optional conveniences—all visual and gameplay extras stay **off by default**:
+
+- **Built-in extras:** Fullbright, auto-reconnect, Mouse Tweaks-style inventory controls, inventory sorting, and client-side **dynamic lights** (held torches/lanterns, dropped light sources, and burning mobs illuminate nearby blocks).
+- **Official WebAssembly mods:** Zoom, FPS Counter, Keystrokes, and Coordinates HUD ship via the [official mod repository](https://github.com/horizon-rust/horizon-mods) (the original Minimap and Recipes projects are legacy).
 
 ## Horizon presence and logos
 
-Under **Extras → Cosmetics**, **Show me as Horizon** and **Horizon logos** are on by default. A signed-in game refreshes your account presence at startup and hourly; the service reports it for up to three hours after the last refresh. Turning off Show me as Horizon removes the listing. To stop new lookups of other players’ account IDs, turn off **Horizon logos** and set **Other players’ cosmetics** to **Hidden**. Cycle back to Hidden to save an explicit choice if it is already displayed. Requests already in the queue can still finish or retry. See [Privacy](/privacy#game) and the [cosmetics guide](https://github.com/horizon-rust/horizon/blob/main/docs/cosmetics.md#horizon-players-mark).
+Under **Extras → Cosmetics**, **Show me as Horizon** and **Horizon logos** are enabled by default:
 
-## Launcher appearance
+- **Show me as Horizon** refreshes signed-in account presence at startup and hourly (expiring up to 3 hours after the last refresh). Turning it off removes your listing.
+- **Horizon logos** and **Other players' cosmetics** look up other players' account IDs. Turn off **Horizon logos** and set **Other players' cosmetics** to **Hidden** to stop new lookups (already-queued requests may still finish).
 
-In the launcher, **Settings → Appearance** lets you choose a theme, change the accent, adjust glass and blur, and pick a background for Home. Each theme has its own look.
+See [Privacy](/privacy#game) and the [cosmetics guide](https://github.com/horizon-rust/horizon/blob/main/docs/cosmetics.md#horizon-players-mark).
 
-## Where your settings are stored
+## Launcher appearance and config files
 
-In the game folder, next to `options.txt`. That file keeps vanilla's own keys and values, so a vanilla client can share the folder. Horizon's own settings are in `horizon-graphics.txt`, `horizon-controller.txt` and a few more beside it.
+Customize launcher themes, accents, glass/blur, and home backgrounds under **Settings → Appearance** in the launcher.
+
+In-game settings live beside vanilla's `options.txt` (kept vanilla-compatible so vanilla can share the folder) in separate files such as `horizon-graphics.txt` and `horizon-controller.txt`.

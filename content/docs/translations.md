@@ -1,27 +1,25 @@
 # Translate Horizon
 
-Help translate Horizon’s in-game menus and settings. Fix one awkward line or help review a whole language.
+Help translate Horizon's menus and settings on Crowdin—whether you fix a single awkward phrase or help review an entire language.
 
-## Get started
+## Getting started
 
-1. [Open Crowdin](https://crowdin.com/project/horizon-client) and choose your language.
-2. Pick a string to translate, or check existing suggestions and vote for ones that read well.
-3. If the context is unclear, leave a comment in Crowdin, ask in [#translations](https://discord.com/channels/1559227979002028052/1569353842317856778), or skip the string.
+1. Open [Horizon on Crowdin](https://crowdin.com/project/horizon-client) and select your language.
+2. Translate untranslated strings, or review and upvote existing suggestions that read naturally.
+3. Unsure about context? Leave a comment on Crowdin, ask in [#translations](https://discord.com/channels/1559227979002028052/1569353842317856778), or skip the string.
 
-## Writing a translation
+## Translation guidelines
 
-- **Use consistent terms.** Search Crowdin for how the project already translates the same word.
-- **Write naturally.** Translate the meaning and adapt idioms. If the source is ambiguous, prefer singular, general wording and an informal tone where that fits your language.
-- **Preserve names and formatting.** Keep product names such as Horizon and Launcher, brand names, code variables, placeholders such as `{0}` and `%s`, and line breaks intact.
-- **Translate by hand.** AI may be used for dictionary lookups only. Submitting machine- or AI-generated translations can get you removed from the project.
-- **Review in context.** Check where the string appears when you can, and only approve wording you’ve checked yourself. Keep feedback respectful and focused on the translation.
+- **Be consistent.** Search Crowdin to match terminology already used across Horizon.
+- **Translate naturally.** Convey the meaning and adapt idioms rather than translating word-for-word. When the source is ambiguous, prefer singular, general wording and an informal tone where natural for your language.
+- **Keep names and placeholders intact.** Do not alter product names (*Horizon*, *Launcher*), brand names, code identifiers, line breaks, or placeholders like `{0}` and `%s`.
+- **Translate by hand.** AI may be used for dictionary lookups only; submitting machine- or AI-generated translations can result in removal from the project.
+- **Verify in context.** Check how strings look in-game when possible, and only approve wording you have verified yourself.
 
-## Help review
+## Reviewing and reporting issues
 
-Find your [language team](https://discord.com/channels/1559227979002028052/1574140487655231568) if you’d like to help review. Proofreader roles are based on consistent quality and at least 300 approved strings.
+Join your [language team](https://discord.com/channels/1559227979002028052/1574140487655231568) to help proofread (proofreader roles are granted based on consistent quality and at least 300 approved strings).
 
-Found a mistake in Horizon? Share the language, where you saw it, and what you’d change in [#translations](https://discord.com/channels/1559227979002028052/1569353842317856778).
+Spotted a mistake in-game? Report the language, screen/location, and suggested fix in [#translations](https://discord.com/channels/1559227979002028052/1569353842317856778).
 
-Thanks to Coco and the translation team for the original guidelines.
-
-[Repository and sync details](https://github.com/horizon-rust/horizon/blob/main/docs/translations.md)
+Thanks to Coco and the translation team for the original guidelines. Technical sync details: [docs/translations.md](https://github.com/horizon-rust/horizon/blob/main/docs/translations.md).
