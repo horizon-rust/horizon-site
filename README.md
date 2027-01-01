@@ -28,8 +28,8 @@ node scripts/site-routes-test.mjs http://localhost:3000  # against the running p
 ## Layout
 
 ```
-app/                    /, /download, /mods, /mods/<id>, /mods/submit, /mods/mine, /mods/policy, /releases,
-                        /benchmarks, /stats, /docs, /docs/<page>, /privacy, /apply, /market, /people and /appeal
+app/                    /, /download, /mods, /mods/<id>, /mods/submit, /mods/mine, /mods/creators,
+                        /mods/creators/<login>, /mods/policy, /releases, /benchmarks, /stats, /docs, /docs/<page>, /privacy, /apply, /market, /people and /appeal
 app/(en)/staff/         /staff/sign-in, /staff/setup, /staff/help, /staff/team and /staff/mod
 app/api/                the registry and players proxies, release view counts, the server builds as plain JSON
                         (/api/server-builds, for hosting panels), and an account's registry
@@ -162,6 +162,9 @@ kept every duration (`SpanSummary.timing`) show the lows as unavailable: the vie
   (`modsMirror()` in `components/mods-logic.ts`: `dl.playhorizon.dev/mods/pages/` and `mods/releases/<tag>/<file>`).
   Only the registry's own icon, screenshot and file links are mapped onto it, others are dropped; descriptions are
   shown as text, the answer is cached for minutes, and `/mods` says the list is the mirror's copy.
+- **Downloads by day**: the index only has each project's total so far. While the server runs, `instrumentation.ts` reads
+  the index every hour and keeps the day's totals in `mod-downloads.sqlite`, beside the release views
+  (`components/mod-downloads.ts`); `/mods/creators/<login>` draws them. The charts start the day this first runs.
 - **The official server's market**: `/market` reads Kira's `/smp/market.json` (the page the SMP mod writes on the server, read by Kira once a minute) through `/api/market`.
 - **Telemetry**: the Players page reads `telemetry.playhorizon.dev` (or `TELEMETRY_URL`) through this site's server.
 - **Cosmetics**: `/shop` (the founder set, free to claim in the launcher) reads `cosmetics.playhorizon.dev`'s
@@ -190,7 +193,7 @@ The host's variables (one environment file kept in 1Password, Agents `Horizon ho
 | `SHOP_PREVIEW` | `1` shows `/shop` with a sample seven-day claim window (from the start of the current hour) while the service's window is closed, for previews. Never set it on production (it is ignored where `SITE_ENV` is `production`, as on the host) |
 | `SITE_ENV` | `production` on the host: turns off the shop's preview switches |
 
-Release view counts and `perf.sqlite` live in `.data/` (on the host `/var/lib/horizon/site/`, kept across deploys and
+Release view counts, `mod-downloads.sqlite` and `perf.sqlite` live in `.data/` (on the host `/var/lib/horizon/site/`, kept across deploys and
 copied nightly to the Mac mini).
 
 ## Rules the site keeps

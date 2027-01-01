@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { answeredBy, codeHostName, gitlabFolderFiles, TREE_PAGES, type CodeHost } from "@/components/code-host";
 import { getCodeHost } from "@/components/github-releases";
+import { rankCreators } from "@/components/creators";
 import { githubFetch } from "@/components/github-api";
 import { fetchMainFile, TAGS } from "@/components/github-fresh";
 import { isOfficialIn, loadModsFeed, modsMirrorInit, registryEntry, type ModsFeed } from "@/components/mods-feed";
@@ -68,6 +69,25 @@ export async function getModEntry(id: string) {
 
 export async function getMod(id: string) {
   return (await getModEntry(id))?.project ?? null;
+}
+
+/** Everyone who publishes on the registry, most downloaded first. Only what the ranking shows of each. */
+export async function getCreators() {
+  "use cache";
+  const feed = await getModsFeed();
+  return feed && rankCreators(feed.projects).map(({ mods, ...c }) => ({ ...c, count: mods.length, top: mods.slice(0, 4).map(({ id, icon }) => ({ id, icon })) }));
+}
+export type CreatorSummary = NonNullable<Awaited<ReturnType<typeof getCreators>>>[number];
+
+/** One creator, how many there are and who is just ahead. Cached per creator, as getModEntry is per project. */
+export async function getCreator(login: string) {
+  "use cache";
+  const feed = await getModsFeed();
+  const all = rankCreators(feed?.projects ?? []);
+  const creator = all.find((c) => c.login.toLowerCase() === login.toLowerCase());
+  if (!creator) return null;
+  const ahead = all.findLast((c) => c.rank < creator.rank);
+  return { creator, of: all.length, ahead: ahead ? { login: ahead.login, downloads: ahead.downloads } : null };
 }
 
 // The project as the registry wrote it (registryEntry), with the feed's source for the edit form's previews. Cached per

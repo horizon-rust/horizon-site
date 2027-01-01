@@ -166,6 +166,14 @@ export function MyMods({ projects }: { projects: OwnedProject[] }) {
     <div className="mt-8">
       <p className="text-[15px] text-white/60">
         Signed in as <strong className="text-white">{login}</strong>.
+        {owned.length > 0 && (
+          <>
+            {" "}
+            <Link href={`/mods/creators/${encodeURIComponent(login)}`} className="font-medium text-[#c4b5ff] underline underline-offset-4 hover:text-white">
+              Your rank and download charts
+            </Link>
+          </>
+        )}
       </p>
       <Submissions title="Waiting for review" list={open} open />
       <section className="mt-10">

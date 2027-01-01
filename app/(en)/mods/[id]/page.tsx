@@ -239,9 +239,14 @@ function Publisher({ p, host }: { p: ModProject; host: CodeHost }) {
             <dt className="text-white/45">Published by</dt>
             <dd className="mt-1.5 flex flex-wrap gap-x-3 gap-y-2">
               {people.map((o) => (
-                <a key={o} href={codeUrl(`https://github.com/${o}`, host)} className="inline-flex items-center gap-2 font-medium text-white/85 transition-colors hover:text-white">
-                  <Image src={`https://avatars.githubusercontent.com/${o}?s=48`} alt="" width={24} height={24} unoptimized className="size-6 rounded-[6px]" />@{o}
-                </a>
+                <span key={o} className="inline-flex items-center gap-2">
+                  <a href={codeUrl(`https://github.com/${o}`, host)} className="inline-flex items-center gap-2 font-medium text-white/85 transition-colors hover:text-white">
+                    <Image src={`https://avatars.githubusercontent.com/${o}?s=48`} alt="" width={24} height={24} unoptimized className="size-6 rounded-[6px]" />@{o}
+                  </a>
+                  <Link href={`/mods/creators/${o}`} aria-label={`${o}'s mods and downloads`} className={LINK}>
+                    Stats
+                  </Link>
+                </span>
               ))}
             </dd>
           </div>

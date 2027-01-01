@@ -124,6 +124,12 @@ export function ModsList({ projects, ratings, t, numberLocale }: { projects: Mod
             {t.make}
           </Link>
           <Link
+            href="/mods/creators"
+            className="inline-flex h-11 items-center rounded-lg bg-white/10 px-4 text-[15px] font-medium text-white transition-colors outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-[#a98fff]"
+          >
+            {t.creators}
+          </Link>
+          <Link
             href="/mods/mine"
             className="inline-flex h-11 items-center rounded-lg bg-white/10 px-4 text-[15px] font-medium text-white transition-colors outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-[#a98fff]"
           >

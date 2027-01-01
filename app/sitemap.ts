@@ -49,6 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.5,
     })),
+    { url: absolute("/mods/creators"), lastModified: modsUpdated, changeFrequency: "daily" as const, priority: 0.5 },
     { url: absolute("/mods/policy"), changeFrequency: "monthly", priority: 0.3 },
     { url: absolute("/privacy"), changeFrequency: "yearly", priority: 0.2 },
     { url: absolute("/code-signing"), changeFrequency: "yearly", priority: 0.2 },

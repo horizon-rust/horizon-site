@@ -39,7 +39,7 @@ function clockIn(locale: string) {
   };
 }
 
-function niceMax(v: number) {
+export function niceMax(v: number) {
   if (!(v > 5)) return 5;
   const p = 10 ** Math.floor(Math.log10(v));
   return [1, 2, 2.5, 5, 10].map((m) => m * p).find((m) => m >= v) ?? v;
@@ -71,7 +71,7 @@ function useJson<T>(url: string, refreshMs: number) {
   return { data, failed };
 }
 
-function Tile({ value, label, note }: { value: string; label: string; note?: string }) {
+export function Tile({ value, label, note }: { value: string; label: string; note?: string }) {
   return (
     <div className="rounded-2xl bg-[#18112c] p-5">
       <span className="block font-display text-[2rem] leading-none font-semibold text-white tabular-nums">{value}</span>
