@@ -121,3 +121,39 @@ test("a folder keeps captures as files and frees them once they expire", async (
     await rm(directory, { recursive: true });
   }
 });
+
+test("a file that can't be removed doesn't keep the other expired ones", async () => {
+  const objects = new Objects();
+  let time = 0;
+  const store = new CaptureStore(config, objects, () => time);
+  try {
+    const stuck = await store.upload(new Uint8Array([1]), summary);
+    await store.upload(new Uint8Array([2]), summary);
+    await store.upload(new Uint8Array([3]), summary);
+    const remove = objects.delete.bind(objects);
+    objects.delete = async (id) => { if (id === stuck.id) throw new Error("busy"); await remove(id); };
+    time = 3_600_001;
+    assert.equal(await store.sweep(), 2);
+    assert.deepEqual([...objects.values.keys()], [stuck.id]);
+    objects.delete = remove;
+    assert.equal(await store.sweep(), 1);
+    assert.equal(objects.values.size, 0);
+  } finally { store.close(); }
+});
+
+test("a sweep leaves an upload alone that is still being written", async () => {
+  const objects = new Objects();
+  let time = 0;
+  const store = new CaptureStore(config, objects, () => time);
+  try {
+    const put = objects.put.bind(objects);
+    let finish = () => {};
+    const slow = new Promise<void>((resolve) => { finish = resolve; });
+    objects.put = async (id, bytes) => { await slow; await put(id, bytes); };
+    const upload = store.upload(new Uint8Array([5]), summary);
+    time = 300_001;
+    assert.equal(await store.sweep(), 0);
+    finish();
+    assert.deepEqual([...await store.read((await upload).id)], [5]);
+  } finally { store.close(); }
+});
