@@ -1,9 +1,50 @@
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { CreateBucketCommand, DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 export interface CaptureObjects {
   put(id: string, bytes: Uint8Array): Promise<void>;
   get(id: string): Promise<Uint8Array>;
   delete(id: string): Promise<void>;
+}
+
+/** Captures as files in one folder of this server. */
+export class FolderCaptureObjects implements CaptureObjects {
+  private readonly folder: string;
+
+  constructor(folder: string) {
+    this.folder = folder;
+  }
+
+  private path(id: string): string {
+    return join(this.folder, `${id}.hzperf`);
+  }
+
+  async put(id: string, bytes: Uint8Array): Promise<void> {
+    await mkdir(this.folder, { recursive: true });
+    const part = `${this.path(id)}.part`;
+    try {
+      await writeFile(part, bytes);
+      await rename(part, this.path(id));
+    } catch (error) {
+      await rm(part, { force: true });
+      throw error;
+    }
+  }
+
+  get(id: string): Promise<Uint8Array> {
+    return readFile(this.path(id));
+  }
+
+  async delete(id: string): Promise<void> {
+    await rm(this.path(id), { force: true });
+    await rm(`${this.path(id)}.part`, { force: true });
+  }
+}
+
+/** `PERF_DIRECTORY` when it is set, else the S3 bucket. */
+export function captureObjects(): CaptureObjects {
+  return process.env.PERF_DIRECTORY ? new FolderCaptureObjects(process.env.PERF_DIRECTORY) : new S3CaptureObjects();
 }
 
 export class S3CaptureObjects implements CaptureObjects {

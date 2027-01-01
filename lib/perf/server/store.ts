@@ -29,6 +29,8 @@ export class CaptureStore {
   readonly config: CaptureConfig;
   private readonly objects: CaptureObjects;
   private readonly now: () => number;
+  /** Uploads this process still writes: however long that takes, they are no leftovers. */
+  private readonly writing = new Set<string>();
 
   constructor(config: CaptureConfig, objects: CaptureObjects, now: () => number = Date.now) {
     this.config = config;
@@ -103,12 +105,15 @@ export class CaptureStore {
       if (used + bytes.length >= this.config.storageBytes * 0.9) throw new CaptureError("storage_full", 507);
       this.db.prepare("INSERT INTO captures VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(row.id, row.bytes, row.created, row.expires, row.shared, row.token_hash, row.summary, row.state);
     });
+    this.writing.add(row.id);
     try {
       await this.objects.put(row.id, bytes);
       this.db.prepare("UPDATE captures SET state = 'active' WHERE id = ?").run(row.id);
     } catch (error) {
       this.db.prepare("UPDATE captures SET state = 'deleting' WHERE id = ?").run(row.id);
       throw error;
+    } finally {
+      this.writing.delete(row.id);
     }
     return { ...this.meta(row.id), url: `${this.config.publicUrl}/perf/c/${row.id}`, delete_token: token };
   }
@@ -147,13 +152,18 @@ export class CaptureStore {
 
   async sweep(): Promise<number> {
     const rows = this.transaction(() => {
-      this.db.prepare("UPDATE captures SET state = 'deleting' WHERE expires <= ? OR (state = 'pending' AND created < ?)").run(this.now(), this.now() - 300_000);
+      this.db.prepare("UPDATE captures SET state = 'deleting' WHERE (state != 'pending' AND expires <= ?) OR (state = 'pending' AND created < ? AND id NOT IN (SELECT value FROM json_each(?)))").run(this.now(), this.now() - 300_000, JSON.stringify([...this.writing]));
       return this.db.prepare("SELECT id FROM captures WHERE state = 'deleting'").all() as { id: string }[];
     });
     let deleted = 0;
     for (const row of rows) {
-      await this.remove(row.id);
-      deleted++;
+      try {
+        await this.remove(row.id);
+        deleted++;
+      } catch (error) {
+        // It stays marked and is tried again at the next sweep; the others still go.
+        console.error(`Capture ${row.id} could not be removed`, error);
+      }
     }
     return deleted;
   }

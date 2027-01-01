@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { gzipSync, gunzipSync } from "node:zlib";
 import type { CaptureObjects } from "./objects.ts";
+import { FolderCaptureObjects } from "./objects.ts";
 import type { CaptureConfig } from "./config.ts";
 import { CaptureError } from "./errors.ts";
 import { CaptureStore } from "./store.ts";
@@ -99,4 +100,60 @@ test("metadata, owner tokens and rate limits survive a process restart", async (
     assert.equal(store.share(uploaded.id, uploaded.delete_token).shared, true);
     assert.deepEqual(await store.read(uploaded.id), new Uint8Array([3]));
   } finally { store.close(); await rm(directory, { recursive: true, force: true }); }
+});
+
+test("a folder keeps captures as files and frees them once they expire", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "captures-"));
+  const folder = join(directory, "files");
+  let time = 0;
+  const store = new CaptureStore(config, new FolderCaptureObjects(folder), () => time);
+  try {
+    const kept = await store.upload(new Uint8Array([1, 7, 3]), summary);
+    const dropped = await store.upload(new Uint8Array([4]), summary);
+    store.share(kept.id, kept.delete_token);
+    assert.deepEqual((await readdir(folder)).sort(), [`${kept.id}.hzperf`, `${dropped.id}.hzperf`].sort());
+    time = 3_600_001;
+    assert.equal(await store.sweep(), 1);
+    assert.deepEqual(await readdir(folder), [`${kept.id}.hzperf`]);
+    assert.deepEqual([...await store.read(kept.id)], [1, 7, 3]);
+  } finally {
+    store.close();
+    await rm(directory, { recursive: true });
+  }
+});
+
+test("a file that can't be removed doesn't keep the other expired ones", async () => {
+  const objects = new Objects();
+  let time = 0;
+  const store = new CaptureStore(config, objects, () => time);
+  try {
+    const stuck = await store.upload(new Uint8Array([1]), summary);
+    await store.upload(new Uint8Array([2]), summary);
+    await store.upload(new Uint8Array([3]), summary);
+    const remove = objects.delete.bind(objects);
+    objects.delete = async (id) => { if (id === stuck.id) throw new Error("busy"); await remove(id); };
+    time = 3_600_001;
+    assert.equal(await store.sweep(), 2);
+    assert.deepEqual([...objects.values.keys()], [stuck.id]);
+    objects.delete = remove;
+    assert.equal(await store.sweep(), 1);
+    assert.equal(objects.values.size, 0);
+  } finally { store.close(); }
+});
+
+test("a sweep leaves an upload alone that is still being written", async () => {
+  const objects = new Objects();
+  let time = 0;
+  const store = new CaptureStore(config, objects, () => time);
+  try {
+    const put = objects.put.bind(objects);
+    let finish = () => {};
+    const slow = new Promise<void>((resolve) => { finish = resolve; });
+    objects.put = async (id, bytes) => { await slow; await put(id, bytes); };
+    const upload = store.upload(new Uint8Array([5]), summary);
+    time = 300_001;
+    assert.equal(await store.sweep(), 0);
+    finish();
+    assert.deepEqual([...await store.read((await upload).id)], [5]);
+  } finally { store.close(); }
 });

@@ -100,14 +100,15 @@ site's (`components/*.test.ts`).
 
 An upload is validated by the same bundled reader in a worker, with a timeout and bounded inflation, at most two at a
 time. Unshared uploads expire after an hour; sharing keeps one for 30 days from the first share. Expired links stop
-answering at once; call the sweep endpoint every few minutes to free their bytes. New uploads stop at 90% of
+answering at once; each new upload frees their bytes, and so does the sweep endpoint. New uploads stop at 90% of
 `PERF_STORAGE_BYTES`, and shared captures are never evicted early. Replies: 415 not a capture, 422 a newer format,
 413 too large, 403 wrong token, 507 storage full, 429 too many uploads. JSON replies are `no-store`.
 
 | Variable | Default or requirement |
 | --- | --- |
-| `PERF_S3_ENDPOINT`, `PERF_S3_BUCKET` | Required |
-| `PERF_S3_ACCESS_KEY`, `PERF_S3_SECRET_KEY` | Required |
+| `PERF_DIRECTORY` | A folder for the captures; with it no `PERF_S3_*` is needed (production uses this) |
+| `PERF_S3_ENDPOINT`, `PERF_S3_BUCKET` | Required without `PERF_DIRECTORY` |
+| `PERF_S3_ACCESS_KEY`, `PERF_S3_SECRET_KEY` | Required without `PERF_DIRECTORY` |
 | `PERF_S3_REGION` | `us-east-1` |
 | `PERF_PUBLIC_URL` | The public origin for share links; falls back to `SITE_URL` |
 | `PERF_DATABASE` | `.data/perf.sqlite` |
@@ -118,7 +119,7 @@ answering at once; call the sweep endpoint every few minutes to free their bytes
 | `PERF_TRUST_PROXY` | `false`; `true` only behind a proxy that sets `X-Forwarded-For` (its last entry is the client) |
 | `PERF_SWEEP_TOKEN` | Required by `/api/perf/sweep` |
 
-Without the `PERF_S3_*` variables the viewer still opens local files; only the API answers 503.
+Without `PERF_DIRECTORY` or the `PERF_S3_*` variables the viewer still opens local files; only the API answers 503.
 `npm run test:api` runs the built standalone server (`.next/standalone`, with `public/` and `.next/static` copied in)
 against the S3 endpoint in those variables: it uploads, reads, shares, deletes and rejects bad captures.
 
