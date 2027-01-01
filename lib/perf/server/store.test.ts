@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { gzipSync, gunzipSync } from "node:zlib";
 import type { CaptureObjects } from "./objects.ts";
+import { FolderCaptureObjects } from "./objects.ts";
 import type { CaptureConfig } from "./config.ts";
 import { CaptureError } from "./errors.ts";
 import { CaptureStore } from "./store.ts";
@@ -99,4 +100,24 @@ test("metadata, owner tokens and rate limits survive a process restart", async (
     assert.equal(store.share(uploaded.id, uploaded.delete_token).shared, true);
     assert.deepEqual(await store.read(uploaded.id), new Uint8Array([3]));
   } finally { store.close(); await rm(directory, { recursive: true, force: true }); }
+});
+
+test("a folder keeps captures as files and frees them once they expire", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "captures-"));
+  const folder = join(directory, "files");
+  let time = 0;
+  const store = new CaptureStore(config, new FolderCaptureObjects(folder), () => time);
+  try {
+    const kept = await store.upload(new Uint8Array([1, 7, 3]), summary);
+    const dropped = await store.upload(new Uint8Array([4]), summary);
+    store.share(kept.id, kept.delete_token);
+    assert.deepEqual((await readdir(folder)).sort(), [`${kept.id}.hzperf`, `${dropped.id}.hzperf`].sort());
+    time = 3_600_001;
+    assert.equal(await store.sweep(), 1);
+    assert.deepEqual(await readdir(folder), [`${kept.id}.hzperf`]);
+    assert.deepEqual([...await store.read(kept.id)], [1, 7, 3]);
+  } finally {
+    store.close();
+    await rm(directory, { recursive: true });
+  }
 });

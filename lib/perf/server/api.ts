@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { CAPTURE_TYPE } from "../sharing.ts";
 import { captureConfig } from "./config.ts";
 import { apiResponse, CaptureError, jsonResponse } from "./errors.ts";
-import { S3CaptureObjects } from "./objects.ts";
+import { captureObjects } from "./objects.ts";
 import { CaptureStore } from "./store.ts";
 import { validateCapture } from "./validation.ts";
 
@@ -10,7 +10,7 @@ let store: CaptureStore | undefined;
 let validating = 0;
 
 function captures(): CaptureStore {
-  return store ??= new CaptureStore(captureConfig(), new S3CaptureObjects());
+  return store ??= new CaptureStore(captureConfig(), captureObjects());
 }
 
 function bearer(request: Request): string {
@@ -50,6 +50,8 @@ export function uploadCapture(request: Request): Promise<Response> {
     try {
       const bytes = await body(request, storage.config.maxBytes);
       const summary = await validateCapture(bytes);
+      // Expired captures make room first; one that can't be removed now is tried again next time.
+      await storage.sweep().catch((error: unknown) => console.error("Capture sweep failed", error));
       return jsonResponse(await storage.upload(bytes, summary), 201);
     } finally {
       validating--;
